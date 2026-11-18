@@ -121,6 +121,8 @@ public class CommonQueryService {
 
     public static final String ARCADIA_REQUIREMENT = "ArcadiaRequirement";
 
+    public static final String REQUIREMENT = "Requirement";
+
     public static final String ARCADIA_IS_ACTOR = "isActor";
 
     public static final String ARCADIA_IS_HUMAN = "isHuman";
@@ -136,6 +138,12 @@ public class CommonQueryService {
     public static final String CAPABILITIES_PACKAGE = "Capabilities";
 
     public static final String FUNCTIONS_PACKAGE = "Functions";
+
+    public static final String FUNCTION_PACKAGE = "FunctionPackage";
+
+    public static final String PACKAGE = "Package";
+
+    public static final String DATA_PACKAGE = "Data";
 
     public static final String INTERFACES_PACKAGE = "Interfaces";
 
@@ -554,6 +562,13 @@ public class CommonQueryService {
                 && STRUCTURE_PACKAGE.equals(packageElt.getDeclaredName());
     }
 
+    public boolean isStructureSubPackage(Element element) {
+        return element instanceof Package
+                && this.getStructurePackage(element)
+                    .filter(root -> root != element && EcoreUtil.isAncestor(root, element))
+                    .isPresent();
+    }
+
     /**
      * Checks whether {@code element} belongs to {@code perspective}.
      * <p>
@@ -576,14 +591,49 @@ public class CommonQueryService {
                 && CAPABILITIES_PACKAGE.equals(packageElt.getDeclaredName());
     }
 
+    public boolean isCapabilitiesSubPackage(Element element) {
+        return element instanceof Package && this.getArcadiaPerspectiveOwnedPackage(element, CAPABILITIES_PACKAGE)
+                .filter(root -> root != element && EcoreUtil.isAncestor(root, element)).isPresent();
+    }
+
     public boolean isFunctionsPackage(Object element) {
         return element instanceof Package packageElt
                 && FUNCTIONS_PACKAGE.equals(packageElt.getDeclaredName());
     }
 
+    public boolean isFunctionSubPackage(Element element) {
+        return element instanceof Package && this.getFunctionsPackage(element)
+                .filter(root -> root != element && EcoreUtil.isAncestor(root, element)).isPresent();
+    }
+
+    public boolean isDataPackage(Object element) {
+        return element instanceof Package packageElt
+                && DATA_PACKAGE.equals(packageElt.getDeclaredName());
+    }
+
+    public boolean isDataSubPackage(Element element) {
+        return element instanceof Package && this.getArcadiaPerspectiveOwnedPackage(element, DATA_PACKAGE)
+                .filter(root -> root != element && EcoreUtil.isAncestor(root, element)).isPresent();
+    }
+
+    public boolean isInterfacesPackage(Object element) {
+        return element instanceof Package packageElt
+                && INTERFACES_PACKAGE.equals(packageElt.getDeclaredName());
+    }
+
+    public boolean isInterfacesSubPackage(Element element) {
+        return element instanceof Package && this.getArcadiaPerspectiveOwnedPackage(element, INTERFACES_PACKAGE)
+                .filter(root -> root != element && EcoreUtil.isAncestor(root, element)).isPresent();
+    }
+
     public boolean isRequirementsPackage(Object element) {
         return element instanceof Package packageElt
                 && REQUIREMENTS_PACKAGE.equals(packageElt.getDeclaredName());
+    }
+
+    public boolean isRequirementsSubPackage(Element element) {
+        return element instanceof Package && this.getArcadiaPerspectiveOwnedPackage(element, REQUIREMENTS_PACKAGE)
+                .filter(root -> root != element && EcoreUtil.isAncestor(root, element)).isPresent();
     }
 
     /**
