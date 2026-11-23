@@ -30,6 +30,7 @@ import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -67,17 +68,22 @@ public class ShowRelatedElementsService {
      */
     public Element showAllContainedElements(Element self, IEditingContext editingContext, DiagramContext diagramContext, Node selectedNode,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        List<Element> containedElements = this.getContainedElements(self, selectedNode, editingContext, diagramContext);
+        List<Element> containedElements = this.getContainedElements(self, selectedNode, editingContext, diagramContext, convertedNodes);
         for (Element containedElement : containedElements) {
-            if (selectedNode == null) {
-                this.diagramMutationElementService.createView(containedElement, editingContext, diagramContext, null, convertedNodes);
-            }
+            this.diagramMutationElementService.createView(containedElement, editingContext, diagramContext, selectedNode, convertedNodes);
         }
         return self;
     }
 
-    private List<Element> getContainedElements(Element self, Node selectedNode, IEditingContext editingContext, DiagramContext diagramContext) {
+    private List<Element> getContainedElements(Element self, Node selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
+            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         List<Element> result = new ArrayList<>();
+
+        VariableManager variableManager = new VariableManager();
+        variableManager.put(RepresentationVariables.SELF.name(), self);
+        variableManager.put(CoreVariables.EDITING_CONTEXT.name(), editingContext);
+        variableManager.put(DiagramContext.DIAGRAM_CONTEXT, diagramContext);
+
         if (selectedNode == null) {
             // There is no selected node: we are looking for the contained element on the diagram.
             // We retrieve them by iterating the semantic candidates of the top-level node descriptions.
@@ -86,10 +92,6 @@ public class ShowRelatedElementsService {
                     .map(DiagramDescription.class::cast);
             if (optionalDiagramDescription.isPresent()) {
                 DiagramDescription diagramDescription = optionalDiagramDescription.get();
-                VariableManager variableManager = new VariableManager();
-                variableManager.put(RepresentationVariables.SELF.name(), self);
-                variableManager.put(CoreVariables.EDITING_CONTEXT.name(), editingContext);
-                variableManager.put(DiagramContext.DIAGRAM_CONTEXT, diagramContext);
                 for (NodeDescription nodeDescription : diagramDescription.getNodeDescriptions()) {
                     List<Element> elements = nodeDescription.getSemanticElementsProvider().apply(variableManager.createChild())
                             .stream()
@@ -102,8 +104,44 @@ public class ShowRelatedElementsService {
                     result.addAll(elements);
                 }
             }
-
+        } else {
+            Optional<NodeDescription> optionalNodeDescription = convertedNodes.values().stream()
+                    .filter(nodeDescription -> Objects.equals(nodeDescription.getId(), selectedNode.getDescriptionId()))
+                    .findFirst();
+            if (optionalNodeDescription.isPresent()) {
+                NodeDescription nodeDescription = optionalNodeDescription.get();
+                List<NodeDescription> childNodeDescriptions = this.getAllChildNodeDescriptions(nodeDescription, convertedNodes);
+                List<Element> allCandidates = new ArrayList<>();
+                for (NodeDescription childNodeDescription : childNodeDescriptions) {
+                    List<Element> elements = childNodeDescription.getSemanticElementsProvider().apply(variableManager.createChild())
+                            .stream()
+                            .filter(Element.class::isInstance)
+                            .map(Element.class::cast)
+                            // Exclude self, it can never be a child of itself and causes issues which loose semantic candidate expressions.
+                            .filter(element -> element != self)
+                            .toList();
+                    allCandidates.addAll(elements);
+                }
+                for (Element candidate : allCandidates) {
+                    // Display all the elements that match a semantic candidate of the selectedNode's child descriptions, but aren't a semantic descendant
+                    // of any other retrieved elements. This avoids flattening hierarchies of operational activities, or allocated functions.
+                    boolean shouldDisplay = allCandidates.stream()
+                            .noneMatch(otherCandidate -> otherCandidate != candidate && EMFUtils.isAncestor(otherCandidate, candidate));
+                    if (shouldDisplay) {
+                        result.add(candidate);
+                    }
+                }
+            }
         }
+        return result;
+    }
+
+    private List<NodeDescription> getAllChildNodeDescriptions(NodeDescription nodeDescription, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        List<NodeDescription> result = new ArrayList<>();
+        result.addAll(nodeDescription.getChildNodeDescriptions());
+        result.addAll(convertedNodes.values().stream()
+                .filter(convertedNode -> nodeDescription.getReusedChildNodeDescriptionIds().contains(convertedNode.getId()))
+                .toList());
         return result;
     }
 
