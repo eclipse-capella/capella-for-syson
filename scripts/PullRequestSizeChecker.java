@@ -268,6 +268,8 @@ public class PullRequestSizeChecker {
                 ".checkstyle",
                 ".classpath",
                 ".project",
+                "arcadia.json",
+                "arcadiaDefaultStructure.json",
                 "/src/test/"
         ).stream().anyMatch(line::contains);
     }

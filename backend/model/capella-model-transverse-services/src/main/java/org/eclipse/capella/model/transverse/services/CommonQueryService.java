@@ -119,8 +119,6 @@ public class CommonQueryService {
 
     public static final String ARCADIA_IS_REALIZED_BY = "isRealizedBy";
 
-    public static final String ARCADIA_REQUIREMENT = "ArcadiaRequirement";
-
     public static final String REQUIREMENT = "Requirement";
 
     public static final String ARCADIA_IS_ACTOR = "isActor";
@@ -473,11 +471,6 @@ public class CommonQueryService {
 
     public Boolean isRequirement(EObject eObject) {
         return eObject instanceof RequirementUsage;
-    }
-
-    public Boolean isArcadiaRequirement(EObject eObject) {
-        return eObject instanceof RequirementUsage requirementUsage
-                && this.checkType(requirementUsage, ARCADIA_PREFIX + ARCADIA_REQUIREMENT);
     }
 
     public Boolean isComponent(EObject eObject) {

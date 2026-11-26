@@ -21,7 +21,6 @@ import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FeatureTyping;
 import org.eclipse.syson.sysml.SysmlFactory;
-import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -167,21 +166,16 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
     }
 
     @Test
-    public void getRequirementsShouldIncludeNativeAndArcadiaRequirementsFromTheSamePerspective() {
+    public void getRequirementsShouldIncludeNativeRequirementsFromTheSamePerspective() {
         var creationService = new CommonCreationService();
         var logicalContext = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
-        var nativeRequirement = creationService.createRequirement(logicalContext);
-        var arcadiaRequirement = creationService.createRequirement(logicalContext);
+        var first = creationService.createRequirement(logicalContext);
+        var second = creationService.createRequirement(logicalContext);
         var otherPerspective = creationService.createRequirement(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement());
-        var library = new ArcadiaLibraryServices();
-        library.typeWithLibrary(arcadiaRequirement, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_REQUIREMENT,
-                SysmlPackage.eINSTANCE.getRequirementDefinition());
-        library.typeWithLibrary(otherPerspective, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_REQUIREMENT,
-                SysmlPackage.eINSTANCE.getRequirementDefinition());
 
-        assertThat(this.commonQueryService.getRequirements(logicalContext)).contains(nativeRequirement, arcadiaRequirement).doesNotContain(otherPerspective);
-        assertThat(this.commonQueryService.isRequirement(nativeRequirement)).isTrue();
-        assertThat(this.commonQueryService.isArcadiaRequirement(nativeRequirement)).isFalse();
+        assertThat(this.commonQueryService.getRequirements(logicalContext)).contains(first, second).doesNotContain(otherPerspective);
+        assertThat(this.commonQueryService.isRequirement(first)).isTrue();
+        assertThat(this.commonQueryService.isRequirement(logicalContext)).isFalse();
     }
 
     @Test

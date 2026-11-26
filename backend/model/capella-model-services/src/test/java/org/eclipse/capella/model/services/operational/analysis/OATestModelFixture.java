@@ -28,7 +28,6 @@ import org.eclipse.syson.sysml.Membership;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartDefinition;
 import org.eclipse.syson.sysml.PartUsage;
-import org.eclipse.syson.sysml.RequirementDefinition;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.Type;
 import org.eclipse.syson.util.SysONEContentAdapter;
@@ -91,10 +90,6 @@ class OATestModelFixture {
         this.getOrCreateInterfaceDefinition(root, CommonQueryService.ARCADIA_COMPONENT_EXCHANGE);
     }
 
-    void createArcadiaRequirementDefinition(Package root) {
-        this.getOrCreateRequirementDefinition(root, CommonQueryService.ARCADIA_REQUIREMENT);
-    }
-
     private InterfaceDefinition getOrCreateInterfaceDefinition(Package parent, String name) {
         return parent.getOwnedElement().stream()
                 .filter(InterfaceDefinition.class::isInstance)
@@ -105,19 +100,6 @@ class OATestModelFixture {
                     InterfaceDefinition interfaceDefinition = this.addOwnedElement(parent, SysmlFactory.eINSTANCE.createInterfaceDefinition());
                     interfaceDefinition.setDeclaredName(name);
                     return interfaceDefinition;
-                });
-    }
-
-    private RequirementDefinition getOrCreateRequirementDefinition(Package parent, String name) {
-        return parent.getOwnedElement().stream()
-                .filter(RequirementDefinition.class::isInstance)
-                .map(RequirementDefinition.class::cast)
-                .filter(definition -> name.equals(definition.getDeclaredName()))
-                .findFirst()
-                .orElseGet(() -> {
-                    RequirementDefinition requirementDefinition = this.addOwnedElement(parent, SysmlFactory.eINSTANCE.createRequirementDefinition());
-                    requirementDefinition.setDeclaredName(name);
-                    return requirementDefinition;
                 });
     }
 

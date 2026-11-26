@@ -107,7 +107,7 @@ public class FunctionTableControllerIntegrationTests extends AbstractIntegration
             assertThat(table.getLines()).hasSize(1);
             Line firstLine = table.getLines().getFirst();
             assertThat(firstLine.getTargetObjectId()).isEqualTo(CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID);
-            assertThat(firstLine.getHeaderLabel()).isEqualTo("Root Function");
+            assertThat(firstLine.getHeaderLabel()).isEqualTo("Root Activity");
         });
 
         StepVerifier.create(flux)

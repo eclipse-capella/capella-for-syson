@@ -77,7 +77,6 @@ public class OARepresentationMutationServiceTests {
     @DisplayName("GIVEN OA requirements package, WHEN creating a requirement, THEN requirement is typed and created in the requirements package")
     public void testCreateRequirement() {
         Package root = this.fixture.createRootPackage();
-        this.fixture.createArcadiaRequirementDefinition(root);
 
         OATestModelFixture.OperationalAnalysisPackages oaPackages = this.fixture.createOperationalAnalysisPackages(root);
 
@@ -87,7 +86,7 @@ public class OARepresentationMutationServiceTests {
         assertThat(oaPackages.requirementsPackage().getOwnedElement()).contains(requirementUsage);
         assertThat(requirementUsage.getDeclaredName()).startsWith("Requirement ");
         // Requirements aren't typed by Arcadia anymore, they are SysMLv2 RequirementUsages
-        assertThat(this.commonQueryService.checkType(requirementUsage, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_REQUIREMENT)).isFalse();
+        assertThat(requirementUsage.getType()).isEmpty();
         assertThat(requirementUsage).isInstanceOf(RequirementUsage.class);
     }
 
