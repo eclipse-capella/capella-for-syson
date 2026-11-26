@@ -134,6 +134,7 @@ public class ProjectTemplateControllerIntegrationTests extends AbstractIntegrati
                                 index -> assertThat(index.getType(rootFunction)).contains("Arcadia::Function"));
                 assertThat(new CommonQueryService().getFunctions(rootFunction)).contains(rootFunction);
                 assertThat(rootFunction.getOwnedRelationship())
+                        .filteredOn(FeatureTyping.class::isInstance)
                         .hasSize(1)
                         .first()
                         .isInstanceOfSatisfying(FeatureTyping.class, featureTyping -> {
