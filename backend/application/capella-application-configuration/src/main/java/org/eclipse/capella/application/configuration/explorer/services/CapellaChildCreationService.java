@@ -19,9 +19,9 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REQUIREMENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.FUNCTION_PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.PACKAGE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.REQUIREMENT;
 
 import java.util.List;
 
@@ -55,7 +55,7 @@ public class CapellaChildCreationService {
             case ARCADIA_FUNCTION -> this.commonCreationService.createFunction(container);
             case ARCADIA_FUNCTIONAL_CHAIN -> this.commonCreationService.createFunctionalChain(container, List.of());
             case FUNCTION_PACKAGE, PACKAGE -> this.commonCreationService.createPackage(container);
-            case ARCADIA_REQUIREMENT -> this.commonCreationService.createRequirement(container);
+            case REQUIREMENT -> this.commonCreationService.createRequirement(container);
             case ARCADIA_CAPABILITY -> this.commonCreationService.createCapability(container);
             case ARCADIA_MISSION -> this.commonCreationService.createMission(container);
             case ARCADIA_EXCHANGE_ITEM -> this.commonCreationService.createNewExchangeItem(container);

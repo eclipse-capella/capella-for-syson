@@ -15,7 +15,7 @@ package org.eclipse.capella.model.transverse.services;
 import org.eclipse.syson.sysml.Element;
 
 /**
- * Dispatches elements by their Arcadia library type rather than their concrete SysML EClass.
+ * Dispatches elements by their Arcadia library type and recognizes native SysML requirements.
  * Subclasses override only the cases they handle. A null result continues to
  * {@link #defaultCase(Element)}; a non-null result, including an empty collection, stops dispatch.
  * Actor flags, package roles and engineering perspectives are interpreted by consumers.
@@ -44,7 +44,7 @@ public abstract class AbstractArcadiaSwitch<T> {
             case Element e when this.queryService.isFunctionalExchange(e) -> this.caseFunctionalExchange(e);
             case Element e when this.queryService.isFunctionalChain(e) -> this.caseFunctionalChain(e);
             case Element e when this.queryService.isExchangeItem(e) -> this.caseExchangeItem(e);
-            case Element e when this.queryService.isArcadiaRequirement(e) -> this.caseRequirement(e);
+            case Element e when this.queryService.isRequirement(e) -> this.caseRequirement(e);
             case null, default -> null;
         };
         if (result == null) {

@@ -35,6 +35,6 @@ public class CapellaLibraryProjectTemplateProvider implements IProjectTemplatePr
     public List<ProjectTemplate> getProjectTemplates() {
         return List.of(new ProjectTemplate(CAPELLA_LIBRARY_TEMPLATE_ID, "Capella-Library", "/images/logo_capella.png",
                 List.of(new ProjectTemplateNature(CapellaCapableEditingContextPredicate.CAPELLA_NATURE)),
-                List.of(new LibraryId("capella", "arcadia", "0.0.1"))));
+                List.of(new LibraryId("capella", "arcadia", "0.1.0"))));
     }
 }

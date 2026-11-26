@@ -42,6 +42,6 @@ public class ArcadiaLibraryInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        this.arcadiaLibraryPublisher.publish(new PublishArcadiaLibraryCommand(UUID.randomUUID(), "capella", "arcadia", "0.0.1", "SysMLv2 implementation of the Arcadia library"));
+        this.arcadiaLibraryPublisher.publish(new PublishArcadiaLibraryCommand(UUID.randomUUID(), "capella", "arcadia", "0.1.0", "SysMLv2 implementation of the Arcadia library"));
     }
 }

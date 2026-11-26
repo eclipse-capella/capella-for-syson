@@ -98,7 +98,7 @@ public class ProjectTemplateControllerIntegrationTests extends AbstractIntegrati
     @GivenCapellaServer
     @DisplayName("Given a Capella project to create from a template with Arcadia dependency, when the mutation is performed, then the project is created")
     public void createCapellaProjectFromTemplate(CapturedOutput capturedOutput) {
-        var optionalArcadiaLibrary = this.librarySearchService.findById(new LibraryId("capella", "arcadia", "0.0.1"));
+        var optionalArcadiaLibrary = this.librarySearchService.findById(new LibraryId("capella", "arcadia", "0.1.0"));
         assertThat(optionalArcadiaLibrary).isPresent();
         Library arcadiaLibrary = optionalArcadiaLibrary.get();
         var input = new CreateProjectInput(UUID.randomUUID(), "capella", CapellaProjectTemplateProvider.CAPELLA_TEMPLATE_ID,

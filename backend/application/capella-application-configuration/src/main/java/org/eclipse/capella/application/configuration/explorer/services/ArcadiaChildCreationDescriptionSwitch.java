@@ -21,7 +21,6 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REQUIREMENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.CAPABILITIES_PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.DATA_PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.FUNCTION_PACKAGE;
@@ -79,7 +78,7 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
             case Package pkg when this.commonQueryService.isFunctionsPackage(pkg) -> List.of(this.createFunctionChildCreationDescription(pkg));
             case Package pkg when this.commonQueryService.isFunctionSubPackage(pkg) -> this.caseFunction(pkg);
             case Package pkg when this.commonQueryService.isRequirementsPackage(pkg) || this.commonQueryService.isRequirementsSubPackage(pkg) ->
-                List.of(this.createChildCreationDescription(ARCADIA_REQUIREMENT, REQUIREMENT, REQUIREMENT),
+                List.of(this.createChildCreationDescription(REQUIREMENT, REQUIREMENT, REQUIREMENT),
                         this.createPackageChildCreationDescription(REQUIREMENTS_PACKAGE));
             case Package pkg when this.commonQueryService.isDataPackage(pkg) || this.commonQueryService.isDataSubPackage(pkg) ->
                 List.of(this.createChildCreationDescription(ARCADIA_EXCHANGE_ITEM, ARCADIA_EXCHANGE_ITEM, ARCADIA_EXCHANGE_ITEM),

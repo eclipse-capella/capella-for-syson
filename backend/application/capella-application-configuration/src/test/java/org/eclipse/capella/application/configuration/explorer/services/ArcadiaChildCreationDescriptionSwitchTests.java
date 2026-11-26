@@ -20,9 +20,9 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REQUIREMENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.FUNCTION_PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.PACKAGE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.REQUIREMENT;
 
 import java.util.List;
 import java.util.Map;
@@ -53,7 +53,7 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
     @Test
     public void doSwitchWhenPackageHasCommonRoleShouldReturnAllowedChildren() {
         for (var perspective : this.perspectives()) {
-            assertThat(this.allowedTypes(perspective.getRequirementsPackage().getElement())).containsExactly(ARCADIA_REQUIREMENT, PACKAGE);
+            assertThat(this.allowedTypes(perspective.getRequirementsPackage().getElement())).containsExactly(REQUIREMENT, PACKAGE);
             assertThat(this.allowedTypes(perspective.getDataPackage().getElement())).containsExactly(ARCADIA_EXCHANGE_ITEM, PACKAGE);
             assertThat(this.allowedTypes(perspective.getInterfacesPackage().getElement())).containsExactly(ARCADIA_EXCHANGE_ITEM, PACKAGE);
         }
@@ -163,7 +163,7 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
         for (var perspective : this.perspectives()) {
             var structurePackage = this.creationService.createPackage(perspective.getStructurePackage().getElement());
             structurePackage.setDeclaredName(CommonQueryService.REQUIREMENTS_PACKAGE);
-            assertThat(this.allowedTypes(structurePackage)).containsExactly(ARCADIA_REQUIREMENT, PACKAGE);
+            assertThat(this.allowedTypes(structurePackage)).containsExactly(REQUIREMENT, PACKAGE);
 
             structurePackage.setDeclaredName(CommonQueryService.CAPABILITIES_PACKAGE);
             assertThat(this.allowedTypes(structurePackage))
