@@ -66,6 +66,27 @@ public class ElementModificationTests extends AbstractSemanticTests {
     private final UtilService utilService = new UtilService();
 
     @Test
+    public void setCapabilityInvolvementSourceShouldRejectAnActorWithoutChangingTheInvolvement() {
+        var context = this.capellaModel.getSystemAnalysisPerspective().getElement();
+        var actor = this.commonCreationService.createActor(context);
+        var invalidSource = this.commonCreationService.createActor(context);
+
+        for (var source : List.of(this.commonCreationService.createMission(context), this.commonCreationService.createCapability(context))) {
+            this.commonCreationService.createCapabilityInvolvement(source, actor);
+            var sourceRelationships = List.copyOf(source.getOwnedRelationship());
+            var actorRelationships = List.copyOf(invalidSource.getOwnedRelationship());
+
+            var result = this.commonUpdateService.setCapabilityInvolvementSource(source, invalidSource, actor);
+
+            assertThat(result).isSameAs(source);
+            assertThat(this.commonQueryService.getInvolvedComponents(source)).containsExactly(actor);
+            assertThat(this.commonQueryService.getInvolvedComponents(invalidSource)).isEmpty();
+            assertThat(source.getOwnedRelationship()).containsExactlyElementsOf(sourceRelationships);
+            assertThat(invalidSource.getOwnedRelationship()).containsExactlyElementsOf(actorRelationships);
+        }
+    }
+
+    @Test
     public void setCapabilityInvolvementSourceShouldMoveBetweenMissionAndCapabilityAndRejectDuplicates() {
         var context = this.capellaModel.getSystemAnalysisPerspective().getElement();
         var mission = this.commonCreationService.createMission(context);

@@ -146,12 +146,11 @@ public class CommonUpdateService {
     }
 
     public Usage setCapabilityInvolvementTarget(Usage capability, PartUsage oldComponent, PartUsage newComponent) {
-        if (this.commonQueryService.getFeatureReferenceValue(capability, ARCADIA_INVOLVED_COMPONENTS).contains(newComponent)) {
+        if (!this.commonQueryService.canCreateCapabilityInvolvement(capability, newComponent)) {
             this.logger.atWarn()
-                    .setMessage("Cannot reconnect capability involvement target because it would create a duplicate link")
+                    .setMessage("Cannot reconnect capability involvement target because the endpoints are invalid or the link already exists")
                     .addKeyValue("capabilityId", capability.getElementId())
                     .addKeyValue("oldComponentId", oldComponent.getElementId())
-                    .addKeyValue("newComponentId", newComponent.getElementId())
                     .log();
             return capability;
         }
@@ -163,11 +162,10 @@ public class CommonUpdateService {
     }
 
     public Usage setCapabilityInvolvementSource(Usage oldCapability, Usage newCapability, PartUsage component) {
-        if (this.commonQueryService.getFeatureReferenceValue(newCapability, ARCADIA_INVOLVED_COMPONENTS).contains(component)) {
+        if (!this.commonQueryService.canCreateCapabilityInvolvement(newCapability, component)) {
             this.logger.atWarn()
-                    .setMessage("Cannot reconnect capability involvement source because it would create a duplicate link")
+                    .setMessage("Cannot reconnect capability involvement source because the endpoints are invalid or the link already exists")
                     .addKeyValue("oldCapabilityId", oldCapability.getElementId())
-                    .addKeyValue("newCapabilityId", newCapability.getElementId())
                     .addKeyValue("componentId", component.getElementId())
                     .log();
             return oldCapability;
