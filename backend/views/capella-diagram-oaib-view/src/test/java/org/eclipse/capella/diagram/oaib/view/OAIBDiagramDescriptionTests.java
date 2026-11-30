@@ -12,12 +12,20 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.oaib.view;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Objects;
+
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.eclipse.capella.common.view.diagram.services.ColorProvider;
 import org.eclipse.capella.tests.diagrams.AbstractEditableDiagramDescriptionTests;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescriptionProvider;
+import org.eclipse.sirius.components.view.diagram.GroupPalette;
+import org.eclipse.sirius.components.view.diagram.NodeTool;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the structure of the Operational Activity Interaction Blank diagram.
@@ -39,5 +47,14 @@ public class OAIBDiagramDescriptionTests extends AbstractEditableDiagramDescript
     @Override
     protected IJavaServiceProvider getJavaServiceProvider() {
         return new OAIBViewJavaServiceProvider();
+    }
+
+    @Test
+    public void diagramHasANewOperationalProcessToolInTheGroupPalette() {
+        assertThat(this.diagramDescription.getGroupPalette()).as("DiagramDescription should have a group palette")
+                .isNotNull()
+                .extracting(GroupPalette::getNodeTools)
+                .asInstanceOf(InstanceOfAssertFactories.list(NodeTool.class))
+                .anyMatch(nodeTool -> Objects.equals(nodeTool.getName(), "New Operational Process"));
     }
 }

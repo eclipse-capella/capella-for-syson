@@ -14,8 +14,11 @@ package org.eclipse.capella.diagram.sab.view.nodes.functionalchain;
 
 import java.util.List;
 
+import org.eclipse.capella.diagram.sab.view.services.SABDiagramCreationService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.sirius.components.collaborative.diagrams.variables.DiagramVariables;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -34,24 +37,24 @@ import org.eclipse.syson.util.ServiceMethod;
  */
 public class FunctionalChainToolProvider {
 
-    private final ViewBuilders viewBuilderHelper;
+    private final ViewBuilders viewBuilders;
 
-    private final DiagramBuilders diagramBuilderHelper;
+    private final DiagramBuilders diagramBuilders;
 
-    public FunctionalChainToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public FunctionalChainToolProvider() {
+        this.viewBuilders = new ViewBuilders();
+        this.diagramBuilders = new DiagramBuilders();
     }
 
     public NodeTool createNewFunctionalChainNodeTool(IViewDiagramElementFinder cache) {
-        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+        var nodeToolBuilder = this.diagramBuilders.newNodeTool()
                 .name("New Functional Chain")
                 .iconURLsExpression("/icons/full/obj16/FunctionalChain.svg")
                 .dialogDescription(this.createFunctionalExchangesDialogDescription());
         cache.getNodeDescription(FunctionalChainNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
-                this.viewBuilderHelper.newChangeContext()
+                this.viewBuilders.newChangeContext()
                         .expression(ServiceMethod.<CommonCreationService, Element, List<Object>>of1(CommonCreationService::createFunctionalChain).aqlSelf("selectedObjects"))
-                        .children(this.diagramBuilderHelper.newCreateView()
+                        .children(this.diagramBuilders.newCreateView()
                                 .containmentKind(NodeContainmentKind.CHILD_NODE)
                                 .elementDescription(nodeDescription)
                                 .parentViewExpression("aql:selectedNode")
@@ -62,8 +65,50 @@ public class FunctionalChainToolProvider {
         return nodeToolBuilder.build();
     }
 
+    public NodeTool createNewFunctionalChainFromEdgeNodeTool(IViewDiagramElementFinder cache) {
+        var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .name("New Functional Chain")
+                .iconURLsExpression("/icons/full/obj16/FunctionalChain.svg")
+                .preconditionExpression(ServiceMethod.of0(SABDiagramCreationService::canCreateFunctionalChainOnEdgeSelection).aqlSelf());
+        cache.getNodeDescription(FunctionalChainNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
+            nodeToolBuilder.body(this.viewBuilders.newChangeContext()
+                    .expression(
+                            ServiceMethod.of2(SABDiagramCreationService::createFunctionalChainOnEdgeSelection)
+                                    .aqlSelf(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
+                    .children(this.diagramBuilders.newCreateView()
+                            .containmentKind(NodeContainmentKind.CHILD_NODE)
+                            .elementDescription(nodeDescription)
+                            .parentViewExpression("aql:null")
+                            .semanticElementExpression(AQLConstants.AQL_SELF)
+                            .variableName("newInstanceView").build())
+                    .build());
+        });
+        return nodeToolBuilder.build();
+    }
+
+    public NodeTool createNewFunctionalChainFromSelectionNodeTool(IViewDiagramElementFinder cache) {
+        var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .name("New Functional Chain")
+                .iconURLsExpression("/icons/full/obj16/FunctionalChain.svg")
+                .preconditionExpression(ServiceMethod.of0(SABDiagramCreationService::canCreateFunctionalChainOnMultiSelection).aqlSelfArrow());
+        cache.getNodeDescription(FunctionalChainNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
+            nodeToolBuilder.body(this.viewBuilders.newChangeContext()
+                    .expression(
+                            ServiceMethod.of2(SABDiagramCreationService::createFunctionalChainOnMultiSelection)
+                                    .aqlSelfArrow(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
+                    .children(this.diagramBuilders.newCreateView()
+                            .containmentKind(NodeContainmentKind.CHILD_NODE)
+                            .elementDescription(nodeDescription)
+                            .parentViewExpression("aql:null")
+                            .semanticElementExpression(AQLConstants.AQL_SELF)
+                            .variableName("newInstanceView").build())
+                    .build());
+        });
+        return nodeToolBuilder.build();
+    }
+
     private DialogDescription createFunctionalExchangesDialogDescription() {
-        return this.diagramBuilderHelper.newSelectionDialogDescription()
+        return this.diagramBuilders.newSelectionDialogDescription()
                 .multiple(true)
                 .defaultTitleExpression("Functional Exchanges")
                 .descriptionExpression("Select the Functional Exchanges implied in")
@@ -72,7 +117,7 @@ public class FunctionalChainToolProvider {
     }
 
     private SelectionDialogTreeDescription createDialogTreeDescription() {
-        return this.diagramBuilderHelper.newSelectionDialogTreeDescription()
+        return this.diagramBuilders.newSelectionDialogTreeDescription()
                 .elementsExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchanges).aqlSelf())
                 .isSelectableExpression(AQLConstants.AQL + "true")
                 .childrenExpression(null)

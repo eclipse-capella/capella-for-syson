@@ -63,7 +63,7 @@ public class LABDiagramPaletteProvider {
                 .dropTool(this.createDropFromExplorerTool())
                 .nodeTools(new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentNodeTool(cache),
                         new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewActorComponentNodeTool(cache),
-                        new FunctionalChainToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionalChainNodeTool(cache),
+                        new FunctionalChainToolProvider().createNewFunctionalChainNodeTool(cache),
                         new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache),
                         new CommentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewCommentNodeTool(cache))
                 .build();
