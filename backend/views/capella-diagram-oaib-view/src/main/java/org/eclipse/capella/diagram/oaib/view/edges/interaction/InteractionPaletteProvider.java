@@ -14,9 +14,11 @@ package org.eclipse.capella.diagram.oaib.view.edges.interaction;
 
 import java.util.Objects;
 
+import org.eclipse.capella.diagram.oaib.view.nodes.process.OperationalProcessToolProvider;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.services.operational.analysis.OARepresentationReconnectToolServices;
 import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.EdgePalette;
@@ -48,7 +50,7 @@ public class InteractionPaletteProvider {
         this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
     }
 
-    public EdgePalette createEdgePalette() {
+    public EdgePalette createEdgePalette(IViewDiagramElementFinder cache) {
         var deleteTool = this.diagramBuilderHelper.newDeleteTool().name("Delete from Model")
                 .body(this.viewBuilderHelper.newChangeContext().expression(ServiceMethod.of0(OAMutationService::deleteInteractionOA).aqlSelf()).build());
         var labelEditTool = this.diagramBuilderHelper.newLabelEditTool().name("Edit")
@@ -60,6 +62,7 @@ public class InteractionPaletteProvider {
                 .centerLabelEditTool(labelEditTool.build())
                 .edgeReconnectionTools(this.createReconnectionTools())
                 .toolSections(this.diagramDefaultToolsFactory.createDefaultHideRevealEdgeToolSection())
+                .nodeTools(new OperationalProcessToolProvider().createNewOperationalProcessFromEdgeNodeTool(cache))
                 .build();
     }
 

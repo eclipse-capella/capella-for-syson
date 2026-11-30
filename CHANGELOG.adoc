@@ -64,6 +64,7 @@ The tool is available on diagrams and nodes with child node descriptions.
 There is a non-recursive version that only shows direct children, and a recursive one that shows all the children of the selected element.
 - [releng] Add a `dev` profile to run the application with development-level features.
 
+
 === Improvements
 
 - https://github.com/eclipse-capella/capella-for-syson/issues/79[#79] [lab] Fix the precondition of the LAB diagram.
@@ -102,6 +103,9 @@ This restores Sirius Web's behavior up to 2026.11.0, which was automatically cre
 - https://github.com/eclipse-capella/capella-for-syson/issues/363[#363] [lib] Updated services with new realization allocations.
 - https://github.com/eclipse-capella/capella-for-syson/issues/420[#420] [lab] Remove Package nodes and tools from LAB diagrams.
 - https://github.com/eclipse-capella/capella-for-syson/issues/441[#441] [enh] Separated diagram creation buttons by perspectives.
+- https://github.com/eclipse-capella/capella-for-syson/issues/265[#265] [sab, lab, oaib] Allow to create functional chains from selected functional exchanges.
+This allows to create functional chains from one or more selected functional exchanges.
+The same behavior has been implemented to create operational processes from selected interactions.
 
 == 2026.11.0
 

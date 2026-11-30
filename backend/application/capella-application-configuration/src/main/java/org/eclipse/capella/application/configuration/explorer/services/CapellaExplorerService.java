@@ -33,7 +33,6 @@ import org.eclipse.sirius.components.trees.TreeItem;
 import org.eclipse.sirius.web.application.editingcontext.EditingContext;
 import org.eclipse.sirius.web.application.views.explorer.services.api.IExplorerServices;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.RepresentationMetadata;
-import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.services.api.IRepresentationMetadataSearchService;
 import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.services.api.ISysONResourceService;
 import org.eclipse.syson.sysml.Element;
@@ -57,8 +56,6 @@ public class CapellaExplorerService implements ICapellaExplorerService {
 
     private final IContentService contentService;
 
-    private final IRepresentationMetadataSearchService representationMetadataSearchService;
-
     private final IExplorerServices explorerServices;
 
     private final ICapellaExplorerFilterService filterService;
@@ -71,12 +68,10 @@ public class CapellaExplorerService implements ICapellaExplorerService {
 
     private final CommonQueryService commonQueryService;
 
-    public CapellaExplorerService(IIdentityService identityService, IContentService contentService, IRepresentationMetadataSearchService representationMetadataSearchService,
-            IExplorerServices explorerServices, ICapellaExplorerFilterService filterService,
+    public CapellaExplorerService(IIdentityService identityService, IContentService contentService, IExplorerServices explorerServices, ICapellaExplorerFilterService filterService,
             ISysONResourceService sysONResourceService, ICapellaExplorerLabelService capellaExplorerLabelService) {
         this.identityService = Objects.requireNonNull(identityService);
         this.contentService = Objects.requireNonNull(contentService);
-        this.representationMetadataSearchService = Objects.requireNonNull(representationMetadataSearchService);
         this.explorerServices = Objects.requireNonNull(explorerServices);
         this.filterService = Objects.requireNonNull(filterService);
         this.sysONResourceService = Objects.requireNonNull(sysONResourceService);
