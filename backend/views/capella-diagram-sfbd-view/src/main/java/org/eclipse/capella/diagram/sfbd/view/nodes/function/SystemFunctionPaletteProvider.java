@@ -40,12 +40,9 @@ public class SystemFunctionPaletteProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    private final NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider;
-
     public SystemFunctionPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
         this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
         this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
-        this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
     }
 
     public NodePalette createNodePalette(NodeDescription nodeDescription, IViewDiagramElementFinder cache) {

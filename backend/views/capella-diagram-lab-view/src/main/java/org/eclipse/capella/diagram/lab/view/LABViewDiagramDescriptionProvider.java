@@ -118,6 +118,8 @@ public class LABViewDiagramDescriptionProvider implements IRepresentationDescrip
 
         var palette = new LABDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache);
         diagramDescription.setPalette(palette);
+        var groupPalette = new LABGroupPaletteProvider().createGroupPalette(cache);
+        diagramDescription.setGroupPalette(groupPalette);
 
         return diagramDescription;
     }

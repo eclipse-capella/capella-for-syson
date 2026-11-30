@@ -51,7 +51,7 @@ public class OAIBDiagramPaletteProvider {
                 .dropTool(this.createDropFromExplorerTool())
                 .nodeTools(
                         new OperationalActivityToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOperationalActivityNodeTool(cache),
-                        new OperationalProcessToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOperationalProcessNodeTool(cache),
+                        new OperationalProcessToolProvider().createNewOperationalProcessNodeTool(cache),
                         new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache))
                 .build();
     }

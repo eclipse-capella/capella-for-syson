@@ -53,7 +53,7 @@ public class SABDiagramPaletteProvider {
                 .nodeTools(
                         new SystemActorToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewSystemActorNodeTool(cache),
                         new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache),
-                        new FunctionalChainToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionalChainNodeTool(cache))
+                        new FunctionalChainToolProvider().createNewFunctionalChainNodeTool(cache))
                 .build();
     }
 

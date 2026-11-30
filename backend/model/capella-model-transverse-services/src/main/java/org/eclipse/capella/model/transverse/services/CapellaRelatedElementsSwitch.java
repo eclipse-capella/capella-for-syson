@@ -39,14 +39,11 @@ import org.eclipse.syson.sysml.util.SysmlSwitch;
  */
 public class CapellaRelatedElementsSwitch extends SysmlSwitch<Set<EObject>> {
 
-    private final EStructuralFeature eStructuralFeature;
-
     private final RelatedElementsSwitch relatedElementsSwitch;
 
     private final CommonQueryService commonQueryService;
 
     public CapellaRelatedElementsSwitch(EStructuralFeature eStructuralFeature) {
-        this.eStructuralFeature = eStructuralFeature;
         this.relatedElementsSwitch = new RelatedElementsSwitch(eStructuralFeature);
         this.commonQueryService = new CommonQueryService();
     }

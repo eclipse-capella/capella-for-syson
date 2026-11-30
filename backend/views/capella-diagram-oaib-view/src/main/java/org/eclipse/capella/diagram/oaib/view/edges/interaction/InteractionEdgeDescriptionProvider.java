@@ -48,13 +48,13 @@ public class InteractionEdgeDescriptionProvider extends AbstractEdgeDescriptionP
                 .style(new InteractionEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeTargetFunction).aqlSelf())
-                .palette(new InteractionPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
                 .build();
     }
 
     @Override
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getEdgeDescription(EDGE_DESCRIPTION_NAME).ifPresent(edgeDescription -> {
+            edgeDescription.setPalette(new InteractionPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette(cache));
             diagramDescription.getEdgeDescriptions().add(edgeDescription);
             cache.getNodeDescription(OperationalActivityNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(activityDescription -> {
                 edgeDescription.getSourceDescriptions().add(activityDescription);
