@@ -99,7 +99,7 @@ public class CommonCreationService {
     }
 
     public Usage createCapabilityInvolvement(Usage capability, PartUsage component) {
-        if (this.commonQueryService.getFeatureReferenceValue(capability, ARCADIA_INVOLVED_COMPONENTS).contains(component)) {
+        if (!this.commonQueryService.canCreateCapabilityInvolvement(capability, component)) {
             return capability;
         }
         return this.commonUpdateService.setArcadiaReferenceFeature(capability, this.commonQueryService.getArcadiaType(capability).orElseThrow(),

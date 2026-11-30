@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.ocb.view;
 import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
+import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramCreationService;
 import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramService;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
@@ -84,6 +85,7 @@ public class OCBViewJavaServiceProvider implements IJavaServiceProvider {
                     TreeQueryAQLService.class,
                     ViewLabelService.class,
                     OCBDiagramService.class,
+                    OCBDiagramCreationService.class,
                     OCBDiagramSemanticCandidatesService.class);
         }
         return List.of();

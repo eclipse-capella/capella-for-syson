@@ -1175,6 +1175,12 @@ public class CommonQueryService {
         return validComponents && validSource && validTarget;
     }
 
+    public boolean canCreateCapabilityInvolvement(EObject source, EObject target) {
+        return (this.isMission(source) || this.isCapability(source))
+                && this.isComponent(target)
+                && !this.getInvolvedComponents((Usage) source).contains(target);
+    }
+
     public Optional<Package> getStructurePackage(Element element) {
         return this.getArcadiaPerspectiveOwnedPackage(element, STRUCTURE_PACKAGE);
     }

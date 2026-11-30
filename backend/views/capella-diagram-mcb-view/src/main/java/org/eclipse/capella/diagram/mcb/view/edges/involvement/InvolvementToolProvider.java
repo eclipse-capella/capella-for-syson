@@ -13,6 +13,7 @@
 package org.eclipse.capella.diagram.mcb.view.edges.involvement;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
+import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import java.util.Objects;
 
 import org.eclipse.capella.diagram.mcb.view.nodes.actor.SystemActorNodeDescriptionProvider;
@@ -47,6 +48,8 @@ public class InvolvementToolProvider {
                 .palette(this.diagramBuilderHelper.newNodePalette()
                         .nodeTools(this.diagramBuilderHelper.newNodeTool()
                                 .name("New Involvement")
+                                .preconditionExpression(ServiceMethod.of1(CommonQueryService::canCreateCapabilityInvolvement)
+                                        .aql(EdgeDescription.SEMANTIC_EDGE_SOURCE, EdgeDescription.SEMANTIC_EDGE_TARGET))
                                 .iconURLsExpression("/icons/full/obj16/Describes.svg")
                                 .body(this.viewBuilderHelper.newChangeContext()
                                         .expression(ServiceMethod.of1(CommonCreationService::createCapabilityInvolvement)
