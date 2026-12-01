@@ -148,7 +148,7 @@ public class LAMutationServiceTests extends AbstractSemanticTests {
 
         String referencePrefix = "Arcadia::FunctionalChain";
         String referenceName = "involvedFunctionalExchanges";
-        this.fixture.createLibraryFlowUsageReference(root, "FunctionalChain", referenceName);
+        this.fixture.createLibraryReference(root, "FunctionalChain", referenceName);
 
         FlowUsage functionalExchange1 = this.fixture.createFlowUsage(root, "Functional Exchange 1");
         FlowUsage functionalExchange2 = this.fixture.createFlowUsage(root, "Functional Exchange 2");
@@ -156,11 +156,11 @@ public class LAMutationServiceTests extends AbstractSemanticTests {
 
         CommonQueryService commonQueryService = new CommonQueryService();
 
-        this.commonUpdateService.setArcadiaReferenceFeature(functionalChain, referencePrefix, referenceName, functionalExchange1, SysmlPackage.eINSTANCE.getFlowUsage().getName());
+        this.commonUpdateService.setArcadiaReferenceFeature(functionalChain, referencePrefix, referenceName, functionalExchange1, SysmlPackage.eINSTANCE.getReferenceUsage().getName());
         assertThat(commonQueryService.getFeatureReferenceValue(functionalChain, referenceName)).containsExactly(functionalExchange1);
 
         this.commonUpdateService.setArcadiaReferenceFeature(functionalChain, referencePrefix, referenceName, List.of(functionalExchange2, functionalExchange3),
-                SysmlPackage.eINSTANCE.getFlowUsage().getName());
+                SysmlPackage.eINSTANCE.getReferenceUsage().getName());
         assertThat(commonQueryService.getFeatureReferenceValue(functionalChain, referenceName)).containsExactlyInAnyOrder(functionalExchange2, functionalExchange3);
     }
 

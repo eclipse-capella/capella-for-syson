@@ -159,9 +159,11 @@ class LATestModelFixture {
         return flowUsage;
     }
 
-    FlowUsage createLibraryFlowUsageReference(Package root, String parentName, String referenceName) {
+    ReferenceUsage createLibraryReference(Package root, String parentName, String referenceName) {
         Package referenceContainer = this.createPackage(root, parentName);
-        return this.createFlowUsage(referenceContainer, referenceName);
+        ReferenceUsage reference = this.addOwnedElement(referenceContainer, SysmlFactory.eINSTANCE.createReferenceUsage());
+        reference.setDeclaredName(referenceName);
+        return reference;
     }
 
     void createStatusKindEnumeration(Package root, List<String> literals) {
