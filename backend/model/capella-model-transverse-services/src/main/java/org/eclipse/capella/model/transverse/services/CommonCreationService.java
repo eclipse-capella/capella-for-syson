@@ -375,7 +375,7 @@ public class CommonCreationService {
             this.commonNamingService.setElementDefaultDeclaredName(actionUsage, ARCADIA_FUNCTIONAL_CHAIN);
             if (commonAncestor.isPresent()) {
                 this.commonUpdateService.setArcadiaReferenceFeature(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, selectedObjects,
-                        SysmlPackage.eINSTANCE.getFlowUsage().getName());
+                        SysmlPackage.eINSTANCE.getReferenceUsage().getName());
             }
         }
         return actionUsage;

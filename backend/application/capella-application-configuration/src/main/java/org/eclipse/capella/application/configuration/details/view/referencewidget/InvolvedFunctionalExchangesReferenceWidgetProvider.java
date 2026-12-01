@@ -113,7 +113,7 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
         if (owner instanceof ActionUsage actionUsage && value instanceof Feature feature) {
-            this.commonUpdateService.deleteFeaturesFromReference(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, FEATURE_NAME, SysmlPackage.eINSTANCE.getFlowUsage(), List.of(feature));
+            this.commonUpdateService.deleteFeaturesFromReference(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, FEATURE_NAME, SysmlPackage.eINSTANCE.getReferenceUsage(), List.of(feature));
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
