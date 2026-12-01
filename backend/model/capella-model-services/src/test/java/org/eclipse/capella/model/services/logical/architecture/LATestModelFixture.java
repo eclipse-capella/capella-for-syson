@@ -204,16 +204,6 @@ class LATestModelFixture {
         }
     }
 
-    List<ItemUsage> getPayloadFeatureTypedItems(FlowUsage flowUsage) {
-        return flowUsage.getPayloadFeature().getOwnedRelationship().stream()
-                .filter(FeatureTyping.class::isInstance)
-                .map(FeatureTyping.class::cast)
-                .map(FeatureTyping::getType)
-                .filter(ItemUsage.class::isInstance)
-                .map(ItemUsage.class::cast)
-                .toList();
-    }
-
     EditingContext createEditingContext(Resource resource, String contextIdSeed) {
         ComposedAdapterFactory composedAdapterFactory = new ComposedAdapterFactory();
         composedAdapterFactory.addAdapterFactory(new EcoreAdapterFactory());

@@ -23,10 +23,8 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.FlowUsage;
-import org.eclipse.syson.sysml.ItemUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
-import org.eclipse.syson.sysml.PayloadFeature;
 import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.ReferenceSubsetting;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -121,24 +119,29 @@ public class LAMutationServiceTests extends AbstractSemanticTests {
     }
 
     @Test
-    public void setFunctionalExchangePayloadShouldReplaceExistingPayload() {
-        Package root = this.fixture.createRootPackage();
-        FlowUsage functionalExchange = this.fixture.createFlowUsage(root, "Functional Exchange");
-        ItemUsage exchangeItem1 = this.fixture.createArcadiaTypedExchangeItem(root, "Exchange Item 1");
-        ItemUsage exchangeItem2 = this.fixture.createArcadiaTypedExchangeItem(root, "Exchange Item 2");
-        ItemUsage exchangeItem3 = this.fixture.createArcadiaTypedExchangeItem(root, "Exchange Item 3");
+    public void updatePayloadShouldReplaceExistingPayload() {
+        var perspective = this.capellaModel.getLogicalArchitecturePerspective();
+        var function = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var functionalExchange = this.commonCreationService.createFunctionalExchange(function, this.commonCreationService.createFunction(function));
+        var exchangeItem1 = this.commonCreationService.createNewExchangeItem(perspective.getInterfacesPackage().getElement());
+        var exchangeItem2 = this.commonCreationService.createNewExchangeItem(perspective.getInterfacesPackage().getElement());
+        var exchangeItem3 = this.commonCreationService.createNewExchangeItem(perspective.getInterfacesPackage().getElement());
+        String payloadQualifiedName = "Arcadia::FunctionalExchange::payload";
 
-        this.commonUpdateService.setFunctionalExchangePayload(functionalExchange, exchangeItem1);
-        PayloadFeature firstPayloadFeature = functionalExchange.getPayloadFeature();
+        this.commonUpdateService.updatePayload(functionalExchange, payloadQualifiedName, List.of(exchangeItem1));
+        var firstPayloadFeature = functionalExchange.getPayloadFeature();
         assertThat(firstPayloadFeature).isNotNull();
-        assertThat(this.fixture.getPayloadFeatureTypedItems(functionalExchange)).containsExactly(exchangeItem1);
+        assertThat(firstPayloadFeature.getOwnedRedefinition()).singleElement().satisfies(redefinition ->
+                assertThat(redefinition.getRedefinedFeature().getQualifiedName()).isEqualTo(payloadQualifiedName));
+        assertThat(firstPayloadFeature.getOwnedTyping()).isEmpty();
+        assertThat(this.commonQueryService.getFunctionalExchangePayload(functionalExchange)).containsExactly(exchangeItem1);
 
-        this.commonUpdateService.setFunctionalExchangePayload(functionalExchange, List.of(exchangeItem2, exchangeItem3));
+        this.commonUpdateService.updatePayload(functionalExchange, payloadQualifiedName, List.of(exchangeItem2, exchangeItem3));
 
         assertThat(functionalExchange.getPayloadFeature()).isNotNull();
         assertThat(functionalExchange.getPayloadFeature()).isNotSameAs(firstPayloadFeature);
         assertThat(firstPayloadFeature.eResource()).isNull();
-        assertThat(this.fixture.getPayloadFeatureTypedItems(functionalExchange)).containsExactlyInAnyOrder(exchangeItem2, exchangeItem3);
+        assertThat(this.commonQueryService.getFunctionalExchangePayload(functionalExchange)).containsExactly(exchangeItem2, exchangeItem3);
     }
 
     @Test

@@ -801,6 +801,17 @@ public class CommonQueryService {
         return result;
     }
 
+    public List<ItemUsage> getFunctionalExchangePayload(FlowUsage flowUsage) {
+        return Optional.ofNullable(flowUsage.getPayloadFeature())
+                .map(this.utilService::getValuation)
+                .map(FeatureValue::getValue)
+                .stream()
+                .flatMap(value -> this.extractAllFeatures(value).stream())
+                .filter(ItemUsage.class::isInstance)
+                .map(ItemUsage.class::cast)
+                .toList();
+    }
+
     public List<ActionUsage> getOperationalActivities(EObject context) {
         if (!(context instanceof ActionUsage activity)) {
             return List.of();
