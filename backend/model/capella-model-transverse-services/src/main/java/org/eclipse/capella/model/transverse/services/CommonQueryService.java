@@ -739,9 +739,7 @@ public class CommonQueryService {
     }
 
     public List<FlowUsage> getFunctionalExchanges(EObject eObject) {
-        var allFlowUsage = this.getAllReachableInResource(eObject, SysmlPackage.eINSTANCE.getFlowUsage());
-        return allFlowUsage.stream()
-                .filter(this::isFunctionalExchange)
+        return this.typeQueryService.getElements(eObject, SysmlPackage.eINSTANCE.getFlowUsage(), ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_EXCHANGE).stream()
                 .map(FlowUsage.class::cast)
                 .toList();
     }
@@ -792,6 +790,17 @@ public class CommonQueryService {
         }
 
         return result;
+    }
+
+    public List<ItemUsage> getFunctionalExchangePayload(FlowUsage flowUsage) {
+        return Optional.ofNullable(flowUsage.getPayloadFeature())
+                .map(this.utilService::getValuation)
+                .map(FeatureValue::getValue)
+                .stream()
+                .flatMap(value -> this.extractAllFeatures(value).stream())
+                .filter(ItemUsage.class::isInstance)
+                .map(ItemUsage.class::cast)
+                .toList();
     }
 
     public List<ActionUsage> getOperationalActivities(EObject context) {
