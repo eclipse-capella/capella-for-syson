@@ -36,7 +36,6 @@ import org.eclipse.syson.sysml.Expression;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FeatureReferenceExpression;
-import org.eclipse.syson.sysml.FeatureTyping;
 import org.eclipse.syson.sysml.FeatureValue;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.ItemUsage;
@@ -46,7 +45,6 @@ import org.eclipse.syson.sysml.Membership;
 import org.eclipse.syson.sysml.MetadataUsage;
 import org.eclipse.syson.sysml.ParameterMembership;
 import org.eclipse.syson.sysml.PartUsage;
-import org.eclipse.syson.sysml.PayloadFeature;
 import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.Redefinition;
 import org.eclipse.syson.sysml.ReferenceUsage;
@@ -303,8 +301,8 @@ public class CommonUpdateService {
     private Optional<ReferenceUsage> createReferenceUsage(Usage usage, EClass referencedFeatureType, String libraryFeatureAbsolutePath) {
 
         // Step 1 : We retrieve the Usage defined in the library.
-        Optional<Usage> optionalUsage = this.utilService.getAllReachable(usage, referencedFeatureType).stream().filter(Usage.class::isInstance).map(Usage.class::cast)
-                .filter(currentUsage -> libraryFeatureAbsolutePath.equals(currentUsage.getQualifiedName())).findFirst();
+        Optional<Usage> optionalUsage = Optional.ofNullable(this.utilService.findByNameAndType(usage, libraryFeatureAbsolutePath, Usage.class))
+                .filter(referencedFeatureType::isInstance);
         if (optionalUsage.isPresent()) {
 
             // Step 2 : we create the Reference Usage
@@ -503,42 +501,18 @@ public class CommonUpdateService {
                 .ifPresent(this.commonDeletionService::delete);
     }
 
-    public FlowUsage setFunctionalExchangePayload(FlowUsage flowUsage, Object newValue) {
-        if (newValue instanceof List<?> newValues) {
-            List<ItemUsage> exchangeItems = newValues.stream()
-                    .filter(ItemUsage.class::isInstance)
-                    .map(ItemUsage.class::cast)
-                    .toList();
-            // Sirius Web provides a list with one element if zero or one element is already set. If two elements are
-            // set, Sirius web provide the new feature values list.
-            if (exchangeItems.size() > 1) {
-                this.setExchangeItem(flowUsage, exchangeItems);
-            } else {
-                exchangeItems.forEach(exchangeItem -> this.addNewExchangeItem(flowUsage, exchangeItem));
-            }
-
-        } else if (newValue instanceof ItemUsage exchangeItem) {
-            this.addNewExchangeItem(flowUsage, exchangeItem);
-        }
-
-        return flowUsage;
-    }
-
-    private void setExchangeItem(FlowUsage flowUsage, List<ItemUsage> exchangeItems) {
+    public void updatePayload(FlowUsage flowUsage, String payloadQualifiedName, List<? extends Feature> values) {
+        var redefinedPayload = this.utilService.findByNameAndType(flowUsage, payloadQualifiedName, Feature.class);
         Optional.ofNullable(flowUsage.getPayloadFeature()).ifPresent(this.commonDeletionService::delete);
-        exchangeItems.forEach(exchangeItem -> this.addNewExchangeItem(flowUsage, exchangeItem));
-    }
-
-    private void addNewExchangeItem(FlowUsage flowUsage, ItemUsage exchangeItem) {
-        PayloadFeature payloadFeature = Optional.ofNullable(flowUsage.getPayloadFeature()).orElseGet(() -> {
-            PayloadFeature newPayloadFeature = SysmlFactory.eINSTANCE.createPayloadFeature();
-            this.metamodelMutationElementService.addChildInParent(flowUsage, newPayloadFeature);
-            return newPayloadFeature;
-        });
-        FeatureTyping featureTyping = SysmlFactory.eINSTANCE.createFeatureTyping();
-        featureTyping.setSpecific(payloadFeature);
-        payloadFeature.getOwnedRelationship().add(featureTyping);
-        featureTyping.setType(exchangeItem);
+        if (!values.isEmpty()) {
+            var payloadFeature = SysmlFactory.eINSTANCE.createPayloadFeature();
+            this.metamodelMutationElementService.addChildInParent(flowUsage, payloadFeature);
+            Redefinition redefinition = SysmlFactory.eINSTANCE.createRedefinition();
+            redefinition.setRedefinedFeature(redefinedPayload);
+            redefinition.setRedefiningFeature(payloadFeature);
+            payloadFeature.getOwnedRelationship().add(redefinition);
+            this.addFeatureValue(payloadFeature, this.createFeatureReferenceExpression(values));
+        }
     }
 
     public Usage setRealized(Usage usage, Object newValue) {
@@ -575,13 +549,13 @@ public class CommonUpdateService {
     /**
      * Computes the updated values from the given input.
      * <p>
-     * If the input contains at most one feature, it is appended to the existing values. Otherwise, the supplied
-     * features replace the existing ones. Duplicates are removed after merging, preserving encounter order.
+     * If the input contains at most one feature, it is appended to the existing values. Otherwise, the supplied features replace the existing ones. Duplicates are removed after merging, preserving
+     * encounter order.
      *
      * @param newValue
-     *            a feature or a list of features; null or unsupported input retains the existing values
+     *         a feature or a list of features; null or unsupported input retains the existing values
      * @param existingValues
-     *            a list of features
+     *         a list of features
      * @return the distinct updated values
      */
     private List<Feature> computeUpdatedValues(Object newValue, List<? extends Feature> existingValues) {
@@ -591,8 +565,7 @@ public class CommonUpdateService {
                     .filter(Feature.class::isInstance)
                     .map(Feature.class::cast)
                     .toList());
-        }
-        else if (newValue instanceof Feature feature) {
+        } else if (newValue instanceof Feature feature) {
             values.add(feature);
         }
         if (values.size() <= 1) {
@@ -604,14 +577,13 @@ public class CommonUpdateService {
     /**
      * Binds exchange items from the same perspective's Interfaces package to an input or output function port.
      *
-     * If newValue is an empty list -> no action <br>
-     * If newValue is a single interface -> add it to the existing elements <br>
-     * If newValue is a collection of elements -> replace the existing collection by the new one
+     * If newValue is an empty list -> no action <br> If newValue is a single interface -> add it to the existing elements <br> If newValue is a collection of elements -> replace the existing
+     * collection by the new one
      *
      * @param functionPort
-     *            the function port
+     *         the function port
      * @param newValue
-     *            an exchange item or a list of exchange items
+     *         an exchange item or a list of exchange items
      * @return the function port for convenience
      */
     public Usage setFunctionPortExchangeItems(Usage functionPort, Object newValue) {

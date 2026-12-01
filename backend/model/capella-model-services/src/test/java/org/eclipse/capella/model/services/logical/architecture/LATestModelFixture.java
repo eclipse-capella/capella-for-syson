@@ -160,7 +160,7 @@ class LATestModelFixture {
     }
 
     ReferenceUsage createLibraryReference(Package root, String parentName, String referenceName) {
-        Package referenceContainer = this.createPackage(root, parentName);
+        var referenceContainer = this.getOrCreateActionDefinition(root, parentName);
         ReferenceUsage reference = this.addOwnedElement(referenceContainer, SysmlFactory.eINSTANCE.createReferenceUsage());
         reference.setDeclaredName(referenceName);
         return reference;
@@ -202,16 +202,6 @@ class LATestModelFixture {
             featureValue.getOwnedRelatedElement().add(featureReferenceExpression);
             referenceUsage.getOwnedRelationship().add(featureValue);
         }
-    }
-
-    List<ItemUsage> getPayloadFeatureTypedItems(FlowUsage flowUsage) {
-        return flowUsage.getPayloadFeature().getOwnedRelationship().stream()
-                .filter(FeatureTyping.class::isInstance)
-                .map(FeatureTyping.class::cast)
-                .map(FeatureTyping::getType)
-                .filter(ItemUsage.class::isInstance)
-                .map(ItemUsage.class::cast)
-                .toList();
     }
 
     EditingContext createEditingContext(Resource resource, String contextIdSeed) {

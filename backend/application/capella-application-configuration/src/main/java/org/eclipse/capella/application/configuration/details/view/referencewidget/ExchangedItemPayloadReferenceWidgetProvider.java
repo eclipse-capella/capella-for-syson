@@ -15,10 +15,8 @@ package org.eclipse.capella.application.configuration.details.view.referencewidg
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Stream;
 
-import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.ecore.EClass;
@@ -30,10 +28,8 @@ import org.eclipse.sirius.components.representations.IStatus;
 import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
-import org.eclipse.syson.sysml.FeatureTyping;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.ItemUsage;
-import org.eclipse.syson.sysml.PayloadFeature;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.springframework.stereotype.Service;
 
@@ -49,17 +45,16 @@ public class ExchangedItemPayloadReferenceWidgetProvider implements ICapellaRefe
 
     public static final String PAYLOAD_FEATURE = "exchangedItems";
 
+    private static final String PAYLOAD_QUALIFIED_NAME = "Arcadia::FunctionalExchange::payload";
+
     private static final String ERROR_MSG = "Something went wrong while deleting the exchange item payload";
 
     private final CommonQueryService commonQueryService;
-
-    private final CommonDeletionService commonDeletionService;
 
     private final CommonUpdateService commonUpdateService;
 
     public ExchangedItemPayloadReferenceWidgetProvider() {
         this.commonQueryService = new CommonQueryService();
-        this.commonDeletionService = new CommonDeletionService();
         this.commonUpdateService = new CommonUpdateService();
     }
 
@@ -88,7 +83,7 @@ public class ExchangedItemPayloadReferenceWidgetProvider implements ICapellaRefe
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(VariableManager.SELF);
         if (object instanceof FlowUsage flowUsage) {
-            return this.getPayloadValues(flowUsage);
+            return this.commonQueryService.getFunctionalExchangePayload(flowUsage);
         }
         return List.of();
     }
@@ -96,14 +91,10 @@ public class ExchangedItemPayloadReferenceWidgetProvider implements ICapellaRefe
     @Override
     public IStatus handleAdd(ReferenceWidgetDescription referenceDescription, EObject owner, List<Object> newValues) {
         if (owner instanceof FlowUsage flowUsage && newValues.stream().allMatch(ItemUsage.class::isInstance)) {
-            var currentValues = this.getPayloadValues(flowUsage);
-            // Keep the setter's single-value ordering; multiple selections require the complete reference value.
-            var values = newValues;
-            if (newValues.size() > 1) {
-                values = Stream.concat(currentValues.stream(), newValues.stream()).distinct().toList();
-            }
+            var currentValues = this.commonQueryService.getFunctionalExchangePayload(flowUsage);
             if (newValues.stream().anyMatch(value -> !currentValues.contains(value))) {
-                this.commonUpdateService.setFunctionalExchangePayload(flowUsage, values);
+                var values = Stream.concat(currentValues.stream(), newValues.stream().map(ItemUsage.class::cast)).distinct().toList();
+                this.commonUpdateService.updatePayload(flowUsage, PAYLOAD_QUALIFIED_NAME, values);
             }
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
@@ -118,11 +109,9 @@ public class ExchangedItemPayloadReferenceWidgetProvider implements ICapellaRefe
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
         if (owner instanceof FlowUsage flowUsage && value instanceof ItemUsage itemUsage) {
-            flowUsage.getPayloadFeature().getOwnedSpecialization().stream()
-                    .filter(FeatureTyping.class::isInstance)
-                    .map(FeatureTyping.class::cast)
-                    .filter(typing -> itemUsage.equals(typing.getType()))
-                    .forEach(this.commonDeletionService::delete);
+            var values = new ArrayList<>(this.commonQueryService.getFunctionalExchangePayload(flowUsage));
+            values.remove(itemUsage);
+            this.commonUpdateService.updatePayload(flowUsage, PAYLOAD_QUALIFIED_NAME, values);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
@@ -133,15 +122,10 @@ public class ExchangedItemPayloadReferenceWidgetProvider implements ICapellaRefe
         return SysmlPackage.eINSTANCE.getItemUsage();
     }
 
-    private List<?> getPayloadValues(FlowUsage flowUsage) {
-        return Optional.ofNullable(flowUsage.getPayloadFeature()).stream().map(PayloadFeature::getType).flatMap(List::stream)
-                .filter(this.commonQueryService::isExchangeItem).toList();
-    }
-
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
         if (owner instanceof FlowUsage flowUsage) {
-            Optional.ofNullable(flowUsage.getPayloadFeature()).ifPresent(this.commonDeletionService::delete);
+            this.commonUpdateService.updatePayload(flowUsage, PAYLOAD_QUALIFIED_NAME, List.of());
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
