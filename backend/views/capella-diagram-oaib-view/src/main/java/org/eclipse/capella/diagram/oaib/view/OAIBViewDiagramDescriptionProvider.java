@@ -76,6 +76,7 @@ public class OAIBViewDiagramDescriptionProvider implements IRepresentationDescri
         providers.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
         providers.forEach(provider -> provider.link(diagramDescription, cache));
         diagramDescription.setPalette(new OAIBDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache));
+        diagramDescription.setGroupPalette(new OAIBGroupPaletteProvider().createGroupPalette(cache));
         return diagramDescription;
     }
 }

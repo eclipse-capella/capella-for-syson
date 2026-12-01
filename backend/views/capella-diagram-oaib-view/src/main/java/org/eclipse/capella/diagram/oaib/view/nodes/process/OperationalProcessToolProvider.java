@@ -12,8 +12,11 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.oaib.view.nodes.process;
 
+import org.eclipse.capella.diagram.oaib.view.services.OAIBDiagramCreationService;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
+import org.eclipse.sirius.components.collaborative.diagrams.variables.DiagramVariables;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -31,25 +34,25 @@ import org.eclipse.syson.util.ServiceMethod;
  */
 public class OperationalProcessToolProvider {
 
-    private final DiagramBuilders diagramBuilderHelper;
+    private final ViewBuilders viewBuilders;
 
-    private final ViewBuilders viewBuilderHelper;
+    private final DiagramBuilders diagramBuilders;
 
-    public OperationalProcessToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public OperationalProcessToolProvider() {
+        this.viewBuilders = new ViewBuilders();
+        this.diagramBuilders = new DiagramBuilders();
     }
 
     public NodeTool createNewOperationalProcessNodeTool(IViewDiagramElementFinder cache) {
-        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+        var nodeToolBuilder = this.diagramBuilders.newNodeTool()
                 .name("New Operational Process")
                 .iconURLsExpression("/icons/full/obj16/OperationalProcess.svg")
                 .dialogDescription(this.createInteractionsDialogDescription());
 
         cache.getNodeDescription(OperationalProcessNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
-                this.viewBuilderHelper.newChangeContext()
+                this.viewBuilders.newChangeContext()
                         .expression(ServiceMethod.of1(OAMutationService::createOperationalProcessOA).aqlSelf("selectedObjects"))
-                        .children(this.diagramBuilderHelper.newCreateView()
+                        .children(this.diagramBuilders.newCreateView()
                                 .containmentKind(NodeContainmentKind.CHILD_NODE)
                                 .elementDescription(nodeDescription)
                                 .parentViewExpression("aql:selectedNode")
@@ -60,8 +63,49 @@ public class OperationalProcessToolProvider {
         return nodeToolBuilder.build();
     }
 
+    public NodeTool createNewOperationalProcessFromEdgeNodeTool(IViewDiagramElementFinder cache) {
+        var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .name("New Operational Process")
+                .iconURLsExpression("/icons/full/obj16/OperationalProcess.svg")
+                .preconditionExpression(ServiceMethod.of0(OAIBDiagramCreationService::canCreateOperationalProcessOnEdgeSelection).aqlSelf());
+        cache.getNodeDescription(OperationalProcessNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
+            nodeToolBuilder.body(this.viewBuilders.newChangeContext()
+                    .expression(
+                            ServiceMethod.of2(OAIBDiagramCreationService::createOperationalProcessOnEdgeSelection)
+                                    .aqlSelf(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
+                    .children(this.diagramBuilders.newCreateView()
+                            .containmentKind(NodeContainmentKind.CHILD_NODE)
+                            .elementDescription(nodeDescription)
+                            .parentViewExpression("aql:null")
+                            .semanticElementExpression(AQLConstants.AQL_SELF)
+                            .variableName("newInstanceView").build())
+                    .build());
+        });
+        return nodeToolBuilder.build();
+    }
+
+    public NodeTool createNewOperationalProcessFromMultiSelectionNodeTool(IViewDiagramElementFinder cache) {
+        var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .name("New Operational Process")
+                .iconURLsExpression("/icons/full/obj16/OperationalProcess.svg")
+                .preconditionExpression(ServiceMethod.of0(OAIBDiagramCreationService::canCreateOperationalProcessOnMultiSelection).aqlSelfArrow());
+        cache.getNodeDescription(OperationalProcessNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
+                this.viewBuilders.newChangeContext()
+                        .expression(ServiceMethod.of2(OAIBDiagramCreationService::createOperationalProcessOnMultiSelection)
+                                .aqlSelfArrow(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
+                        .children(this.diagramBuilders.newCreateView()
+                                .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                .elementDescription(nodeDescription)
+                                .parentViewExpression("aql:null")
+                                .semanticElementExpression(AQLConstants.AQL_SELF)
+                                .variableName("newInstanceView")
+                                .build())
+                        .build()));
+        return nodeToolBuilder.build();
+    }
+
     private DialogDescription createInteractionsDialogDescription() {
-        return this.diagramBuilderHelper.newSelectionDialogDescription()
+        return this.diagramBuilders.newSelectionDialogDescription()
                 .multiple(true)
                 .defaultTitleExpression("Interactions")
                 .descriptionExpression("Select the involved Interactions")
@@ -70,7 +114,7 @@ public class OperationalProcessToolProvider {
     }
 
     private SelectionDialogTreeDescription createDialogTreeDescription() {
-        return this.diagramBuilderHelper.newSelectionDialogTreeDescription()
+        return this.diagramBuilders.newSelectionDialogTreeDescription()
                 .elementsExpression(ServiceMethod.of0(OAQueryService::getFunctionalExchangesOA).aqlSelf())
                 .isSelectableExpression(AQLConstants.AQL + "true")
                 .childrenExpression(null)

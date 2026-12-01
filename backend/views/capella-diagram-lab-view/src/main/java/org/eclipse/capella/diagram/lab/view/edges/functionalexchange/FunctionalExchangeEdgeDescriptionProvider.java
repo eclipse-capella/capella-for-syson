@@ -51,7 +51,6 @@ public class FunctionalExchangeEdgeDescriptionProvider extends AbstractEdgeDescr
                 .conditionalStyles(functionalExchangeEdgeStyleProvider.createConditionalEdgeStyles())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeTarget).aqlSelf())
-                .palette(new FunctionalExchangePaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
                 .build();
     }
 
@@ -60,6 +59,7 @@ public class FunctionalExchangeEdgeDescriptionProvider extends AbstractEdgeDescr
         var optEdgeDescription = cache.getEdgeDescription(this.getEdgeDescriptionName());
         if (optEdgeDescription.isPresent()) {
             EdgeDescription edgeDescription = optEdgeDescription.get();
+            edgeDescription.setPalette(new FunctionalExchangePaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette(cache));
             diagramDescription.getEdgeDescriptions().add(edgeDescription);
 
             cache.getNodeDescription(FunctionPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
