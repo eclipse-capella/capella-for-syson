@@ -188,8 +188,10 @@ install a prettier plugin first).
 
 Your IDE should be able to build the backend based on the POM files.
 You can create a run configuration to start the application using `CapellaForSysonApplication.java`.
+Note that you can use the `dev` profile to enable development-level features such as the debug view in diagrams or
+performance logs.
 
-Note that you can build the backend from the command line with:
+You can build the backend from the command line with:
 
 ```bash
 mvn clean verify
