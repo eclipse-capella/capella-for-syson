@@ -23,7 +23,6 @@ import org.eclipse.capella.diagram.lab.view.nodes.comment.CommentToolProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.component.ComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.component.ComponentToolProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.functionalchain.FunctionalChainToolProvider;
-import org.eclipse.capella.diagram.lab.view.nodes.packagenode.PackageToolProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.capella.model.services.logical.architecture.LARepresentationDropServices;
@@ -39,7 +38,6 @@ import org.eclipse.sirius.components.view.diagram.DropNodeTool;
 import org.eclipse.sirius.components.view.diagram.DropTool;
 import org.eclipse.sirius.components.view.diagram.NodeDescription;
 import org.eclipse.sirius.components.view.emf.diagram.ViewDiagramDescriptionConverter;
-import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.util.ServiceMethod;
 
 /**
@@ -48,8 +46,6 @@ import org.eclipse.syson.util.ServiceMethod;
  * @author frouene
  */
 public class LABDiagramPaletteProvider {
-
-    private static final LABDescriptionNameGenerator NAME_GENERATOR = new LABDescriptionNameGenerator();
 
     protected final ViewBuilders viewBuilderHelper;
 
@@ -68,7 +64,6 @@ public class LABDiagramPaletteProvider {
                 .nodeTools(new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentNodeTool(cache),
                         new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewActorComponentNodeTool(cache),
                         new FunctionalChainToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionalChainNodeTool(cache),
-                        new PackageToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewPackageNodeTool(cache),
                         new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache),
                         new CommentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewCommentNodeTool(cache))
                 .build();
@@ -109,7 +104,6 @@ public class LABDiagramPaletteProvider {
         cache.getNodeDescription(ComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(droppableNodes::add);
         cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(droppableNodes::add);
         cache.getNodeDescription(CommentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(droppableNodes::add);
-        cache.getNodeDescription(NAME_GENERATOR.getNodeName(SysmlPackage.eINSTANCE.getPackage())).ifPresent(droppableNodes::add);
         return droppableNodes;
     }
 }

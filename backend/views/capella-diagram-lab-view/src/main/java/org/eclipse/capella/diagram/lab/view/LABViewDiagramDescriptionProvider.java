@@ -27,7 +27,6 @@ import org.eclipse.capella.diagram.lab.view.nodes.component.ComponentPortNodeDes
 import org.eclipse.capella.diagram.lab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.function.FunctionPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.functionalchain.FunctionalChainNodeDescriptionProvider;
-import org.eclipse.capella.diagram.lab.view.nodes.packagenode.LABPackageNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.compartment.LABCompartmentItemNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.compartment.LABCompartmentNodeDescriptionProvider;
@@ -108,7 +107,6 @@ public class LABViewDiagramDescriptionProvider implements IRepresentationDescrip
 
         diagramElementDescriptionProviders.add(new RequirementNodeDescriptionProvider(colorProvider));
         diagramElementDescriptionProviders.add(new CommentNodeDescriptionProvider(colorProvider));
-        diagramElementDescriptionProviders.add(new LABPackageNodeDescriptionProvider(colorProvider));
         diagramElementDescriptionProviders.add(new DescribesEdgeDescriptionProvider(colorProvider));
         diagramElementDescriptionProviders.add(new AnnotatingEdgeDescriptionProvider(colorProvider));
 
