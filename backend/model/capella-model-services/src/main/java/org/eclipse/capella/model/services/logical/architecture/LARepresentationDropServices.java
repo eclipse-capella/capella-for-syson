@@ -102,23 +102,6 @@ public class LARepresentationDropServices {
         return droppedElement;
     }
 
-    /**
-     * Handles dropping an element into a Package on the LAB diagram.
-     * Supports dropping Package, RequirementUsage, and Comment into Package.
-     */
-    public Element dropIntoPackageFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (targetElement instanceof Package targetPackage) {
-            // Move the element into the target package
-            this.moveService.moveSemanticElement(droppedElement, targetPackage);
-            // Create a new view at the target node
-            this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode, convertedNodes);
-            // Delete the old view
-            diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
-        }
-        return droppedElement;
-    }
-
     public Element dropIntoFunctionFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (this.commonQueryService.isFunction(targetElement)) {
@@ -131,16 +114,6 @@ public class LARepresentationDropServices {
 
     public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        // Handle Package drop from explorer - move to Structure package if needed
-        if (droppedElement instanceof Package droppedPackage && this.commonQueryService.isUserPackage(droppedPackage)) {
-            // Move the package to the Structure package so it becomes visible on the LAB diagram
-            // toComponentsPackage returns the Structure package ('Logical Architecture'::Structure)
-            Optional<Package> optionalStructurePackage = this.commonQueryService.getStructurePackage(droppedElement);
-            if (optionalStructurePackage.isPresent() && !optionalStructurePackage.get().equals(droppedPackage.getOwningNamespace())) {
-                this.moveService.moveSemanticElement(droppedPackage, optionalStructurePackage.get());
-            }
-        }
-
         boolean droppedInsideContainer = this.isDroppedInsideContainer(droppedElement, selectedNode);
         boolean preventedCreation = this.commonQueryService.isComponent(droppedElement)
                 && (this.isAlreadyContainedInParentNode(droppedElement, diagramContext)

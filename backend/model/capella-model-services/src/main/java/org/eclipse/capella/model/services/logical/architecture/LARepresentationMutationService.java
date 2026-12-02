@@ -13,13 +13,9 @@
  *******************************************************************************/
 package org.eclipse.capella.model.services.logical.architecture;
 
-import static org.eclipse.capella.model.transverse.services.CommonNamingService.REQUIREMENT_DEFAULT_DECLAREDNAME_PREFIX;
-
-import org.eclipse.capella.model.transverse.services.CommonNamingService;
 import org.eclipse.syson.sysml.Annotation;
 import org.eclipse.syson.sysml.Comment;
 import org.eclipse.syson.sysml.Element;
-import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.metamodel.services.ElementInitializerSwitch;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
@@ -36,28 +32,9 @@ public class LARepresentationMutationService {
 
     private final MetamodelMutationElementService metamodelMutationElementService;
 
-    private final CommonNamingService commonNamingService;
-
     public LARepresentationMutationService() {
         this.elementInitializerSwitch = new ElementInitializerSwitch();
         this.metamodelMutationElementService = new MetamodelMutationElementService();
-        this.commonNamingService = new CommonNamingService();
-    }
-
-    /**
-     * Creates a RequirementUsage directly inside the provided package/container.
-     *
-     * @param parent
-     *         the selected package/container element
-     * @return the newly created requirement
-     */
-    public RequirementUsage createRequirementInPackage(Element parent) {
-        RequirementUsage requirementUsage = SysmlFactory.eINSTANCE.createRequirementUsage();
-        this.metamodelMutationElementService.addChildInParent(parent, requirementUsage);
-        this.elementInitializerSwitch.doSwitch(requirementUsage);
-
-        this.commonNamingService.setElementDefaultDeclaredName(requirementUsage, REQUIREMENT_DEFAULT_DECLAREDNAME_PREFIX);
-        return requirementUsage;
     }
 
     public Comment createComment(Element parent) {

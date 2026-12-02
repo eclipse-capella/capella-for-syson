@@ -80,11 +80,6 @@ public class LABViewDescriptionProvider implements IDiagramViewDescriptionProvid
         colorPalette.getColors().add(this.createFixedColor(LABViewConstants.COMMENT_BORDER_COLOR, "#999966"));
         colorPalette.getColors().add(this.createFixedColor(LABViewConstants.COMMENT_LABEL_COLOR, "#333333"));
 
-        // Package colors - matching SySON's General View style
-        colorPalette.getColors().add(this.createFixedColor(LABViewConstants.PACKAGE_BACKGROUND_COLOR, "#FFFFFF"));
-        colorPalette.getColors().add(this.createFixedColor(LABViewConstants.PACKAGE_BORDER_COLOR, "#B1BCBE"));
-        colorPalette.getColors().add(this.createFixedColor(LABViewConstants.PACKAGE_LABEL_COLOR, BLACK_COLOR));
-
         // Standard colors used by ViewConstants
         colorPalette.getColors().add(this.createFixedColor(ViewConstants.DEFAULT_BORDER_COLOR, BLACK_COLOR));
         colorPalette.getColors().add(this.createFixedColor(ViewConstants.DEFAULT_LABEL_COLOR, BLACK_COLOR));
