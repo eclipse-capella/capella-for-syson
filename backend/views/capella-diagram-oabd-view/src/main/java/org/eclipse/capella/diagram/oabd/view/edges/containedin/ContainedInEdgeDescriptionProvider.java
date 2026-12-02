@@ -47,9 +47,9 @@ public class ContainedInEdgeDescriptionProvider extends AbstractEdgeDescriptionP
                 .semanticCandidatesExpression(ServiceMethod.of0(OABDDiagramSemanticCandidatesService::getOperationalActivityCandidates).aqlSelf())
                 .sourceExpression("aql:self")
                 .targetExpression(ServiceMethod.of0(OABDDiagramSemanticCandidatesService::getContainedInTargetCandidate).aqlSelf())
-                .style(new ContainedInEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new ContainedInEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
-                .palette(new ContainedInPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new ContainedInPaletteProvider().createEdgePalette())
                 .build();
     }
 

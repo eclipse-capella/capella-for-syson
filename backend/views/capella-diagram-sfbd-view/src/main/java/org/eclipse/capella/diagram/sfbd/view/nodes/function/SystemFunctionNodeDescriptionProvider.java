@@ -45,8 +45,8 @@ public class SystemFunctionNodeDescriptionProvider extends AbstractNodeDescripti
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
-                .insideLabel(new SystemFunctionLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
-                .style(new SystemFunctionNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createOperationalActivityNodeStyle())
+                .insideLabel(new SystemFunctionLabelProvider(this.colorProvider).createInsideLabelDescription())
+                .style(new SystemFunctionNodeStyleProvider(this.colorProvider).createOperationalActivityNodeStyle())
                 .build();
     }
 
@@ -54,7 +54,7 @@ public class SystemFunctionNodeDescriptionProvider extends AbstractNodeDescripti
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(node -> {
             diagramDescription.getNodeDescriptions().add(node);
-            SystemFunctionPaletteProvider systemFunctionPaletteProvider = new SystemFunctionPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            SystemFunctionPaletteProvider systemFunctionPaletteProvider = new SystemFunctionPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             node.setPalette(systemFunctionPaletteProvider.createNodePalette(node, cache));
             node.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(systemFunctionPaletteProvider.createEdgeTools(cache)));
         });

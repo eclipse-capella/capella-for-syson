@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.sfbd.view.nodes.requirement;
 
-import java.util.Objects;
-
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -37,9 +35,9 @@ public class RequirementToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public RequirementToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public RequirementToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewRequirementNodeTool(IViewDiagramElementFinder cache) {

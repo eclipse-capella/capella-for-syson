@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.oabd.view.edges.containedin;
 
-import java.util.Objects;
-
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -40,9 +38,9 @@ public class ContainedInPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public ContainedInPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public ContainedInPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
 

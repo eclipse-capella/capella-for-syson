@@ -34,9 +34,9 @@ public class OperationalActivityToolProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    public OperationalActivityToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public OperationalActivityToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewOperationalActivityNodeTool(IViewDiagramElementFinder cache) {

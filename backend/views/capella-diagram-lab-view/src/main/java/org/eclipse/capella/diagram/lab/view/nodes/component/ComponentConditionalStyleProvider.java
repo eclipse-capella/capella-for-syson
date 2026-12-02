@@ -31,15 +31,15 @@ public class ComponentConditionalStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public ComponentConditionalStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public ComponentConditionalStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
     public ConditionalNodeStyle createActorConditionalStyle() {
         return this.diagramBuilderHelper.newConditionalNodeStyle()
                 .condition(ServiceMethod.of0(CommonQueryService::isComponentActor).aqlSelf())
-                .style(new ComponentNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createActorNodeStyle())
+                .style(new ComponentNodeStyleProvider(this.colorProvider).createActorNodeStyle())
                 .build();
     }
 }

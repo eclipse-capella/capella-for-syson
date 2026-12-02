@@ -13,8 +13,6 @@
 
 package org.eclipse.capella.diagram.sdfb.view.node.function;
 
-import java.util.Objects;
-
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
@@ -50,9 +48,9 @@ public class FunctionPaletteProvider {
 
     private final NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider = new NodeDeleteFromDiagramToolProvider();
 
-    public FunctionPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public FunctionPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
     }
 
     public NodeTool createNewFunctionOnDiagramTool(IViewDiagramElementFinder cache) {
@@ -60,7 +58,7 @@ public class FunctionPaletteProvider {
     }
 
     public NodePalette createNodePalette(IViewDiagramElementFinder cache) {
-        var functionPortToolProvider = new FunctionPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper);
+        var functionPortToolProvider = new FunctionPortToolProvider();
         return this.diagramBuilderHelper.newNodePalette()
                 .nodeTools(this.createNewFunctionTool(cache, "aql:selectedNode"),
                         functionPortToolProvider.createNewInputFunctionPortNodeTool(),

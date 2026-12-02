@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.ocb.view.edges.involvement;
 
-import java.util.Objects;
-
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.sirius.components.diagrams.description.EdgeDescription;
@@ -38,9 +36,9 @@ public class InvolvementPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public InvolvementPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public InvolvementPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
 

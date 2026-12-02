@@ -39,8 +39,8 @@ public class ComponentLabelProvider {
 
     private final IColorProvider colorProvider;
 
-    public ComponentLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public ComponentLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

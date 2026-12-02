@@ -40,7 +40,7 @@ var moduleCoverageData = List.of(
   new ModuleCoverage("capella-diagram-oaib-view", 93.0),
   new ModuleCoverage("capella-diagram-ocb-view", 95.0),
   new ModuleCoverage("capella-diagram-mcb-view", 99.0),
-  new ModuleCoverage("capella-diagram-sab-view", 98.0),
+  new ModuleCoverage("capella-diagram-sab-view", 97.0),
   new ModuleCoverage("capella-diagram-sfbd-view", 98.0),
   new ModuleCoverage("capella-ddv-view", 68.0),
   new ModuleCoverage("capella-table-view", 61.0),

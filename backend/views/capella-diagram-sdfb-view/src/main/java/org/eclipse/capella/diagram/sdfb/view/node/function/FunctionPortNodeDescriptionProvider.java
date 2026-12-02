@@ -64,7 +64,7 @@ public class FunctionPortNodeDescriptionProvider extends AbstractNodeDescription
                 .userResizable(UserResizableDirection.NONE)
                 .style(this.createPortUnsetNodeStyle())
                 .conditionalStyles(this.createPortUsageConditionalNodeStyles().toArray(ConditionalNodeStyle[]::new))
-                .palette(new FunctionPortPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createNodePalette())
+                .palette(new FunctionPortPaletteProvider().createNodePalette())
                 .build();
     }
 

@@ -37,8 +37,8 @@ public class RequirementLabelProvider {
 
     private final IColorProvider colorProvider;
 
-    public RequirementLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public RequirementLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

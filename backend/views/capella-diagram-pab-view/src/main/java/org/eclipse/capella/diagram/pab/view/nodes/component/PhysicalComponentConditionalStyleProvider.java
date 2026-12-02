@@ -29,19 +29,19 @@ import org.eclipse.syson.util.ServiceMethod;
  */
 public class PhysicalComponentConditionalStyleProvider {
 
-    private final DiagramBuilders diagramBuilderHelper;
+    private final DiagramBuilders diagramBuilders;
 
     private final IColorProvider colorProvider;
 
-    public PhysicalComponentConditionalStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public PhysicalComponentConditionalStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilders = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
     public ConditionalNodeStyle createActorConditionalStyle() {
-        return this.diagramBuilderHelper.newConditionalNodeStyle()
+        return this.diagramBuilders.newConditionalNodeStyle()
                 .condition(ServiceMethod.of0(CommonQueryService::isComponentActor).aqlSelf())
-                .style(new PhysicalActorNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .style(new PhysicalActorNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .build();
     }
 }

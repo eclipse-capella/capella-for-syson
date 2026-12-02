@@ -73,7 +73,7 @@ public class FunctionalContextViewDiagramDescriptionProvider implements IReprese
 
         diagramElementDescriptionProviders.forEach(diagramElementDescriptionProvider -> diagramElementDescriptionProvider.link(diagramDescription, cache));
 
-        var palette = new FunctionalContextDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache);
+        var palette = new FunctionalContextDiagramPaletteProvider().createDiagramPalette(cache);
         diagramDescription.setPalette(palette);
 
         return diagramDescription;

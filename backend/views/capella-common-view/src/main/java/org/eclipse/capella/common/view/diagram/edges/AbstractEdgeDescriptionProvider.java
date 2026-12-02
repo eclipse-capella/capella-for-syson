@@ -15,7 +15,6 @@ package org.eclipse.capella.common.view.diagram.edges;
 import java.util.Objects;
 
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
-import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.builder.providers.IEdgeDescriptionProvider;
 import org.eclipse.syson.diagram.common.view.DiagramDefaultToolsFactory;
@@ -26,8 +25,6 @@ import org.eclipse.syson.diagram.common.view.DiagramDefaultToolsFactory;
  * @author frouene
  */
 public abstract class AbstractEdgeDescriptionProvider implements IEdgeDescriptionProvider {
-
-    protected final ViewBuilders viewBuilderHelper = new ViewBuilders();
 
     protected final DiagramBuilders diagramBuilderHelper = new DiagramBuilders();
 

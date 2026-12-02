@@ -40,9 +40,9 @@ public class AnnotatingToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public AnnotatingToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public AnnotatingToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createLinkCommentTool(IViewDiagramElementFinder cache) {

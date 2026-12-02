@@ -53,9 +53,9 @@ public class PhysicalComponentNodeDescriptionProvider extends AbstractNodeDescri
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
-                .insideLabel(new PhysicalComponentLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
-                .style(new PhysicalComponentNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
-                .conditionalStyles(new PhysicalComponentConditionalStyleProvider(this.diagramBuilderHelper, this.colorProvider).createActorConditionalStyle())
+                .insideLabel(new PhysicalComponentLabelProvider(this.colorProvider).createInsideLabelDescription())
+                .style(new PhysicalComponentNodeStyleProvider(this.colorProvider).createNodeStyle())
+                .conditionalStyles(new PhysicalComponentConditionalStyleProvider(this.colorProvider).createActorConditionalStyle())
                 .build();
     }
 

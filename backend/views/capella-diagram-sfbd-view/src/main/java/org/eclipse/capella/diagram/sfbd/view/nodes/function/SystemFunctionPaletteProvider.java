@@ -13,7 +13,6 @@
 package org.eclipse.capella.diagram.sfbd.view.nodes.function;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
@@ -43,9 +42,9 @@ public class SystemFunctionPaletteProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    public SystemFunctionPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public SystemFunctionPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
     }
 
     public NodePalette createNodePalette(NodeDescription nodeDescription, IViewDiagramElementFinder cache) {
@@ -64,12 +63,12 @@ public class SystemFunctionPaletteProvider {
                 .toolSections(this.createRelatedElementsToolSection())
                 .deleteTool(deleteTool.build())
                 .labelEditTool(labelEditTool.build())
-                .nodeTools(new SystemFunctionToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewSystemFunctionNodeTool(cache))
+                .nodeTools(new SystemFunctionToolProvider().createNewSystemFunctionNodeTool(cache))
                 .build();
     }
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new ContainedInToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewContainedInTool(cache));
+        return List.of(new ContainedInToolProvider().createNewContainedInTool(cache));
     }
 
     private NodeToolSection createRelatedElementsToolSection() {

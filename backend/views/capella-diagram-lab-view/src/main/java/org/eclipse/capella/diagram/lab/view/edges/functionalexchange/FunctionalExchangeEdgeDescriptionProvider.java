@@ -40,7 +40,7 @@ public class FunctionalExchangeEdgeDescriptionProvider extends AbstractEdgeDescr
     @Override
     public EdgeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getFlowUsage());
-        FunctionalExchangeEdgeStyleProvider functionalExchangeEdgeStyleProvider = new FunctionalExchangeEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        FunctionalExchangeEdgeStyleProvider functionalExchangeEdgeStyleProvider = new FunctionalExchangeEdgeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newEdgeDescription()
                 .domainType(domainType)
                 .isDomainBasedEdge(true)
@@ -59,7 +59,7 @@ public class FunctionalExchangeEdgeDescriptionProvider extends AbstractEdgeDescr
         var optEdgeDescription = cache.getEdgeDescription(this.getEdgeDescriptionName());
         if (optEdgeDescription.isPresent()) {
             EdgeDescription edgeDescription = optEdgeDescription.get();
-            edgeDescription.setPalette(new FunctionalExchangePaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette(cache));
+            edgeDescription.setPalette(new FunctionalExchangePaletteProvider().createEdgePalette(cache));
             diagramDescription.getEdgeDescriptions().add(edgeDescription);
 
             cache.getNodeDescription(FunctionPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {

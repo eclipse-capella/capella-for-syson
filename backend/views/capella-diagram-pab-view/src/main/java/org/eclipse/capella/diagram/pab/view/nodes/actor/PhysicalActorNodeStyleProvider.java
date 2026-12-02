@@ -27,17 +27,17 @@ import org.eclipse.sirius.components.view.diagram.NodeStyleDescription;
  */
 public class PhysicalActorNodeStyleProvider {
 
-    private final DiagramBuilders diagramBuilderHelper;
+    private final DiagramBuilders diagramBuilders;
 
     private final IColorProvider colorProvider;
 
-    public PhysicalActorNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public PhysicalActorNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilders = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
     public NodeStyleDescription createNodeStyle() {
-        return this.diagramBuilderHelper.newRectangularNodeStyleDescription()
+        return this.diagramBuilders.newRectangularNodeStyleDescription()
                 .background(this.colorProvider.getColor(PABViewConstants.ACTOR_BACKGROUND_COLOR))
                 .borderColor(this.colorProvider.getColor(PABViewConstants.ACTOR_BORDER_COLOR))
                 .borderRadius(0)

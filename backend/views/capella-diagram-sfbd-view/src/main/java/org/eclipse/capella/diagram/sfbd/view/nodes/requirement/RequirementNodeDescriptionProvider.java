@@ -45,10 +45,10 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getRequirementUsage()))
-                .insideLabel(new RequirementLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new RequirementLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(NODE_DESCRIPTION_NAME)
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getRequirements).aqlSelf())
-                .style(new RequirementNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createRequirementNodeStyle())
+                .style(new RequirementNodeStyleProvider(this.colorProvider).createRequirementNodeStyle())
                 .userResizable(UserResizableDirection.BOTH)
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .build();
@@ -59,7 +59,7 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             nodeDescription
-                    .setPalette(new RequirementPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
+                    .setPalette(new RequirementPaletteProvider(this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
             String documentationCompartmentName = this.nameGenerator.getCompartmentName(SysmlPackage.eINSTANCE.getRequirementUsage(),
                     SysmlPackage.eINSTANCE.getElement_Documentation());
             cache.getNodeDescription(documentationCompartmentName)

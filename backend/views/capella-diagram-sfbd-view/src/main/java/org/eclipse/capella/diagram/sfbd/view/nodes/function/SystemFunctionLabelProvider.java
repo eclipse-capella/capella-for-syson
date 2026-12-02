@@ -33,8 +33,8 @@ public class SystemFunctionLabelProvider {
 
     private final IColorProvider colorProvider;
 
-    public SystemFunctionLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public SystemFunctionLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

@@ -34,9 +34,9 @@ public class FunctionToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public FunctionToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public FunctionToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewFunctionNodeTool(IViewDiagramElementFinder cache) {

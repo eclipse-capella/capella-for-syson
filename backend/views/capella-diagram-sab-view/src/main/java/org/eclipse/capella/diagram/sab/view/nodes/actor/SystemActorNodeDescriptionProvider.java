@@ -52,12 +52,12 @@ public class SystemActorNodeDescriptionProvider extends AbstractNodeDescriptionP
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new SystemActorLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new SystemActorLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(NODE_DESCRIPTION_NAME)
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .defaultWidthExpression(COMPONENT_DEFAULT_WIDTH)
                 .semanticCandidatesExpression(ServiceMethod.of0(SABDiagramSemanticCandidatesService::getActorCandidates).aqlSelf())
-                .style(new SystemActorNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .style(new SystemActorNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .userResizable(UserResizableDirection.BOTH)
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .build();
@@ -72,7 +72,7 @@ public class SystemActorNodeDescriptionProvider extends AbstractNodeDescriptionP
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             nodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));
-            SystemActorPaletteProvider systemActorPaletteProvider = new SystemActorPaletteProvider(this.diagramBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            SystemActorPaletteProvider systemActorPaletteProvider = new SystemActorPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(systemActorPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(systemActorPaletteProvider.createEdgeTools(cache)));
         });

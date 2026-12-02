@@ -46,10 +46,10 @@ public class ComponentExchangeEdgeDescriptionProvider extends AbstractEdgeDescri
                 .name(EDGE_DESCRIPTION_NAME)
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getComponentExchanges).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getComponentExchangeSource).aqlSelf())
-                .style(new ComponentExchangeEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new ComponentExchangeEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getComponentExchangeTarget).aqlSelf())
-                .palette(new ComponentExchangePaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new ComponentExchangePaletteProvider().createEdgePalette())
                 .build();
     }
 

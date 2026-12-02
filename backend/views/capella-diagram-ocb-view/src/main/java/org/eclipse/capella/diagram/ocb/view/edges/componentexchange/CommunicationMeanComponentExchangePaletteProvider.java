@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.ocb.view.edges.componentexchange;
 
-import java.util.Objects;
-
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -40,9 +38,9 @@ public class CommunicationMeanComponentExchangePaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public CommunicationMeanComponentExchangePaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public CommunicationMeanComponentExchangePaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
 

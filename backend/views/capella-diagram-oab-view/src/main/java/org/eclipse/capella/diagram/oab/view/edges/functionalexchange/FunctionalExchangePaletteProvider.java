@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.oab.view.edges.functionalexchange;
 
-import java.util.Objects;
-
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.services.operational.analysis.OARepresentationReconnectToolServices;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -43,9 +41,9 @@ public class FunctionalExchangePaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public FunctionalExchangePaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public FunctionalExchangePaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
 

@@ -13,15 +13,12 @@
 
 package org.eclipse.capella.diagram.sdfb.view;
 
-import java.util.Objects;
-
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionPaletteProvider;
 import org.eclipse.capella.diagram.sdfb.view.node.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
-import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.DiagramPalette;
 
 /**
@@ -33,13 +30,13 @@ public class SDFBDiagramPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public SDFBDiagramPaletteProvider(DiagramBuilders diagramBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public SDFBDiagramPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
-        var functionPaletteProvider = new FunctionPaletteProvider(this.diagramBuilderHelper, new ViewBuilders());
-        var requirementPaletteProvider = new RequirementToolProvider(new ViewBuilders(), this.diagramBuilderHelper);
+        var functionPaletteProvider = new FunctionPaletteProvider();
+        var requirementPaletteProvider = new RequirementToolProvider();
         var relatedElements = new RelatedElementsToolSectionProvider().createDiagramToolSection();
         relatedElements.getNodeTools().add(new AllContainedElementsToolProvider().createContainedElementsTool());
         return this.diagramBuilderHelper.newDiagramPalette()

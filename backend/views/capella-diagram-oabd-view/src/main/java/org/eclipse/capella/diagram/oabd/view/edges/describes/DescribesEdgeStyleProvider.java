@@ -32,8 +32,8 @@ public class DescribesEdgeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public DescribesEdgeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public DescribesEdgeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

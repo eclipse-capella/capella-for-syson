@@ -34,9 +34,9 @@ public class FunctionPortToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public FunctionPortToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public FunctionPortToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewInputFunctionPortNodeTool(IViewDiagramElementFinder cache) {

@@ -35,9 +35,9 @@ public class RequirementToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public RequirementToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public RequirementToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewRequirementNodeTool(IViewDiagramElementFinder cache) {

@@ -13,8 +13,6 @@
 
 package org.eclipse.capella.diagram.sdfb.view.node.function;
 
-import java.util.Objects;
-
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
@@ -36,9 +34,9 @@ public class FunctionPortPaletteProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    public FunctionPortPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public FunctionPortPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
     }
 
     public NodePalette createNodePalette() {

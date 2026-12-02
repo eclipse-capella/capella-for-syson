@@ -51,8 +51,8 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
-                .insideLabel(new OperationalActivityLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
-                .style(new OperationalActivityNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createOperationalActivityNodeStyle())
+                .insideLabel(new OperationalActivityLabelProvider(this.colorProvider).createInsideLabelDescription())
+                .style(new OperationalActivityNodeStyleProvider(this.colorProvider).createOperationalActivityNodeStyle())
                 .build();
     }
 
@@ -60,7 +60,7 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
-            OperationalActivityPaletteProvider operationalActivityPaletteProvider = new OperationalActivityPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            OperationalActivityPaletteProvider operationalActivityPaletteProvider = new OperationalActivityPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(operationalActivityPaletteProvider.createNodePalette(cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(operationalActivityPaletteProvider.createEdgeTools(cache)));
             nodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));

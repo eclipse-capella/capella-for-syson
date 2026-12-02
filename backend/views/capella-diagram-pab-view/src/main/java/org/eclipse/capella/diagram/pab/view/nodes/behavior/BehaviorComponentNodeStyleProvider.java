@@ -27,12 +27,12 @@ import org.eclipse.sirius.components.view.diagram.NodeStyleDescription;
  */
 public class BehaviorComponentNodeStyleProvider {
 
-    private final DiagramBuilders diagramBuilderHelper;
+    private final DiagramBuilders diagramBuilders;
 
     private final IColorProvider colorProvider;
 
-    public BehaviorComponentNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public BehaviorComponentNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilders = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
@@ -45,7 +45,7 @@ public class BehaviorComponentNodeStyleProvider {
     }
 
     private NodeStyleDescription createStyle(int radius) {
-        return this.diagramBuilderHelper.newRectangularNodeStyleDescription()
+        return this.diagramBuilders.newRectangularNodeStyleDescription()
                 .background(this.colorProvider.getColor(PABViewConstants.BEHAVIOR_BACKGROUND_COLOR))
                 .borderColor(this.colorProvider.getColor(PABViewConstants.BEHAVIOR_BORDER_COLOR))
                 .borderRadius(radius)

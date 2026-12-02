@@ -50,12 +50,12 @@ public class ComponentNodeDescriptionProvider extends AbstractNodeDescriptionPro
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new ComponentLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new ComponentLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(this.getNodeDescriptionName())
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .defaultWidthExpression(COMPONENT_DEFAULT_WIDTH)
                 .semanticCandidatesExpression(ServiceMethod.of0(OCBDiagramSemanticCandidatesService::getComponentCandidates).aqlSelf())
-                .style(new ComponentNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createComponentEntityNodeStyle())
+                .style(new ComponentNodeStyleProvider(this.colorProvider).createComponentEntityNodeStyle())
                 .userResizable(UserResizableDirection.BOTH)
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .build();
@@ -71,7 +71,7 @@ public class ComponentNodeDescriptionProvider extends AbstractNodeDescriptionPro
 
             diagramDescription.getNodeDescriptions().add(nodeDescription);
 
-            ComponentPaletteProvider componentPaletteProvider = new ComponentPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            ComponentPaletteProvider componentPaletteProvider = new ComponentPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(componentPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(componentPaletteProvider.createEdgeTools(cache)));
             nodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));

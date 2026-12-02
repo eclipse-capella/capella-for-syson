@@ -49,12 +49,12 @@ public class SystemOfInterestNodeDescriptionProvider extends AbstractNodeDescrip
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new SystemOfInterestLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new SystemOfInterestLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(NODE_DESCRIPTION_NAME)
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .defaultWidthExpression(COMPONENT_DEFAULT_WIDTH)
                 .semanticCandidatesExpression(ServiceMethod.of0(SABDiagramSemanticCandidatesService::getSystemOfInterestCandidate).aqlSelf())
-                .style(new SystemOfInterestNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .style(new SystemOfInterestNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .userResizable(UserResizableDirection.BOTH)
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .build();
@@ -68,7 +68,7 @@ public class SystemOfInterestNodeDescriptionProvider extends AbstractNodeDescrip
                     .ifPresent(nodeDescription.getReusedBorderNodeDescriptions()::add);
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
-            SystemOfInterestPaletteProvider systemOfInterestPaletteProvider = new SystemOfInterestPaletteProvider(this.diagramBuilderHelper);
+            SystemOfInterestPaletteProvider systemOfInterestPaletteProvider = new SystemOfInterestPaletteProvider();
             nodeDescription.setPalette(systemOfInterestPaletteProvider.createNodePalette(cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(systemOfInterestPaletteProvider.createEdgeTools(cache)));
         });
