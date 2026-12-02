@@ -34,9 +34,9 @@ public class CapabilityToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public CapabilityToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public CapabilityToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewCapabilityNodeTool(IViewDiagramElementFinder cache) {

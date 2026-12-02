@@ -59,9 +59,9 @@ public class ComponentPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public ComponentPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public ComponentPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
@@ -87,8 +87,8 @@ public class ComponentPaletteProvider {
                 .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .nodeTools(this.createNewFunctionNodeTool(cache),
-                        new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentNodeTool(cache),
-                        new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewActorComponentNodeTool(cache),
+                        new ComponentToolProvider().createNewComponentNodeTool(cache),
+                        new ComponentToolProvider().createNewActorComponentNodeTool(cache),
                         this.createNewComponentPortNodeTool("New Input Port", "/icons/full/obj16/InFlowPort.svg", "sysml::FeatureDirectionKind::_in"),
                         this.createNewComponentPortNodeTool("New Output Port", "/icons/full/obj16/OutFlowPort.svg", "sysml::FeatureDirectionKind::out"),
                         this.createNewComponentPortNodeTool("New InOut Port", "/icons/full/obj16/InOutFlowPort.svg", "sysml::FeatureDirectionKind::inout"))
@@ -103,7 +103,7 @@ public class ComponentPaletteProvider {
     }
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new ComponentExchangeToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentExchangeTool(cache));
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
     }
 
     private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {

@@ -108,10 +108,10 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
                     .toolSections(this.createRelatedElementsToolSection())
                     .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
                     .dropNodeTool(this.createDropFromDiagramTool(cache))
-                    .nodeTools(new OperationalActivityToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOperationalActivityNodeTool(cache))
+                    .nodeTools(new OperationalActivityToolProvider().createNewOperationalActivityNodeTool(cache))
                     .build());
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(
-                    List.of(new InteractionToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInteractionTool(cache))));
+                    List.of(new InteractionToolProvider().createNewInteractionTool(cache))));
         });
     }
 

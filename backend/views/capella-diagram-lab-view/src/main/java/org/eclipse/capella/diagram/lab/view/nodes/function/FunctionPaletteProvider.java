@@ -58,9 +58,9 @@ public class FunctionPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public FunctionPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public FunctionPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
@@ -79,7 +79,7 @@ public class FunctionPaletteProvider {
                         .expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel"))
                         .build());
 
-        var functionPortToolProvider = new FunctionPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper);
+        var functionPortToolProvider = new FunctionPortToolProvider();
         return this.diagramBuilderHelper.newNodePalette()
                 .deleteTool(deleteTool.build())
                 .labelEditTool(labelEditTool.build())
@@ -141,6 +141,6 @@ public class FunctionPaletteProvider {
 
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new FunctionalExchangeToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionalExchangeTool(cache));
+        return List.of(new FunctionalExchangeToolProvider().createNewFunctionalExchangeTool(cache));
     }
 }

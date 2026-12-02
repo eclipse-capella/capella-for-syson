@@ -54,8 +54,8 @@ public class SystemComponentPaletteProvider {
 
     private final NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider;
 
-    public SystemComponentPaletteProvider(DiagramBuilders diagramBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public SystemComponentPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.viewBuilderHelper = new ViewBuilders();
         this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
     }
@@ -79,11 +79,11 @@ public class SystemComponentPaletteProvider {
                 .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .nodeTools(
-                        new SystemComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewSystemComponentNodeTool(cache),
-                        new FunctionToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionNodeTool(cache),
-                        new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInputComponentPortNodeTool(cache),
-                        new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOutputComponentPortNodeTool(cache),
-                        new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInOutComponentPortNodeTool(cache))
+                        new SystemComponentToolProvider().createNewSystemComponentNodeTool(cache),
+                        new FunctionToolProvider().createNewFunctionNodeTool(cache),
+                        new ComponentPortToolProvider().createNewInputComponentPortNodeTool(cache),
+                        new ComponentPortToolProvider().createNewOutputComponentPortNodeTool(cache),
+                        new ComponentPortToolProvider().createNewInOutComponentPortNodeTool(cache))
                 .build();
     }
 
@@ -114,6 +114,6 @@ public class SystemComponentPaletteProvider {
     }
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new ComponentExchangeToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentExchangeTool(cache));
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
     }
 }

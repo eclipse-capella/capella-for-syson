@@ -44,17 +44,17 @@ public class OABDDiagramPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public OABDDiagramPaletteProvider(DiagramBuilders diagramBuilderHelper) {
+    public OABDDiagramPaletteProvider() {
         this.viewBuilderHelper = new ViewBuilders();
-        this.diagramBuilderHelper = diagramBuilderHelper;
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
         return this.diagramBuilderHelper.newDiagramPalette()
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .dropTool(this.createDropFromExplorerTool())
-                .nodeTools(new OperationalActivityToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOperationalActivityNodeTool(cache),
-                        new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache))
+                .nodeTools(new OperationalActivityToolProvider().createNewOperationalActivityNodeTool(cache),
+                        new RequirementToolProvider().createNewRequirementNodeTool(cache))
                 .build();
     }
 

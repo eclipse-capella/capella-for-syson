@@ -116,7 +116,7 @@ public class LABViewDiagramDescriptionProvider implements IRepresentationDescrip
 
         diagramElementDescriptionProviders.forEach(diagramElementDescriptionProvider -> diagramElementDescriptionProvider.link(diagramDescription, cache));
 
-        var palette = new LABDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache);
+        var palette = new LABDiagramPaletteProvider().createDiagramPalette(cache);
         diagramDescription.setPalette(palette);
         var groupPalette = new LABGroupPaletteProvider().createGroupPalette(cache);
         diagramDescription.setGroupPalette(groupPalette);

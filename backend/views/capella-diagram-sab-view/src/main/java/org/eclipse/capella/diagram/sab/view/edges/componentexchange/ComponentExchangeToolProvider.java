@@ -37,9 +37,9 @@ public class ComponentExchangeToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public ComponentExchangeToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public ComponentExchangeToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewComponentExchangeTool(IViewDiagramElementFinder cache) {

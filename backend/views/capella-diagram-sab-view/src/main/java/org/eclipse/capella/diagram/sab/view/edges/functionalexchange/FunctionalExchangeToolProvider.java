@@ -35,9 +35,9 @@ public class FunctionalExchangeToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public FunctionalExchangeToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public FunctionalExchangeToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewFunctionalExchangeTool(IViewDiagramElementFinder cache) {

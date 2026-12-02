@@ -72,7 +72,7 @@ public class FunctionPortNodeDescriptionProvider extends AbstractNodeDescription
         cache.getNodeDescription(this.getNodeDescriptionName()).ifPresent(nodeDescription -> {
             // NOTE: FunctionPort is contained in FunctionNode.borderNodesDescriptions, so we do NOT add it to
             // diagramDescription.nodeDescriptions (it would conflict with the containment from Function).
-            FunctionPortPaletteProvider functionPortPaletteProvider = new FunctionPortPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            FunctionPortPaletteProvider functionPortPaletteProvider = new FunctionPortPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(functionPortPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(functionPortPaletteProvider.createEdgeTools(cache)));
         });

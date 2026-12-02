@@ -43,6 +43,8 @@ import org.eclipse.sirius.components.annotations.Immutable;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IEditingContextSearchService;
 import org.eclipse.sirius.components.tests.architecture.AbstractCodingRulesTests;
+import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
+import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.provider.StudioDefaultToolsFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -145,6 +147,21 @@ public abstract class AbstractCapellaCodingRulesTests extends AbstractCodingRule
                     }
                 })
                 .because("private fields should be read; assignments do not count as reads")
+                .allowEmptyShould(true);
+
+        rule.check(this.getClasses());
+    }
+
+    /**
+     * Checks that standalone view builder factories are not passed as constructor parameters.
+     */
+    @Test
+    public void noConstructorShouldAcceptViewBuilderFactories() {
+        ArchRule rule = ArchRuleDefinition.noConstructors()
+                .should()
+                .haveRawParameterTypes(DescribedPredicate.describe("contain DiagramBuilders or ViewBuilders", parameterTypes -> parameterTypes.stream()
+                        .anyMatch(type -> type.isAssignableTo(DiagramBuilders.class) || type.isAssignableTo(ViewBuilders.class))))
+                .because("view builder factories are stateless and should be instantiated by their consumers")
                 .allowEmptyShould(true);
 
         rule.check(this.getClasses());

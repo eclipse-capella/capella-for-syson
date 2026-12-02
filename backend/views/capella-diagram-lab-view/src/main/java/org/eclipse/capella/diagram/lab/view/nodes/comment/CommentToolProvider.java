@@ -34,9 +34,9 @@ public class CommentToolProvider {
     protected final ViewBuilders viewBuilderHelper;
     private final DiagramBuilders diagramBuilderHelper;
 
-    public CommentToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public CommentToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewCommentNodeTool(IViewDiagramElementFinder cache) {

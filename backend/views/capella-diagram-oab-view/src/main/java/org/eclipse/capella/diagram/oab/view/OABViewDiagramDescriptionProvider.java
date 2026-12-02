@@ -81,7 +81,7 @@ public class OABViewDiagramDescriptionProvider implements IRepresentationDescrip
 
         diagramElementDescriptionProviders.forEach(diagramElementDescriptionProvider -> diagramElementDescriptionProvider.link(diagramDescription, cache));
 
-        var palette = new OABDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache);
+        var palette = new OABDiagramPaletteProvider().createDiagramPalette(cache);
         diagramDescription.setPalette(palette);
 
         return diagramDescription;

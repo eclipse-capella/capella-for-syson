@@ -45,7 +45,7 @@ public class CapabilityNodeDescriptionProvider extends AbstractNodeDescriptionPr
 
     @Override
     public NodeDescription create() {
-        var labelProvider = new CapabilityLabelProvider(this.diagramBuilderHelper, this.colorProvider);
+        var labelProvider = new CapabilityLabelProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getOccurrenceUsage()))
@@ -56,7 +56,7 @@ public class CapabilityNodeDescriptionProvider extends AbstractNodeDescriptionPr
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getCapabilities).aqlSelf())
                 .insideLabel(labelProvider.createInsideLabelDescription())
                 .outsideLabels(labelProvider.createOutsideLabelDescription())
-                .style(new CapabilityNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .style(new CapabilityNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .build();
     }
 
@@ -64,7 +64,7 @@ public class CapabilityNodeDescriptionProvider extends AbstractNodeDescriptionPr
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         var description = cache.getNodeDescription(NODE_DESCRIPTION_NAME).orElseThrow();
         description.setPalette(this.createNodePalette());
-        description.getEdgeTools().add(new InvolvementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInvolvementTool(cache));
+        description.getEdgeTools().add(new InvolvementToolProvider().createNewInvolvementTool(cache));
         diagramDescription.getNodeDescriptions().add(description);
     }
 

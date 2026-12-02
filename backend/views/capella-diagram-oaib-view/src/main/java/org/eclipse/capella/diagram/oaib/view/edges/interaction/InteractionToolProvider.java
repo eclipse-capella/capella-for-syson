@@ -34,9 +34,9 @@ public class InteractionToolProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    public InteractionToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public InteractionToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewInteractionTool(IViewDiagramElementFinder cache) {

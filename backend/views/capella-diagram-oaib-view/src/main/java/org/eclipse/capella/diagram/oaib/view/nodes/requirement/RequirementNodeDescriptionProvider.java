@@ -54,8 +54,8 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
-                .insideLabel(new RequirementLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
-                .style(new RequirementNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createRequirementNodeStyle())
+                .insideLabel(new RequirementLabelProvider(this.colorProvider).createInsideLabelDescription())
+                .style(new RequirementNodeStyleProvider(this.colorProvider).createRequirementNodeStyle())
                 .build();
     }
 
@@ -70,7 +70,7 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
                             .initialDirectEditLabelExpression(ServiceMethod.<DiagramQueryLabelService, Element>of0(DiagramQueryLabelService::getDefaultInitialDirectEditLabel).aqlSelf())
                             .body(this.viewBuilderHelper.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build()).build())
                     .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool()).build());
-            nodeDescription.getEdgeTools().add(new DescribesToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewDescribesTool(cache));
+            nodeDescription.getEdgeTools().add(new DescribesToolProvider().createNewDescribesTool(cache));
             String documentationCompartmentName = this.nameGenerator.getCompartmentName(SysmlPackage.eINSTANCE.getRequirementUsage(),
                     SysmlPackage.eINSTANCE.getElement_Documentation());
             cache.getNodeDescription(documentationCompartmentName)

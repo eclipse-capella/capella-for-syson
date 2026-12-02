@@ -47,9 +47,9 @@ public class OABDiagramPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public OABDiagramPaletteProvider(DiagramBuilders diagramBuilderHelper) {
+    public OABDiagramPaletteProvider() {
         this.viewBuilderHelper = new ViewBuilders();
-        this.diagramBuilderHelper = diagramBuilderHelper;
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
@@ -57,9 +57,9 @@ public class OABDiagramPaletteProvider {
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .dropTool(this.createDropFromExplorerTool())
-                .nodeTools(new EntityComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewEntityComponentNodeTool(cache),
-                        new EntityComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewActorComponentNodeTool(cache),
-                        new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache))
+                .nodeTools(new EntityComponentToolProvider().createNewEntityComponentNodeTool(cache),
+                        new EntityComponentToolProvider().createNewActorComponentNodeTool(cache),
+                        new RequirementToolProvider().createNewRequirementNodeTool(cache))
                 .build();
     }
 

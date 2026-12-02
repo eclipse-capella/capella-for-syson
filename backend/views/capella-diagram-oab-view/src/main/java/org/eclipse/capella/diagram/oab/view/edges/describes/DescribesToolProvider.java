@@ -41,9 +41,9 @@ public class DescribesToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public DescribesToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public DescribesToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewDescribesTool(IViewDiagramElementFinder cache) {

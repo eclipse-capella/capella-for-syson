@@ -30,8 +30,8 @@ public class OperationalActivityNodeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public OperationalActivityNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public OperationalActivityNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

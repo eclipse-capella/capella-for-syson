@@ -13,7 +13,6 @@
 package org.eclipse.capella.diagram.mcb.view.edges.involvement;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
-import java.util.Objects;
 
 import org.eclipse.capella.diagram.mcb.view.nodes.actor.SystemActorNodeDescriptionProvider;
 import org.eclipse.sirius.components.diagrams.description.EdgeDescription;
@@ -34,9 +33,9 @@ public class InvolvementToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public InvolvementToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public InvolvementToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewInvolvementTool(IViewDiagramElementFinder cache) {

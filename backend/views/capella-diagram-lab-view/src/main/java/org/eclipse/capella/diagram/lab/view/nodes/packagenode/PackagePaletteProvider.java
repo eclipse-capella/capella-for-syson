@@ -63,9 +63,9 @@ public class PackagePaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public PackagePaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public PackagePaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
@@ -131,10 +131,10 @@ public class PackagePaletteProvider {
         var tools = new ArrayList<NodeTool>();
 
         // Add "New Requirement" tool for creating requirements in the selected package
-        tools.add(new PackageToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache));
+        tools.add(new PackageToolProvider().createNewRequirementNodeTool(cache));
 
         // Add "New Package" tool for creating nested packages
-        tools.add(new PackageToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewPackageNodeTool(cache));
+        tools.add(new PackageToolProvider().createNewPackageNodeTool(cache));
 
         return tools.toArray(NodeTool[]::new);
     }

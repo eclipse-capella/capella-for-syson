@@ -92,7 +92,7 @@ public class SABViewDiagramDescriptionProvider implements IRepresentationDescrip
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
         diagramElementDescriptionProviders.forEach(diagramElementDescriptionProvider -> diagramElementDescriptionProvider.link(diagramDescription, cache));
 
-        var palette = new SABDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache);
+        var palette = new SABDiagramPaletteProvider().createDiagramPalette(cache);
         diagramDescription.setPalette(palette);
         var groupPalette = new SABGroupPaletteProvider().createGroupPalette(cache);
         diagramDescription.setGroupPalette(groupPalette);

@@ -44,11 +44,11 @@ public class FunctionalChainNodeDescriptionProvider extends AbstractNodeDescript
     @Override
     public NodeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage());
-        FunctionalChainNodeStyleProvider functionalChainNodeStyleProvider = new FunctionalChainNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        FunctionalChainNodeStyleProvider functionalChainNodeStyleProvider = new FunctionalChainNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .outsideLabels(new FunctionalChainLabelProvider(this.diagramBuilderHelper, this.colorProvider).createOutsideLabelDescription())
+                .outsideLabels(new FunctionalChainLabelProvider(this.colorProvider).createOutsideLabelDescription())
                 .name(this.getNodeDescriptionName())
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .defaultWidthExpression(COMPONENT_DEFAULT_WIDTH)
@@ -71,7 +71,7 @@ public class FunctionalChainNodeDescriptionProvider extends AbstractNodeDescript
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             nodeDescription
                     .setPalette(
-                            new FunctionalChainPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
+                            new FunctionalChainPaletteProvider(this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
 
         });
     }

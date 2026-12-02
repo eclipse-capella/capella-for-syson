@@ -21,9 +21,7 @@ import org.eclipse.capella.diagram.lab.view.LABDescriptionNameGenerator;
 import org.eclipse.capella.diagram.lab.view.LABViewConstants;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
-import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.diagram.FreeFormLayoutStrategyDescriptionBuilder;
-import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
 import org.eclipse.sirius.components.view.diagram.HeaderSeparatorDisplayMode;
@@ -102,10 +100,8 @@ public class LABPackageNodeDescriptionProvider extends AbstractPackageNodeDescri
         packageNodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));
 
         // Use LAB-specific palette with custom drop services
-        var diagramBuilderHelper = new DiagramBuilders();
-        var viewBuilderHelper = new ViewBuilders();
         var nodeDeleteFromDiagramToolProvider = new NodeDeleteFromDiagramToolProvider();
-        var paletteProvider = new PackagePaletteProvider(diagramBuilderHelper, viewBuilderHelper, nodeDeleteFromDiagramToolProvider);
+        var paletteProvider = new PackagePaletteProvider(nodeDeleteFromDiagramToolProvider);
         packageNodeDescription.setPalette(paletteProvider.createNodePalette(packageNodeDescription, cache));
     }
 

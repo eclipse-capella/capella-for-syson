@@ -30,8 +30,8 @@ public class CapabilityNodeStyleProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public CapabilityNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public CapabilityNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

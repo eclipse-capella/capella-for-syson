@@ -40,9 +40,9 @@ public class DescribesToolProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    public DescribesToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public DescribesToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public List<DiagramElementDescription> getTargetDescriptions(IViewDiagramElementFinder cache) {
