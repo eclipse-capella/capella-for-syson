@@ -35,8 +35,8 @@ public class RootFunctionLabelProvider {
 
     private final IColorProvider colorProvider;
 
-    public RootFunctionLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public RootFunctionLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

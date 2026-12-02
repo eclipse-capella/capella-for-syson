@@ -65,7 +65,7 @@ public class ComponentPortNodeDescriptionProvider extends AbstractNodeDescriptio
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
-            ComponentPortPaletteProvider componentPortPaletteProvider = new ComponentPortPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper);
+            ComponentPortPaletteProvider componentPortPaletteProvider = new ComponentPortPaletteProvider();
             nodeDescription.setPalette(componentPortPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(componentPortPaletteProvider.createEdgeTools(cache)));
         });

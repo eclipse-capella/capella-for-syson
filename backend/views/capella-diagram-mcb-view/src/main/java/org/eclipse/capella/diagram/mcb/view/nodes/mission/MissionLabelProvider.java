@@ -36,8 +36,8 @@ public class MissionLabelProvider {
 
     private final IColorProvider colorProvider;
 
-    public MissionLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public MissionLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

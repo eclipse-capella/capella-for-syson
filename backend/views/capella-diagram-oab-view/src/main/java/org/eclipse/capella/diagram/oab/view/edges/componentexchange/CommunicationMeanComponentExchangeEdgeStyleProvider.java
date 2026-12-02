@@ -32,8 +32,8 @@ public class CommunicationMeanComponentExchangeEdgeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public CommunicationMeanComponentExchangeEdgeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public CommunicationMeanComponentExchangeEdgeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

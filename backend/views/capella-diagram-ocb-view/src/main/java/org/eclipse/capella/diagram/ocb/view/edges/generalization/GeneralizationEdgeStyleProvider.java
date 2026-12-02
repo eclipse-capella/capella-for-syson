@@ -32,8 +32,8 @@ public class GeneralizationEdgeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public GeneralizationEdgeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public GeneralizationEdgeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

@@ -30,8 +30,8 @@ public class ContainedInEdgeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public ContainedInEdgeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public ContainedInEdgeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = colorProvider;
     }
 

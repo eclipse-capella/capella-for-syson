@@ -76,7 +76,7 @@ public class SFBDViewDiagramDescriptionProvider implements IRepresentationDescri
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
         diagramElementDescriptionProviders.forEach(provider -> provider.link(diagramDescription, cache));
 
-        var palette = new SFBDDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache);
+        var palette = new SFBDDiagramPaletteProvider().createDiagramPalette(cache);
         diagramDescription.setPalette(palette);
 
         return diagramDescription;

@@ -44,11 +44,11 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
     @Override
     public NodeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getRequirementUsage());
-        RequirementNodeStyleProvider requirementNodeStyleProvider = new RequirementNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        RequirementNodeStyleProvider requirementNodeStyleProvider = new RequirementNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new RequirementLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new RequirementLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(this.getNodeDescriptionName())
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getRequirements).aqlSelf())
                 .style(requirementNodeStyleProvider.createRequirementNodeStyle())
@@ -66,7 +66,7 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
         cache.getNodeDescription(this.getNodeDescriptionName()).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             nodeDescription
-                    .setPalette(new RequirementPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
+                    .setPalette(new RequirementPaletteProvider(this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
             String documentationCompartmentName = this.nameGenerator.getCompartmentName(SysmlPackage.eINSTANCE.getRequirementUsage(),
                     SysmlPackage.eINSTANCE.getElement_Documentation());
             cache.getNodeDescription(documentationCompartmentName)

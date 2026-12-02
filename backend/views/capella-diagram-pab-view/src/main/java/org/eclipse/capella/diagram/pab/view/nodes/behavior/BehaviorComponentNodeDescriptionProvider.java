@@ -14,8 +14,8 @@
 package org.eclipse.capella.diagram.pab.view.nodes.behavior;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
-import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -54,8 +54,8 @@ public class BehaviorComponentNodeDescriptionProvider extends AbstractNodeDescri
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
-                .insideLabel(new BehaviorComponentLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
-                .style(new BehaviorComponentNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .insideLabel(new BehaviorComponentLabelProvider(this.colorProvider).createInsideLabelDescription())
+                .style(new BehaviorComponentNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .build();
     }
 

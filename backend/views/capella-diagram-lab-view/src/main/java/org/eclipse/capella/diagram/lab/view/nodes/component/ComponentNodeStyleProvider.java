@@ -31,8 +31,8 @@ public class ComponentNodeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public ComponentNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public ComponentNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

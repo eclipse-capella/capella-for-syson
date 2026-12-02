@@ -51,9 +51,9 @@ public class LABDiagramPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public LABDiagramPaletteProvider(DiagramBuilders diagramBuilderHelper) {
+    public LABDiagramPaletteProvider() {
         this.viewBuilderHelper = new ViewBuilders();
-        this.diagramBuilderHelper = diagramBuilderHelper;
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
@@ -61,11 +61,11 @@ public class LABDiagramPaletteProvider {
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .dropTool(this.createDropFromExplorerTool())
-                .nodeTools(new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentNodeTool(cache),
-                        new ComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewActorComponentNodeTool(cache),
+                .nodeTools(new ComponentToolProvider().createNewComponentNodeTool(cache),
+                        new ComponentToolProvider().createNewActorComponentNodeTool(cache),
                         new FunctionalChainToolProvider().createNewFunctionalChainNodeTool(cache),
-                        new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache),
-                        new CommentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewCommentNodeTool(cache))
+                        new RequirementToolProvider().createNewRequirementNodeTool(cache),
+                        new CommentToolProvider().createNewCommentNodeTool(cache))
                 .build();
     }
 

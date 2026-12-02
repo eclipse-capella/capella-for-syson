@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.sfbd.view.edges.containedin;
 
-import java.util.Objects;
-
 import org.eclipse.capella.diagram.sfbd.view.nodes.function.SystemFunctionNodeDescriptionProvider;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.sirius.components.diagrams.description.EdgeDescription;
@@ -34,9 +32,9 @@ public class ContainedInToolProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    public ContainedInToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public ContainedInToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewContainedInTool(IViewDiagramElementFinder cache) {

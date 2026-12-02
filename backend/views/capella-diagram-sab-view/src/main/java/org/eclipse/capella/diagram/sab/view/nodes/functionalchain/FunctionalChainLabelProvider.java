@@ -33,8 +33,8 @@ public class FunctionalChainLabelProvider {
 
     private final IColorProvider colorProvider;
 
-    public FunctionalChainLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public FunctionalChainLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

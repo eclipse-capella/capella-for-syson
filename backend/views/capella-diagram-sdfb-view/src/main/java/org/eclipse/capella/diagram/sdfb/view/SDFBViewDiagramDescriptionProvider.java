@@ -73,7 +73,7 @@ public class SDFBViewDiagramDescriptionProvider implements IRepresentationDescri
         );
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
         diagramElementDescriptionProviders.forEach(provider -> provider.link(diagramDescription, cache));
-        diagramDescription.setPalette(new SDFBDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache));
+        diagramDescription.setPalette(new SDFBDiagramPaletteProvider().createDiagramPalette(cache));
 
         return diagramDescription;
     }

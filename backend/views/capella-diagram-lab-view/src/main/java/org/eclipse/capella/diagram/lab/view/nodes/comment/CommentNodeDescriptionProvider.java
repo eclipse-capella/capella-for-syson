@@ -45,7 +45,7 @@ public class CommentNodeDescriptionProvider extends AbstractNodeDescriptionProvi
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(false)
                 .domainType(domainType)
-                .insideLabel(new CommentLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new CommentLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(this.getNodeDescriptionName())
                 .semanticCandidatesExpression(ServiceMethod.of0(LAQueryService::getComments).aqlSelf())
                 .style(commentNodeStyleProvider.createCommentNodeStyle())
@@ -63,7 +63,7 @@ public class CommentNodeDescriptionProvider extends AbstractNodeDescriptionProvi
         cache.getNodeDescription(this.getNodeDescriptionName()).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             nodeDescription
-                    .setPalette(new CommentPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
+                    .setPalette(new CommentPaletteProvider(this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
         });
     }
 }

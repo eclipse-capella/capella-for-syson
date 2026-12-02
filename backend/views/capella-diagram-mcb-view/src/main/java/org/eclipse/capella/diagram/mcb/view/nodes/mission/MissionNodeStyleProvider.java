@@ -30,8 +30,8 @@ public class MissionNodeStyleProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public MissionNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public MissionNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

@@ -32,12 +32,12 @@ import org.eclipse.sirius.components.view.diagram.LabelTextAlign;
  */
 public class BehaviorComponentLabelProvider {
 
-    private final DiagramBuilders diagramBuilderHelper;
+    private final DiagramBuilders diagramBuilders;
 
     private final IColorProvider colorProvider;
 
-    public BehaviorComponentLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public BehaviorComponentLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilders = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
@@ -50,7 +50,7 @@ public class BehaviorComponentLabelProvider {
     }
 
     private InsideLabelDescription createInsideLabelDescription(boolean italic) {
-        return this.diagramBuilderHelper.newInsideLabelDescription()
+        return this.diagramBuilders.newInsideLabelDescription()
                 .labelExpression("aql:self.name")
                 .overflowStrategy(LabelOverflowStrategy.WRAP)
                 .position(InsideLabelPosition.TOP_CENTER)
@@ -60,7 +60,7 @@ public class BehaviorComponentLabelProvider {
     }
 
     private InsideLabelStyle createInsideLabelStyle(boolean italic) {
-        return this.diagramBuilderHelper.newInsideLabelStyle()
+        return this.diagramBuilders.newInsideLabelStyle()
                 .borderSize(0)
                 .headerSeparatorDisplayMode(HeaderSeparatorDisplayMode.NEVER)
                 .fontSize(12)

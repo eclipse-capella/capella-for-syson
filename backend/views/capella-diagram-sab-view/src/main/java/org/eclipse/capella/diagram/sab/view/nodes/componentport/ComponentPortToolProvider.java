@@ -34,9 +34,9 @@ public class ComponentPortToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public ComponentPortToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public ComponentPortToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewInputComponentPortNodeTool(IViewDiagramElementFinder cache) {

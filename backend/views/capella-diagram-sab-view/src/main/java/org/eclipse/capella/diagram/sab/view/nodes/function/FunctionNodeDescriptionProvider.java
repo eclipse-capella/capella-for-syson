@@ -43,11 +43,11 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
     @Override
     public NodeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage());
-        FunctionNodeStyleProvider styleProvider = new FunctionNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        FunctionNodeStyleProvider styleProvider = new FunctionNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new FunctionLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new FunctionLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(NODE_DESCRIPTION_NAME)
                 .semanticCandidatesExpression(ServiceMethod.of0(SABDiagramSemanticCandidatesService::getFunctionCandidates).aqlSelf())
                 .style(styleProvider.createFunctionNodeStyle())
@@ -63,7 +63,7 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             cache.getNodeDescription(FunctionPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedBorderNodeDescriptions()::add);
-            FunctionPaletteProvider functionPaletteProvider = new FunctionPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            FunctionPaletteProvider functionPaletteProvider = new FunctionPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(functionPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(functionPaletteProvider.createEdgeTools(cache)));
             nodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));

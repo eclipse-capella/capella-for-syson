@@ -34,25 +34,25 @@ import org.eclipse.syson.util.ServiceMethod;
  */
 public class PhysicalComponentLabelProvider {
 
-    private final DiagramBuilders diagramBuilderHelper;
+    private final DiagramBuilders diagramBuilders;
 
     private final IColorProvider colorProvider;
 
-    public PhysicalComponentLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public PhysicalComponentLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilders = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
     public InsideLabelDescription createInsideLabelDescription() {
-        return this.diagramBuilderHelper.newInsideLabelDescription()
+        return this.diagramBuilders.newInsideLabelDescription()
                 .labelExpression("aql:self.name")
                 .overflowStrategy(LabelOverflowStrategy.WRAP)
                 .position(InsideLabelPosition.TOP_CENTER)
                 .style(this.createInsideLabelStyle("PhysicalNodeComponent"))
-                .conditionalStyles(this.diagramBuilderHelper.newConditionalInsideLabelStyle()
+                .conditionalStyles(this.diagramBuilders.newConditionalInsideLabelStyle()
                         .condition(ServiceMethod.of0(CommonQueryService::isComponentHumanActor).aqlSelf())
                         .style(this.createInsideLabelStyle("ActorHuman")).build(),
-                        this.diagramBuilderHelper.newConditionalInsideLabelStyle()
+                        this.diagramBuilders.newConditionalInsideLabelStyle()
                                 .condition(ServiceMethod.of0(CommonQueryService::isComponentActor).aqlSelf())
                                 .style(this.createInsideLabelStyle("PhysicalActor")).build())
                 .textAlign(LabelTextAlign.CENTER)
@@ -60,7 +60,7 @@ public class PhysicalComponentLabelProvider {
     }
 
     private InsideLabelStyle createInsideLabelStyle(String icon) {
-        return this.diagramBuilderHelper.newInsideLabelStyle()
+        return this.diagramBuilders.newInsideLabelStyle()
                 .borderSize(0)
                 .headerSeparatorDisplayMode(HeaderSeparatorDisplayMode.NEVER)
                 .fontSize(12)

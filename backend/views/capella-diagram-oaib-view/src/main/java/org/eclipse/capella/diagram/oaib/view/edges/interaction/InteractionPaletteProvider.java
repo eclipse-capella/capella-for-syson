@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.oaib.view.edges.interaction;
 
-import java.util.Objects;
-
 import org.eclipse.capella.diagram.oaib.view.nodes.process.OperationalProcessToolProvider;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.services.operational.analysis.OARepresentationReconnectToolServices;
@@ -45,9 +43,9 @@ public class InteractionPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
 
-    public InteractionPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public InteractionPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
     }
 
     public EdgePalette createEdgePalette(IViewDiagramElementFinder cache) {

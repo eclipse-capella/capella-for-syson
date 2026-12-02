@@ -42,7 +42,7 @@ public class FunctionalExchangeEdgeDescriptionProvider extends AbstractEdgeDescr
     @Override
     public EdgeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getFlowUsage());
-        FunctionalExchangeEdgeStyleProvider functionalExchangeEdgeStyleProvider = new FunctionalExchangeEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        FunctionalExchangeEdgeStyleProvider functionalExchangeEdgeStyleProvider = new FunctionalExchangeEdgeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newEdgeDescription()
                 .domainType(domainType)
                 .isDomainBasedEdge(true)

@@ -47,10 +47,10 @@ public class CommunicationMeanComponentExchangeEdgeDescriptionProvider extends A
                 .name(this.getEdgeDescriptionName())
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getComponentExchanges).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(OAQueryService::getComponentExchangeSourceOA).aqlSelf())
-                .style(new CommunicationMeanComponentExchangeEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new CommunicationMeanComponentExchangeEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(OAQueryService::getComponentExchangeTargetOA).aqlSelf())
-                .palette(new CommunicationMeanComponentExchangePaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new CommunicationMeanComponentExchangePaletteProvider().createEdgePalette())
                 .build();
     }
 

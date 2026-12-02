@@ -34,9 +34,9 @@ public class ComponentToolProvider {
     protected final ViewBuilders viewBuilderHelper;
     private final DiagramBuilders diagramBuilderHelper;
 
-    public ComponentToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public ComponentToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewEntityComponentNodeTool(IViewDiagramElementFinder cache) {

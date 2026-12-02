@@ -14,7 +14,6 @@ package org.eclipse.capella.diagram.ddv.view.view;
 
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
-import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.DiagramPalette;
 
 /**
@@ -24,13 +23,10 @@ import org.eclipse.sirius.components.view.diagram.DiagramPalette;
  */
 public class FunctionalContextDiagramPaletteProvider {
 
-    protected final ViewBuilders viewBuilderHelper;
-
     private final DiagramBuilders diagramBuilderHelper;
 
-    public FunctionalContextDiagramPaletteProvider(DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = new ViewBuilders();
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public FunctionalContextDiagramPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {

@@ -48,7 +48,7 @@ public class AnnotatingEdgeDescriptionProvider extends AbstractEdgeDescriptionPr
     @Override
     public EdgeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getAnnotation());
-        AnnotatingEdgeStyleProvider annotatingEdgeStyleProvider = new AnnotatingEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        AnnotatingEdgeStyleProvider annotatingEdgeStyleProvider = new AnnotatingEdgeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newEdgeDescription()
                 .domainType(domainType)
                 .isDomainBasedEdge(true)
@@ -58,7 +58,7 @@ public class AnnotatingEdgeDescriptionProvider extends AbstractEdgeDescriptionPr
                 .style(annotatingEdgeStyleProvider.createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(AQLConstants.AQL_SELF + ".annotatedElement")
-                .palette(new AnnotatingPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new AnnotatingPaletteProvider().createEdgePalette())
                 .build();
     }
 

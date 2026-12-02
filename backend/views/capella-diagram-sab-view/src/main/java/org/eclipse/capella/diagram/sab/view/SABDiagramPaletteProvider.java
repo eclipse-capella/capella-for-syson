@@ -41,9 +41,9 @@ public class SABDiagramPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public SABDiagramPaletteProvider(DiagramBuilders diagramBuilderHelper) {
+    public SABDiagramPaletteProvider() {
         this.viewBuilderHelper = new ViewBuilders();
-        this.diagramBuilderHelper = diagramBuilderHelper;
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
@@ -51,8 +51,8 @@ public class SABDiagramPaletteProvider {
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropTool(this.createDropFromExplorerTool())
                 .nodeTools(
-                        new SystemActorToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewSystemActorNodeTool(cache),
-                        new RequirementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewRequirementNodeTool(cache),
+                        new SystemActorToolProvider().createNewSystemActorNodeTool(cache),
+                        new RequirementToolProvider().createNewRequirementNodeTool(cache),
                         new FunctionalChainToolProvider().createNewFunctionalChainNodeTool(cache))
                 .build();
     }

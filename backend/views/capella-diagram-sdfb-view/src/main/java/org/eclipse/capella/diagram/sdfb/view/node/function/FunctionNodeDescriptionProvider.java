@@ -49,8 +49,8 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
-                .insideLabel(new FunctionLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
-                .style(new FunctionNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .insideLabel(new FunctionLabelProvider(this.colorProvider).createInsideLabelDescription())
+                .style(new FunctionNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .build();
     }
 
@@ -59,7 +59,7 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             nodeDescription.getReusedChildNodeDescriptions().add(nodeDescription);
-            var paletteProvider = new FunctionPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper);
+            var paletteProvider = new FunctionPaletteProvider();
             nodeDescription.setPalette(paletteProvider.createNodePalette(cache));
         });
     }

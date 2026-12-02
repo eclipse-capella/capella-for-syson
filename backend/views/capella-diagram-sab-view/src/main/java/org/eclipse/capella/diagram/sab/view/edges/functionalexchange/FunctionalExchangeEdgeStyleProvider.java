@@ -39,8 +39,8 @@ public class FunctionalExchangeEdgeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public FunctionalExchangeEdgeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public FunctionalExchangeEdgeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

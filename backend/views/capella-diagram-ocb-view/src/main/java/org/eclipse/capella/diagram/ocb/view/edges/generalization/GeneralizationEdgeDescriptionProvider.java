@@ -49,9 +49,9 @@ public class GeneralizationEdgeDescriptionProvider extends AbstractEdgeDescripti
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getGeneralizations).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getGeneralizationSource).aqlSelf())
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getGeneralizationTarget).aqlSelf())
-                .style(new GeneralizationEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new GeneralizationEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
-                .palette(new GeneralizationPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new GeneralizationPaletteProvider().createEdgePalette())
                 .build();
     }
 
