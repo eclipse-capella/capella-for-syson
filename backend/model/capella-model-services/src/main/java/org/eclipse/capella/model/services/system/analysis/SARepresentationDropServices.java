@@ -126,11 +126,11 @@ public class SARepresentationDropServices {
     }
 
     private boolean isReparentableComponent(PartUsage droppedComponent) {
-        return this.saQueryService.isSystemComponent(droppedComponent) || this.commonQueryService.isComponentActor(droppedComponent);
+        return this.commonQueryService.isComponentActor(droppedComponent);
     }
 
     private boolean isValidComponentContainer(PartUsage droppedComponent, PartUsage targetComponent) {
-        boolean validContainer = this.saQueryService.isSystemOfInterest(targetComponent) || this.saQueryService.isSystemComponent(targetComponent);
+        boolean validContainer = this.saQueryService.isSystemOfInterest(targetComponent);
         if (this.commonQueryService.isComponentActor(droppedComponent)) {
             validContainer = validContainer || this.commonQueryService.isComponentActor(targetComponent);
         }
@@ -144,7 +144,6 @@ public class SARepresentationDropServices {
 
     private boolean isFunctionAllocationTarget(PartUsage targetComponent) {
         return this.saQueryService.isSystemOfInterest(targetComponent)
-                || this.saQueryService.isSystemComponent(targetComponent)
                 || this.commonQueryService.isComponentActor(targetComponent);
     }
 
@@ -166,30 +165,12 @@ public class SARepresentationDropServices {
 
     private boolean isDroppableComponent(PartUsage partUsage) {
         return this.commonQueryService.isComponent(partUsage)
-                && (this.commonQueryService.isComponentActor(partUsage)
-                        || this.saQueryService.isSystemComponent(partUsage));
+                && (this.commonQueryService.isComponentActor(partUsage));
     }
 
     private void dropComponent(PartUsage partUsage, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.saQueryService.isSystemComponent(partUsage)) {
-            this.revealComponentInSemanticParent(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
-        } else {
-            this.revealNode(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
-        }
-    }
-
-    private Optional<Object> revealComponentInSemanticParent(PartUsage component, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        var parentView = Optional.empty();
-        if (component.getOwner() instanceof PartUsage parentComponent) {
-            parentView = this.findView(diagramContext, parentComponent.getElementId());
-            if (parentView.isEmpty() && this.saQueryService.isSystemComponent(parentComponent)) {
-                parentView = this.revealComponentInSemanticParent(parentComponent, selectedNode, editingContext, diagramContext, convertedNodes);
-            }
-            parentView = parentView.or(() -> Optional.ofNullable(selectedNode));
-        }
-        return parentView.flatMap(parent -> this.revealNode(component, parent, editingContext, diagramContext, convertedNodes));
+        this.revealNode(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
     }
 
     private void dropFunction(ActionUsage actionUsage, IEditingContext editingContext, DiagramContext diagramContext,
@@ -248,13 +229,7 @@ public class SARepresentationDropServices {
 
     private Optional<Object> revealAllocatedComponent(PartUsage component, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        var componentView = Optional.empty();
-        if (this.saQueryService.isSystemComponent(component)) {
-            componentView = this.revealComponentInSemanticParent(component, selectedNode, editingContext, diagramContext, convertedNodes);
-        } else {
-            componentView = this.revealNode(component, selectedNode, editingContext, diagramContext, convertedNodes);
-        }
-        return componentView;
+        return this.revealNode(component, selectedNode, editingContext, diagramContext, convertedNodes);
     }
 
     private boolean canRevealBorderNode(Element element, Object parent, IEditingContext editingContext, DiagramContext diagramContext,

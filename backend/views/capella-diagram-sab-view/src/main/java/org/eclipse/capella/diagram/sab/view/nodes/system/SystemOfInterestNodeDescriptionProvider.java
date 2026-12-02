@@ -13,7 +13,6 @@
 package org.eclipse.capella.diagram.sab.view.nodes.system;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sab.view.nodes.component.SystemComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.services.SABDiagramSemanticCandidatesService;
@@ -68,8 +67,6 @@ public class SystemOfInterestNodeDescriptionProvider extends AbstractNodeDescrip
             cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedBorderNodeDescriptions()::add);
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
-                    .ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
-            cache.getNodeDescription(SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             SystemOfInterestPaletteProvider systemOfInterestPaletteProvider = new SystemOfInterestPaletteProvider(this.diagramBuilderHelper);
             nodeDescription.setPalette(systemOfInterestPaletteProvider.createNodePalette(cache));

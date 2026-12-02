@@ -13,7 +13,6 @@
 package org.eclipse.capella.diagram.sab.view.edges.componentexchange;
 
 import org.eclipse.capella.diagram.sab.view.nodes.actor.SystemActorNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sab.view.nodes.component.SystemComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.system.SystemOfInterestNodeDescriptionProvider;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
@@ -45,13 +44,12 @@ public class ComponentExchangeToolProvider {
     public EdgeTool createNewComponentExchangeTool(IViewDiagramElementFinder cache) {
         NodeDescription targetPortDescription = cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).orElse(null);
         NodeDescription systemNodeDescription = cache.getNodeDescription(SystemOfInterestNodeDescriptionProvider.NODE_DESCRIPTION_NAME).orElse(null);
-        NodeDescription componentNodeDescription = cache.getNodeDescription(SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).orElse(null);
         NodeDescription actorNodeDescription = cache.getNodeDescription(SystemActorNodeDescriptionProvider.NODE_DESCRIPTION_NAME).orElse(null);
         return this.diagramBuilderHelper.newEdgeTool()
                 .name("New Component Exchange")
                 .preconditionExpression(ServiceMethod.of1(CommonQueryService::canCreateComponentExchange)
                         .aql(EdgeDescription.SEMANTIC_EDGE_SOURCE, EdgeDescription.SEMANTIC_EDGE_TARGET))
-                .targetElementDescriptions(targetPortDescription, systemNodeDescription, componentNodeDescription, actorNodeDescription)
+                .targetElementDescriptions(targetPortDescription, systemNodeDescription, actorNodeDescription)
                 .iconURLsExpression("/icons/full/obj16/ComponentExchange.svg")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of1(CommonCreationService::createComponentExchange)
