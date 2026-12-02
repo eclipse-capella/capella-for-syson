@@ -121,32 +121,6 @@ public class SARepresentationMutationServiceTests {
     }
 
     @Test
-    public void createSystemComponentShouldCreateInternalComponentUnderSelectedSystemOrComponent() {
-        var structurePackage = this.createSystemAnalysisStructurePackage();
-        var system = this.getSystem(structurePackage);
-
-        var component = this.commonCreationService.createComponent(system);
-        var nestedComponent = this.commonCreationService.createComponent(component);
-
-        assertNotNull(component);
-        assertEquals("C 1", component.getDeclaredName());
-        assertTrue(system.getOwnedElement().contains(component));
-        assertTrue(new SAQueryService().getSystemComponents(system).contains(component));
-        assertEquals("C 1", nestedComponent.getDeclaredName());
-        assertTrue(component.getOwnedElement().contains(nestedComponent));
-        assertTrue(new SAQueryService().getSystemComponents(component).contains(nestedComponent));
-    }
-
-    @Test
-    public void createSystemComponentShouldRejectStructurePackageAndActors() {
-        var structurePackage = this.createSystemAnalysisStructurePackage();
-        var actor = this.commonCreationService.createActor(structurePackage);
-
-        assertNull(this.semanticMutationService.createComponentSA(structurePackage));
-        assertNull(this.semanticMutationService.createComponentSA(actor));
-    }
-
-    @Test
     public void createComponentPortsShouldCreateDirectedComponentPortsOnSelectedComponent() {
         var structurePackage = this.createSystemAnalysisStructurePackage();
         var system = structurePackage.getOwnedElement().stream()

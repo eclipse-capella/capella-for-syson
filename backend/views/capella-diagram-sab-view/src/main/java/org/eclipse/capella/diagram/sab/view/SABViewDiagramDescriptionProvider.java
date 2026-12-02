@@ -18,7 +18,6 @@ import org.eclipse.capella.diagram.sab.view.edges.componentexchange.ComponentExc
 import org.eclipse.capella.diagram.sab.view.edges.describes.DescribesEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.actor.SystemActorNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sab.view.nodes.component.SystemComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionPortNodeDescriptionProvider;
@@ -75,7 +74,6 @@ public class SABViewDiagramDescriptionProvider implements IRepresentationDescrip
                 new ComponentExchangeEdgeDescriptionProvider(colorProvider),
                 new FunctionalExchangeEdgeDescriptionProvider(colorProvider),
                 new ComponentPortNodeDescriptionProvider(colorProvider),
-                new SystemComponentNodeDescriptionProvider(colorProvider),
                 new SystemActorNodeDescriptionProvider(colorProvider),
                 new SystemOfInterestNodeDescriptionProvider(colorProvider),
                 new FunctionNodeDescriptionProvider(colorProvider),

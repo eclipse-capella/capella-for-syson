@@ -32,6 +32,7 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.fixtures.ArcadiaPerspective;
 import org.eclipse.capella.tests.fixtures.OperationalAnalysisPerspective;
+import org.eclipse.capella.tests.fixtures.SystemAnalysisPerspective;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.sirius.components.core.api.ChildCreationDescription;
@@ -132,12 +133,16 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
             var structure = perspective.getStructurePackage().getElement();
             var component = this.creationService.createComponent(structure);
             var actor = this.creationService.createActor(structure);
+            var expectedComponentTypes = List.of(ARCADIA_COMPONENT, ARCADIA_ACTOR);
+            if (perspective instanceof SystemAnalysisPerspective) {
+                expectedComponentTypes = List.of(ARCADIA_ACTOR);
+            }
             var expectedActorTypes = List.of(ARCADIA_ACTOR);
             if (perspective instanceof OperationalAnalysisPerspective) {
                 expectedActorTypes = List.of(ARCADIA_COMPONENT, ARCADIA_ACTOR);
             }
 
-            assertThat(this.allowedTypes(component)).containsExactly(ARCADIA_COMPONENT, ARCADIA_ACTOR);
+            assertThat(this.allowedTypes(component)).containsExactlyElementsOf(expectedComponentTypes);
             assertThat(this.allowedTypes(actor)).containsExactlyElementsOf(expectedActorTypes);
 
             new CommonUpdateService().setBooleanAttribute(actor, CommonQueryService.ARCADIA_PREFIX + ARCADIA_COMPONENT, CommonQueryService.ARCADIA_IS_HUMAN, true);

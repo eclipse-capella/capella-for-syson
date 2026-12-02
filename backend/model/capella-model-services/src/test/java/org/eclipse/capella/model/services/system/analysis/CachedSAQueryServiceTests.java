@@ -33,7 +33,6 @@ public class CachedSAQueryServiceTests extends AbstractSemanticTests {
         var queryService = new SAQueryService();
         var structure = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
         var systemOfInterest = (PartUsage) structure.getMember().getFirst();
-        var subComponent = creationService.createComponent(systemOfInterest);
         var actor = creationService.createActor(structure);
         var resourceSet = structure.eResource().getResourceSet();
         var adapter = new ArcadiaElementContentAdapter(resourceSet);
@@ -42,10 +41,7 @@ public class CachedSAQueryServiceTests extends AbstractSemanticTests {
             assertThat(queryService.getSystemOfInterest(structure)).isPresent().get().isEqualTo(systemOfInterest);
             assertThat(queryService.getActors(structure))
                     .contains(actor)
-                    .doesNotContain(systemOfInterest, subComponent);
-            assertThat(queryService.getSubSystemComponents(systemOfInterest))
-                    .contains(subComponent)
-                    .doesNotContain(actor);
+                    .doesNotContain(systemOfInterest);
         } finally {
             resourceSet.eAdapters().remove(adapter);
         }
