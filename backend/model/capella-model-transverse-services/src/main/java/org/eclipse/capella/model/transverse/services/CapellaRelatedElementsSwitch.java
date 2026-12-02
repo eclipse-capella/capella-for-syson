@@ -13,6 +13,9 @@
 
 package org.eclipse.capella.model.transverse.services;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_EXCHANGE_ALLOCATION;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
+
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
@@ -22,10 +25,15 @@ import java.util.Set;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.syson.services.RelatedElementsSwitch;
+import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.EndFeatureMembership;
+import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureChaining;
 import org.eclipse.syson.sysml.FlowEnd;
 import org.eclipse.syson.sysml.PortUsage;
+import org.eclipse.syson.sysml.ReferenceSubsetting;
+import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.util.SysmlSwitch;
 
 /**
@@ -73,6 +81,28 @@ public class CapellaRelatedElementsSwitch extends SysmlSwitch<Set<EObject>> {
                     .filter(this.commonQueryService::isFunctionalExchange)
                     .ifPresent(relatedElements::add);
         }
+        return relatedElements;
+    }
+
+    @Override
+    public Set<EObject> caseReferenceSubsetting(ReferenceSubsetting reference) {
+        Set<EObject> relatedElements = new HashSet<>(this.relatedElementsSwitch.doSwitch(reference));
+        if (!this.eStructuralFeature.equals(SysmlPackage.eINSTANCE.getReferenceSubsetting_ReferencedFeature())) {
+            return relatedElements;
+        }
+
+        Optional.ofNullable(reference.getReferencingFeature())
+                .map(Feature::getOwningFeatureMembership)
+                .filter(EndFeatureMembership.class::isInstance)
+                .map(EndFeatureMembership.class::cast)
+                .map(EndFeatureMembership::getOwningType)
+                .filter(AllocationUsage.class::isInstance)
+                .map(AllocationUsage.class::cast)
+                .filter(allocation -> this.commonQueryService.checkType(allocation, ARCADIA_PREFIX + ARCADIA_EXCHANGE_ALLOCATION))
+                .ifPresent(allocation -> {
+                    relatedElements.add(allocation.getOwningRelationship());
+                    relatedElements.add(allocation);
+                });
         return relatedElements;
     }
 

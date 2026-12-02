@@ -12,15 +12,13 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.referencewidget;
 
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT_EXCHANGE;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
-
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.sirius.components.collaborative.api.ChangeKind;
@@ -30,7 +28,7 @@ import org.eclipse.sirius.components.representations.IStatus;
 import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
-import org.eclipse.syson.sysml.Feature;
+import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.springframework.stereotype.Service;
@@ -46,6 +44,7 @@ public class AllocatedFunctionalExchangesReferenceWidgetProvider implements ICap
 
     public static final String WIDGET_NAME = "AllocatedFunctionalExchangesWidget";
 
+    // Virtual reference name; values are persisted as ExchangeAllocation usages.
     public static final String FEATURE_NAME = "allocatedFunctionalExchanges";
 
     private static final String ERROR_MSG = "Something went wrong while deleting the allocated functional exchange";
@@ -82,23 +81,17 @@ public class AllocatedFunctionalExchangesReferenceWidgetProvider implements ICap
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(VariableManager.SELF);
         if (object instanceof InterfaceUsage interfaceUsage) {
-            return this.commonQueryService.getFeatureReferenceValue(interfaceUsage, FEATURE_NAME);
+            return this.commonQueryService.getAllocatedFunctionalExchanges(interfaceUsage);
         }
         return List.of();
     }
 
     @Override
     public IStatus handleAdd(ReferenceWidgetDescription referenceDescription, EObject owner, List<Object> newValues) {
-        if (owner instanceof InterfaceUsage interfaceUsage && newValues.stream().allMatch(Feature.class::isInstance)) {
-            var currentValues = this.commonQueryService.getFeatureReferenceValue(interfaceUsage, FEATURE_NAME);
-            // Keep the setter's single-value ordering; multiple selections require the complete reference value.
-            var values = newValues;
-            if (newValues.size() > 1) {
-                values = Stream.concat(currentValues.stream(), newValues.stream()).distinct().toList();
-            }
-            if (newValues.stream().anyMatch(value -> !currentValues.contains(value))) {
-                this.commonUpdateService.setArcadiaReferenceFeature(interfaceUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_EXCHANGE, FEATURE_NAME, values, SysmlPackage.eINSTANCE.getFlowUsage().getName());
-            }
+        if (owner instanceof InterfaceUsage interfaceUsage && newValues.stream().allMatch(value -> value instanceof FlowUsage exchange && this.commonQueryService.isFunctionalExchange(exchange))) {
+            var currentValues = this.commonQueryService.getAllocatedFunctionalExchanges(interfaceUsage);
+            var values = Stream.concat(currentValues.stream(), newValues.stream().map(FlowUsage.class::cast)).distinct().toList();
+            this.commonUpdateService.updateAllocatedFunctionalExchanges(interfaceUsage, values);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure("The selected values cannot be added to this reference.");
@@ -111,8 +104,10 @@ public class AllocatedFunctionalExchangesReferenceWidgetProvider implements ICap
 
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
-        if (owner instanceof InterfaceUsage interfaceUsage && value instanceof Feature feature) {
-            this.commonUpdateService.deleteFeaturesFromReference(interfaceUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_EXCHANGE, FEATURE_NAME, SysmlPackage.eINSTANCE.getFlowUsage(), List.of(feature));
+        if (owner instanceof InterfaceUsage interfaceUsage && value instanceof FlowUsage flowUsage) {
+            var values = new ArrayList<>(this.commonQueryService.getAllocatedFunctionalExchanges(interfaceUsage));
+            values.remove(flowUsage);
+            this.commonUpdateService.updateAllocatedFunctionalExchanges(interfaceUsage, values);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
@@ -120,13 +115,13 @@ public class AllocatedFunctionalExchangesReferenceWidgetProvider implements ICap
 
     @Override
     public EClass getType() {
-        return SysmlPackage.eINSTANCE.getActionUsage();
+        return SysmlPackage.eINSTANCE.getFlowUsage();
     }
 
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
         if (owner instanceof InterfaceUsage interfaceUsage) {
-            this.commonUpdateService.deleteReference(interfaceUsage, FEATURE_NAME);
+            this.commonUpdateService.updateAllocatedFunctionalExchanges(interfaceUsage, List.of());
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
