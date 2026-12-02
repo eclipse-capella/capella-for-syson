@@ -15,6 +15,7 @@ package org.eclipse.capella.application.configuration.details.view;
 import java.util.List;
 
 import org.eclipse.capella.application.configuration.details.view.services.ArcadiaTraceabilityLabelService;
+import org.eclipse.capella.model.services.system.analysis.SAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
@@ -35,8 +36,13 @@ public class CapellaDetailsViewJavaServiceProvider implements IJavaServiceProvid
     @Override
     public List<Class<?>> getServiceClasses(View view) {
         if (view.getDescriptions().stream().anyMatch(description -> CapellaDetailsViewDescriptionProvider.CAPELLA_DETAILS_VIEW.equals(description.getName()))) {
-            return List.of(CommonQueryService.class, CommonCreationService.class, CommonUpdateService.class, ArcadiaTraceabilityLabelService.class,
-                    FormQueryAQLService.class, FormMutationAQLService.class);
+            return List.of(CommonQueryService.class,
+                    CommonCreationService.class,
+                    CommonUpdateService.class,
+                    ArcadiaTraceabilityLabelService.class,
+                    FormQueryAQLService.class,
+                    FormMutationAQLService.class,
+                    SAQueryService.class);
         }
         return List.of();
     }
