@@ -47,6 +47,7 @@ Requirements use native SysML `RequirementUsage` elements; `CommonQueryService#i
 - https://github.com/eclipse-capella/capella-for-syson/issues/370[#370] [lib] Fix functional exchange payload values.
 - https://github.com/eclipse-capella/capella-for-syson/issues/362[#362] [fix] Store functional exchange allocations as `ExchangeAllocation` usages owned by component exchanges.
 - https://github.com/eclipse-capella/capella-for-syson/issues/432[#432] [mcb] Preserve involvement links when reconnecting their source to an Actor.
+- https://github.com/eclipse-capella/capella-for-syson/issues/251[#251] [fix] Disable the `isActor` checkbox in the Details view for System Analysis actors.
 
 === New Features
 

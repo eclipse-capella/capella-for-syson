@@ -109,6 +109,13 @@ public class SAQueryService {
                 && this.commonQueryService.isInPerspective(element, ArcadiaEngineeringPerspective.SystemAnalysis);
     }
 
+    public boolean isSystemActor(PartUsage partUsage) {
+        return this.commonQueryService.isComponent(partUsage)
+                && this.commonQueryService.isInPerspective(partUsage, ArcadiaEngineeringPerspective.SystemAnalysis);
+    }
+
+
+
     public List<ActionUsage> getSystemFunctions(EObject context) {
         if (!(context instanceof ActionUsage activity)) {
             return List.of();
