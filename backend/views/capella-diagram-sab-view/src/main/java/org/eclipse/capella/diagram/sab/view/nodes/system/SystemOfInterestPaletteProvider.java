@@ -19,8 +19,6 @@ import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.diagram.sab.view.edges.componentexchange.ComponentExchangeToolProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.actor.SystemActorNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sab.view.nodes.component.SystemComponentNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sab.view.nodes.component.SystemComponentToolProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.componentport.ComponentPortToolProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionToolProvider;
@@ -74,7 +72,6 @@ public class SystemOfInterestPaletteProvider {
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .nodeTools(
-                        new SystemComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewSystemComponentNodeTool(cache),
                         new FunctionToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionNodeTool(cache),
                         new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInputComponentPortNodeTool(cache),
                         new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOutputComponentPortNodeTool(cache),
@@ -105,7 +102,6 @@ public class SystemOfInterestPaletteProvider {
     private java.util.List<NodeDescription> getDroppableNodes(IViewDiagramElementFinder cache) {
         var droppableNodes = new java.util.ArrayList<NodeDescription>();
         cache.getNodeDescription(SystemActorNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(droppableNodes::add);
-        cache.getNodeDescription(SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(droppableNodes::add);
         cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(droppableNodes::add);
         return droppableNodes;
     }

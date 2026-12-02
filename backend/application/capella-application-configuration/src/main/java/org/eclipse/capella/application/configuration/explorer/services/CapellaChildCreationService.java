@@ -78,7 +78,7 @@ public class CapellaChildCreationService {
         var perspective = this.commonQueryService.getArcadiaPerspective(container).orElseThrow();
         return switch (perspective) {
             case OperationalAnalysis -> this.oaMutationService.createComponentOA(container, false);
-            case SystemAnalysis -> this.saMutationService.createComponentSA(container);
+            case SystemAnalysis -> null;
             case LogicalArchitecture -> this.laMutationService.createComponentLA(container);
             default -> this.commonCreationService.createComponent(container);
         };

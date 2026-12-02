@@ -110,20 +110,6 @@ public class SAMutationService {
         return result;
     }
 
-    public PartUsage createComponentSA(Element parent) {
-        PartUsage result = null;
-        Element targetContainer = null;
-        if (parent instanceof PartUsage partUsage && this.saQueryService.isSystemOfInterest(partUsage)) {
-            targetContainer = parent;
-        } else if (parent instanceof PartUsage partUsage && partUsage.getOwner() instanceof PartUsage && this.saQueryService.isSystemComponent(partUsage)) {
-            targetContainer = parent;
-        }
-        if (targetContainer != null) {
-            result = this.commonCreationService.createComponent(targetContainer);
-        }
-        return result;
-    }
-
     public void moveFunctionToComponent(ActionUsage function, Object previousParent, PartUsage targetComponent) {
         if (previousParent != targetComponent && previousParent instanceof PartUsage previousParentPartUsage && this.commonQueryService.isComponent(previousParentPartUsage)) {
             this.commonDeletionService.deletePerformedActionUsage(previousParentPartUsage, function);

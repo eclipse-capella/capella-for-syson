@@ -13,8 +13,8 @@
 package org.eclipse.capella.diagram.sab.view;
 
 import org.eclipse.capella.common.view.diagram.services.ColorProvider;
-import org.eclipse.capella.diagram.sab.view.nodes.component.SystemComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sab.view.nodes.system.SystemOfInterestNodeDescriptionProvider;
 import org.eclipse.capella.tests.diagrams.AbstractDiagramNodeDescriptionTests;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
@@ -44,7 +44,7 @@ public class SABDiagramNodeDescriptionTests extends AbstractDiagramNodeDescripti
 
     @Override
     protected String getComponentNodeDescriptionName() {
-        return SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME;
+        return SystemOfInterestNodeDescriptionProvider.NODE_DESCRIPTION_NAME;
     }
 
     @Override

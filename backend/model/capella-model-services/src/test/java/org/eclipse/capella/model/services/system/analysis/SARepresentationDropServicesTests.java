@@ -130,21 +130,6 @@ public class SARepresentationDropServicesTests extends AbstractSemanticTests {
         assertEquals(List.of(NodeContainmentKind.CHILD_NODE), diagramServices.containmentKinds);
     }
 
-    @Test
-    public void createComponentWhenDroppedWithoutSemanticParentViewShouldRevealItInTheDropTarget() {
-        var structurePackage = this.getSystemAnalysisStructurePackage();
-        var system = this.getSystem(structurePackage);
-        var component = this.commonCreationService.createComponent(system);
-        component.setDeclaredName("C 1");
-        var diagramServices = new RecordingDiagramServices();
-        var diagramContext = this.createDiagramContext(structurePackage);
-
-        new SARepresentationDropServices(null, diagramServices.elementService, diagramServices.exposeService, new IObjectSearchService.NoOp())
-                .dropIntoDiagramFromExplorer(component, "system node", null, diagramContext, Map.of());
-
-        assertEquals(List.of(component), diagramServices.createdElements);
-    }
-
     private DiagramContext createDiagramContext(Package structurePackage) {
         var diagramLayoutData = new DiagramLayoutData(Map.of(), Map.of(), Map.of(), false);
         return new DiagramContext(Diagram.newDiagram("diagram").targetObjectId(structurePackage.getElementId()).descriptionId("diagramDescription")
