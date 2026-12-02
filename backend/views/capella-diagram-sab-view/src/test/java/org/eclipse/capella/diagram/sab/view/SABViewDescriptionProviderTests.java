@@ -25,14 +25,12 @@ import org.eclipse.capella.diagram.sab.view.edges.componentexchange.ComponentExc
 import org.eclipse.capella.diagram.sab.view.edges.describes.DescribesEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.actor.SystemActorNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sab.view.nodes.component.SystemComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.functionalchain.FunctionalChainNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.system.SystemOfInterestNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sab.view.services.SABDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.ViewFactory;
 import org.eclipse.sirius.components.view.diagram.DeleteView;
@@ -59,7 +57,8 @@ public class SABViewDescriptionProviderTests {
         var diagramDescription = (DiagramDescription) new SABViewDiagramDescriptionProvider().create(colorProvider);
 
         assertNode(diagramDescription, SystemOfInterestNodeDescriptionProvider.NODE_DESCRIPTION_NAME, SynchronizationPolicy.SYNCHRONIZED);
-        assertNode(diagramDescription, SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME, SynchronizationPolicy.UNSYNCHRONIZED);
+        assertFalse(diagramDescription.getNodeDescriptions().stream()
+                .anyMatch(nodeDescription -> "SystemComponentNodeDescription".equals(nodeDescription.getName())));
         assertNode(diagramDescription, SystemActorNodeDescriptionProvider.NODE_DESCRIPTION_NAME, SynchronizationPolicy.UNSYNCHRONIZED);
         assertNode(diagramDescription, FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME, SynchronizationPolicy.UNSYNCHRONIZED);
         assertNode(diagramDescription, ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME, SynchronizationPolicy.SYNCHRONIZED);
@@ -102,9 +101,10 @@ public class SABViewDescriptionProviderTests {
                 .orElseThrow();
         assertNotNull(systemDescription.getPalette().getLabelEditTool());
         assertNotNull(systemDescription.getPalette().getDropNodeTool());
-        assertTrue(systemDescription.getReusedChildNodeDescriptions().stream()
-                .anyMatch(childDescription -> SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME.equals(childDescription.getName())));
-        assertTrue(systemDescription.getPalette().getNodeTools().stream()
+        assertEquals(List.of(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME), systemDescription.getReusedChildNodeDescriptions().stream()
+                .map(DiagramElementDescription::getName)
+                .toList());
+        assertFalse(systemDescription.getPalette().getNodeTools().stream()
                 .anyMatch(nodeTool -> "New Component".equals(nodeTool.getName())));
 
         var actorDescription = diagramDescription.getNodeDescriptions().stream()
@@ -116,34 +116,6 @@ public class SABViewDescriptionProviderTests {
         assertDeleteFromDiagramQuickAccessTool(actorDescription);
         assertTrue(actorDescription.getPalette().getNodeTools().stream()
                 .anyMatch(nodeTool -> "New Actor".equals(nodeTool.getName())));
-    }
-
-    @Test
-    public void createShouldConfigureSystemComponentPaletteAndContainment() {
-        var view = ViewFactory.eINSTANCE.createView();
-        var colorProvider = new ColorProvider(view);
-        var diagramDescription = (DiagramDescription) new SABViewDiagramDescriptionProvider().create(colorProvider);
-
-        var componentDescription = this.getNodeDescription(diagramDescription, SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME);
-
-        assertEquals(ServiceMethod.of0(SABDiagramSemanticCandidatesService::getSystemComponentCandidates).aqlSelf(), componentDescription.getSemanticCandidatesExpression());
-        assertEquals(SynchronizationPolicy.UNSYNCHRONIZED, componentDescription.getSynchronizationPolicy());
-        assertTrue(componentDescription.getReusedChildNodeDescriptions().stream()
-                .anyMatch(childDescription -> SystemComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME.equals(childDescription.getName())));
-        assertTrue(componentDescription.getReusedChildNodeDescriptions().stream()
-                .anyMatch(childDescription -> FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME.equals(childDescription.getName())));
-        assertTrue(componentDescription.getReusedBorderNodeDescriptions().stream()
-                .anyMatch(borderDescription -> ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME.equals(borderDescription.getName())));
-        assertNotNull(componentDescription.getPalette().getDeleteTool());
-        assertNotNull(componentDescription.getPalette().getDropNodeTool());
-        assertDeleteFromDiagramQuickAccessTool(componentDescription);
-        assertTrue(componentDescription.getPalette().getNodeTools().stream()
-                .anyMatch(nodeTool -> "New Component".equals(nodeTool.getName())));
-        assertTrue(componentDescription.getPalette().getNodeTools().stream()
-                .anyMatch(nodeTool -> "New Function".equals(nodeTool.getName())));
-        assertTrue(componentDescription.getEdgeTools().stream()
-                .flatMap(edgeTool -> edgeTool.getPalette().getNodeTools().stream())
-                .anyMatch(nodeTool -> "New Component Exchange".equals(nodeTool.getName())));
     }
 
     @Test

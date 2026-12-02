@@ -42,14 +42,6 @@ public class SABDiagramSemanticCandidatesService {
                 .orElse(null);
     }
 
-    public List<PartUsage> getSystemComponentCandidates(Element self) {
-        List<PartUsage> result = List.of();
-        if (self instanceof PartUsage partUsage) {
-            result = this.saQueryService.getSubSystemComponents(partUsage);
-        }
-        return result;
-    }
-
     public List<PartUsage> getActorCandidates(Element self) {
         return this.commonQueryService.getSubActors(self);
     }

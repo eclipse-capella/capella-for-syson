@@ -73,7 +73,7 @@ public class SARepresentationDropServices {
     public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (droppedElement instanceof PartUsage partUsage && this.isDroppableComponent(partUsage)) {
-            this.dropComponent(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
+            this.revealNode(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
         } else if (droppedElement instanceof FlowUsage flowUsage) {
             this.dropFunctionalExchange(flowUsage, editingContext, diagramContext, selectedNode, convertedNodes);
         } else if (droppedElement instanceof RequirementUsage) {
@@ -120,21 +120,11 @@ public class SARepresentationDropServices {
     }
 
     private boolean canReparentComponent(PartUsage droppedComponent, PartUsage targetComponent) {
-        return this.isReparentableComponent(droppedComponent)
-                && this.isValidComponentContainer(droppedComponent, targetComponent)
+        boolean isValidContainer = this.saQueryService.isSystemOfInterest(targetComponent)
+                || this.commonQueryService.isComponentActor(targetComponent);
+        return this.commonQueryService.isComponentActor(droppedComponent)
+                && isValidContainer
                 && !this.isSameOrDescendant(targetComponent, droppedComponent);
-    }
-
-    private boolean isReparentableComponent(PartUsage droppedComponent) {
-        return this.saQueryService.isSystemComponent(droppedComponent) || this.commonQueryService.isComponentActor(droppedComponent);
-    }
-
-    private boolean isValidComponentContainer(PartUsage droppedComponent, PartUsage targetComponent) {
-        boolean validContainer = this.saQueryService.isSystemOfInterest(targetComponent) || this.saQueryService.isSystemComponent(targetComponent);
-        if (this.commonQueryService.isComponentActor(droppedComponent)) {
-            validContainer = validContainer || this.commonQueryService.isComponentActor(targetComponent);
-        }
-        return validContainer;
     }
 
     private boolean canAllocateFunction(ActionUsage droppedFunction, PartUsage targetComponent) {
@@ -144,7 +134,6 @@ public class SARepresentationDropServices {
 
     private boolean isFunctionAllocationTarget(PartUsage targetComponent) {
         return this.saQueryService.isSystemOfInterest(targetComponent)
-                || this.saQueryService.isSystemComponent(targetComponent)
                 || this.commonQueryService.isComponentActor(targetComponent);
     }
 
@@ -166,36 +155,13 @@ public class SARepresentationDropServices {
 
     private boolean isDroppableComponent(PartUsage partUsage) {
         return this.commonQueryService.isComponent(partUsage)
-                && (this.commonQueryService.isComponentActor(partUsage)
-                        || this.saQueryService.isSystemComponent(partUsage));
-    }
-
-    private void dropComponent(PartUsage partUsage, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.saQueryService.isSystemComponent(partUsage)) {
-            this.revealComponentInSemanticParent(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
-        } else {
-            this.revealNode(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
-        }
-    }
-
-    private Optional<Object> revealComponentInSemanticParent(PartUsage component, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        var parentView = Optional.empty();
-        if (component.getOwner() instanceof PartUsage parentComponent) {
-            parentView = this.findView(diagramContext, parentComponent.getElementId());
-            if (parentView.isEmpty() && this.saQueryService.isSystemComponent(parentComponent)) {
-                parentView = this.revealComponentInSemanticParent(parentComponent, selectedNode, editingContext, diagramContext, convertedNodes);
-            }
-            parentView = parentView.or(() -> Optional.ofNullable(selectedNode));
-        }
-        return parentView.flatMap(parent -> this.revealNode(component, parent, editingContext, diagramContext, convertedNodes));
+                && (this.commonQueryService.isComponentActor(partUsage));
     }
 
     private void dropFunction(ActionUsage actionUsage, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         this.commonQueryService.getAllocatingComponent(actionUsage)
-                .flatMap(component -> this.revealAllocatedComponent(component, diagramContext.getDiagram(), editingContext, diagramContext, convertedNodes))
+                .flatMap(component -> this.revealNode(component, diagramContext.getDiagram(), editingContext, diagramContext, convertedNodes))
                 .ifPresent(componentNode -> this.diagramMutationElementService.createView(actionUsage, editingContext, diagramContext, componentNode, convertedNodes));
     }
 
@@ -216,8 +182,8 @@ public class SARepresentationDropServices {
         if (this.hasAllocatedEndpoints(sourceFunction, targetFunction, sourceComponent, targetComponent)
                 && this.canRevealBorderNode(sourcePort, sourceFunction, editingContext, diagramContext, convertedNodes)
                 && this.canRevealBorderNode(targetPort, targetFunction, editingContext, diagramContext, convertedNodes)) {
-            var sourceFunctionContainer = this.revealAllocatedComponent(sourceComponent.get(), selectedNode, editingContext, diagramContext, convertedNodes);
-            var targetFunctionContainer = this.revealAllocatedComponent(targetComponent.get(), selectedNode, editingContext, diagramContext, convertedNodes);
+            var sourceFunctionContainer = this.revealNode(sourceComponent.get(), selectedNode, editingContext, diagramContext, convertedNodes);
+            var targetFunctionContainer = this.revealNode(targetComponent.get(), selectedNode, editingContext, diagramContext, convertedNodes);
             var sourceFunctionView = sourceFunctionContainer.flatMap(parent -> this.revealNode(sourceFunction.get(), parent, editingContext, diagramContext, convertedNodes));
             var targetFunctionView = targetFunctionContainer.flatMap(parent -> this.revealNode(targetFunction.get(), parent, editingContext, diagramContext, convertedNodes));
             var sourcePortView = sourceFunctionView.flatMap(parent -> this.revealBorderNode(sourcePort, parent, editingContext, diagramContext, convertedNodes));
@@ -244,17 +210,6 @@ public class SARepresentationDropServices {
         while (diagramContext.viewCreationRequests().size() > creationRequestCount) {
             diagramContext.viewCreationRequests().remove(diagramContext.viewCreationRequests().size() - 1);
         }
-    }
-
-    private Optional<Object> revealAllocatedComponent(PartUsage component, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        var componentView = Optional.empty();
-        if (this.saQueryService.isSystemComponent(component)) {
-            componentView = this.revealComponentInSemanticParent(component, selectedNode, editingContext, diagramContext, convertedNodes);
-        } else {
-            componentView = this.revealNode(component, selectedNode, editingContext, diagramContext, convertedNodes);
-        }
-        return componentView;
     }
 
     private boolean canRevealBorderNode(Element element, Object parent, IEditingContext editingContext, DiagramContext diagramContext,

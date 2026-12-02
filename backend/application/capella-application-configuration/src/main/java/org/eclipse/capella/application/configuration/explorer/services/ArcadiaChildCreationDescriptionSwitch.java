@@ -62,6 +62,7 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
     protected List<ChildCreationDescription> caseComponent(Element element) {
         return switch (element) {
             case Element e when this.commonQueryService.isComponentHumanActor(e) -> List.of();
+            case Element e when this.commonQueryService.isInPerspective(e, SystemAnalysis) -> List.of(this.createActorChildCreationDescription(e));
             case Element e when this.commonQueryService.isInPerspective(e, OperationalAnalysis) || !this.commonQueryService.isComponentActor(e) ->
                 List.of(this.createComponentChildCreationDescription(e), this.createActorChildCreationDescription(e));
             default -> List.of(this.createActorChildCreationDescription(element));
@@ -144,7 +145,6 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
     private ChildCreationDescription createComponentChildCreationDescription(Element element) {
         return switch (this.commonQueryService.getArcadiaPerspective(element).orElse(null)) {
             case OperationalAnalysis -> this.createChildCreationDescription(ARCADIA_COMPONENT, "Operational Entity", "OperationalEntity");
-            case SystemAnalysis -> this.createChildCreationDescription(ARCADIA_COMPONENT, ARCADIA_COMPONENT, "SystemComponent");
             case LogicalArchitecture -> this.createChildCreationDescription(ARCADIA_COMPONENT, ARCADIA_COMPONENT, "LogicalComponent");
             case PhysicalArchitecture -> this.createChildCreationDescription(ARCADIA_COMPONENT, ARCADIA_COMPONENT, "PhysicalComponent");
             case null, default -> this.createChildCreationDescription(ARCADIA_COMPONENT, ARCADIA_COMPONENT, ARCADIA_COMPONENT);

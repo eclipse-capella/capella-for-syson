@@ -79,30 +79,6 @@ public class SAQueryService {
                 .toList();
     }
 
-    public List<PartUsage> getSystemComponents(Element self) {
-        return this.getComponents(self).stream()
-                .filter(this::isSystemComponent)
-                .toList();
-    }
-
-    public List<PartUsage> getSubSystemComponents(PartUsage parent) {
-        List<PartUsage> result = List.of();
-        if (this.isSystemOfInterest(parent)
-                || this.isSystemComponent(parent)) {
-            result = this.commonQueryService.getSubComponents(parent).stream()
-                    .filter(this::isSystemComponent)
-                    .toList();
-        }
-        return result;
-    }
-
-    public boolean isSystemComponent(PartUsage partUsage) {
-        return this.commonQueryService.isComponent(partUsage)
-                && !this.commonQueryService.isComponentActor(partUsage)
-                && !this.isSystemOfInterest(partUsage)
-                && this.commonQueryService.isInPerspective(partUsage, ArcadiaEngineeringPerspective.SystemAnalysis);
-    }
-
     public boolean isSystemFunction(EObject eObject) {
         return eObject instanceof Element element
                 && this.commonQueryService.isFunction(element)
