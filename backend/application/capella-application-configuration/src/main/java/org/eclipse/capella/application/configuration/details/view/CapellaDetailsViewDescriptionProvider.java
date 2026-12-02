@@ -37,6 +37,7 @@ import org.eclipse.capella.application.configuration.details.view.referencewidge
 import org.eclipse.capella.application.configuration.details.view.referencewidget.IsRealizedByReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizesReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.services.ArcadiaTraceabilityLabelService;
+import org.eclipse.capella.model.services.system.analysis.SAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -371,6 +372,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         checkboxIsActor.setName("CheckboxIsActorWidget");
         checkboxIsActor.setLabelExpression("Is Actor");
         checkboxIsActor.setValueExpression(ServiceMethod.of0(CommonQueryService::isComponentActor).aqlSelf());
+        checkboxIsActor.setIsEnabledExpression(ServiceMethod.of0(SAQueryService::isSystemActor).aqlSelf() + " = false");
         ChangeContext setIsActorChangeContext = ViewFactory.eINSTANCE.createChangeContext();
         setIsActorChangeContext.setExpression(ServiceMethod.of3(CommonUpdateService::setBooleanAttribute)
                 .aqlSelf(
