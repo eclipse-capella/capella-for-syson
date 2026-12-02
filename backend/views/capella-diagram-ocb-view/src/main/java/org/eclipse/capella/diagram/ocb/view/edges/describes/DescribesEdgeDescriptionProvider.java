@@ -40,7 +40,7 @@ public class DescribesEdgeDescriptionProvider extends AbstractEdgeDescriptionPro
     @Override
     public EdgeDescription create() {
         var domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getAllocationUsage());
-        var describesEdgeStyleProvider = new DescribesEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        var describesEdgeStyleProvider = new DescribesEdgeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newEdgeDescription()
                 .domainType(domainType)
                 .isDomainBasedEdge(true)
@@ -51,7 +51,7 @@ public class DescribesEdgeDescriptionProvider extends AbstractEdgeDescriptionPro
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getDescribesTarget).aqlSelf())
                 .style(describesEdgeStyleProvider.createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
-                .palette(new DescribesPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new DescribesPaletteProvider().createEdgePalette())
                 .build();
     }
 
@@ -62,7 +62,7 @@ public class DescribesEdgeDescriptionProvider extends AbstractEdgeDescriptionPro
             cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(edgeDescription.getSourceDescriptions()::add);
             edgeDescription.getTargetDescriptions().addAll(
-                    new DescribesToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).getTargetDescriptions(cache));
+                    new DescribesToolProvider().getTargetDescriptions(cache));
         });
     }
 }

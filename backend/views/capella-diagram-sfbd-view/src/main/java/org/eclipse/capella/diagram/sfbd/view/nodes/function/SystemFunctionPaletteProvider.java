@@ -13,7 +13,6 @@
 package org.eclipse.capella.diagram.sfbd.view.nodes.function;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
 import org.eclipse.capella.diagram.sfbd.view.edges.containedin.ContainedInToolProvider;
@@ -40,12 +39,9 @@ public class SystemFunctionPaletteProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    private final NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider;
-
-    public SystemFunctionPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
-        this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
+    public SystemFunctionPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
     }
 
     public NodePalette createNodePalette(NodeDescription nodeDescription, IViewDiagramElementFinder cache) {
@@ -63,11 +59,11 @@ public class SystemFunctionPaletteProvider {
         return this.diagramBuilderHelper.newNodePalette()
                 .deleteTool(deleteTool.build())
                 .labelEditTool(labelEditTool.build())
-                .nodeTools(new SystemFunctionToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewSystemFunctionNodeTool(cache))
+                .nodeTools(new SystemFunctionToolProvider().createNewSystemFunctionNodeTool(cache))
                 .build();
     }
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new ContainedInToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewContainedInTool(cache));
+        return List.of(new ContainedInToolProvider().createNewContainedInTool(cache));
     }
 }

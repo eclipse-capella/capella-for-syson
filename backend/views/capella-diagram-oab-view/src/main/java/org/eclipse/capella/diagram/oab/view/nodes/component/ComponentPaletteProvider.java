@@ -56,9 +56,9 @@ public class ComponentPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public ComponentPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public ComponentPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
@@ -84,9 +84,9 @@ public class ComponentPaletteProvider {
                 .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .nodeTools(
-                        new EntityComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewEntityComponentNodeTool(cache),
-                        new EntityComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewActorComponentNodeTool(cache),
-                        new OperationalActivityToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOperationalActivityNodeTool(cache))
+                        new EntityComponentToolProvider().createNewEntityComponentNodeTool(cache),
+                        new EntityComponentToolProvider().createNewActorComponentNodeTool(cache),
+                        new OperationalActivityToolProvider().createNewOperationalActivityNodeTool(cache))
                 .toolSections(this.createRelatedElementsToolSection(), this.diagramDefaultToolsFactory.createDefaultHideRevealNodeToolSection())
                 .build();
     }
@@ -120,6 +120,6 @@ public class ComponentPaletteProvider {
 
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new CommunicationMeanComponentExchangeToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentExchangeTool(cache));
+        return List.of(new CommunicationMeanComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
     }
 }

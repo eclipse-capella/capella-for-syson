@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.ocb.view.edges.generalization;
 
-import java.util.Objects;
-
 import org.eclipse.capella.diagram.ocb.view.nodes.capability.CapabilityNodeDescriptionProvider;
 import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
@@ -35,9 +33,9 @@ public class GeneralizationToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public GeneralizationToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public GeneralizationToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewGeneralizationTool(IViewDiagramElementFinder cache) {

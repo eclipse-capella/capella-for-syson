@@ -33,8 +33,8 @@ public class OperationalActivityLabelProvider {
 
     private final IColorProvider colorProvider;
 
-    public OperationalActivityLabelProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public OperationalActivityLabelProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

@@ -32,9 +32,9 @@ public class SystemComponentToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public SystemComponentToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public SystemComponentToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewSystemComponentNodeTool(IViewDiagramElementFinder cache) {

@@ -46,7 +46,7 @@ public class MissionNodeDescriptionProvider extends AbstractNodeDescriptionProvi
 
     @Override
     public NodeDescription create() {
-        var labelProvider = new MissionLabelProvider(this.diagramBuilderHelper, this.colorProvider);
+        var labelProvider = new MissionLabelProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getOccurrenceUsage()))
@@ -57,7 +57,7 @@ public class MissionNodeDescriptionProvider extends AbstractNodeDescriptionProvi
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getMissions).aqlSelf())
                 .insideLabel(labelProvider.createInsideLabelDescription())
                 .outsideLabels(labelProvider.createOutsideLabelDescription())
-                .style(new MissionNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .style(new MissionNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .build();
     }
 
@@ -65,8 +65,8 @@ public class MissionNodeDescriptionProvider extends AbstractNodeDescriptionProvi
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         var description = cache.getNodeDescription(NODE_DESCRIPTION_NAME).orElseThrow();
         description.setPalette(this.createNodePalette());
-        description.getEdgeTools().add(new ExploitationToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewExploitationTool(cache));
-        description.getEdgeTools().add(new InvolvementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInvolvementTool(cache));
+        description.getEdgeTools().add(new ExploitationToolProvider().createNewExploitationTool(cache));
+        description.getEdgeTools().add(new InvolvementToolProvider().createNewInvolvementTool(cache));
         diagramDescription.getNodeDescriptions().add(description);
     }
 

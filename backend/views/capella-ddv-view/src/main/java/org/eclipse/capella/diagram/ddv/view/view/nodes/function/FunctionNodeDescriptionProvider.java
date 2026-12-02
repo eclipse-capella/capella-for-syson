@@ -40,11 +40,11 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
     @Override
     public NodeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage());
-        FunctionNodeStyleProvider functionNodeStyleProvider = new FunctionNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        FunctionNodeStyleProvider functionNodeStyleProvider = new FunctionNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new FunctionLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new FunctionLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(this.getNodeDescriptionName())
                 .semanticCandidatesExpression(ServiceMethod.of0(DDVQueryService::getReferencedAndReferencingFunctions).aqlSelf())
                 .style(functionNodeStyleProvider.createFunctionNodeStyle())

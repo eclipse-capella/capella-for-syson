@@ -33,9 +33,9 @@ public class SystemActorToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public SystemActorToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public SystemActorToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public NodeTool createNewSystemActorNodeTool(IViewDiagramElementFinder cache) {

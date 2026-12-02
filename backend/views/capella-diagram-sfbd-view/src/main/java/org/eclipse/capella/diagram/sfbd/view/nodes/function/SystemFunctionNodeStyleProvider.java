@@ -30,8 +30,8 @@ public class SystemFunctionNodeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public SystemFunctionNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public SystemFunctionNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

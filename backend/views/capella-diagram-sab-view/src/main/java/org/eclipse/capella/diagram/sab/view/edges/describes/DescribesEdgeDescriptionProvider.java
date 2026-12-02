@@ -47,10 +47,10 @@ public class DescribesEdgeDescriptionProvider extends AbstractEdgeDescriptionPro
                 .centerLabelExpression("")
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getDescribes).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getDescribesSource).aqlSelf())
-                .style(new DescribesEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new DescribesEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getDescribesTarget).aqlSelf())
-                .palette(new DescribesPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new DescribesPaletteProvider().createEdgePalette())
                 .build();
     }
 
@@ -61,7 +61,7 @@ public class DescribesEdgeDescriptionProvider extends AbstractEdgeDescriptionPro
             cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(edgeDescription.getSourceDescriptions()::add);
             edgeDescription.getTargetDescriptions().addAll(
-                    new DescribesToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).getTargetDescriptions(cache));
+                    new DescribesToolProvider().getTargetDescriptions(cache));
         });
     }
 }

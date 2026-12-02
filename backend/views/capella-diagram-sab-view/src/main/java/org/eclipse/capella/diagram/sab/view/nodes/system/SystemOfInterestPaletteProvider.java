@@ -13,7 +13,6 @@
 package org.eclipse.capella.diagram.sab.view.nodes.system;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
@@ -52,8 +51,8 @@ public class SystemOfInterestPaletteProvider {
 
     private final ViewBuilders viewBuilderHelper;
 
-    public SystemOfInterestPaletteProvider(DiagramBuilders diagramBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public SystemOfInterestPaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.viewBuilderHelper = new ViewBuilders();
     }
 
@@ -74,11 +73,11 @@ public class SystemOfInterestPaletteProvider {
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .nodeTools(
-                        new SystemComponentToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewSystemComponentNodeTool(cache),
-                        new FunctionToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionNodeTool(cache),
-                        new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInputComponentPortNodeTool(cache),
-                        new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOutputComponentPortNodeTool(cache),
-                        new ComponentPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInOutComponentPortNodeTool(cache))
+                        new SystemComponentToolProvider().createNewSystemComponentNodeTool(cache),
+                        new FunctionToolProvider().createNewFunctionNodeTool(cache),
+                        new ComponentPortToolProvider().createNewInputComponentPortNodeTool(cache),
+                        new ComponentPortToolProvider().createNewOutputComponentPortNodeTool(cache),
+                        new ComponentPortToolProvider().createNewInOutComponentPortNodeTool(cache))
                 .build();
     }
 
@@ -109,6 +108,6 @@ public class SystemOfInterestPaletteProvider {
     }
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new ComponentExchangeToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewComponentExchangeTool(cache));
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
     }
 }

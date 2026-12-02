@@ -45,16 +45,16 @@ public class InteractionEdgeDescriptionProvider extends AbstractEdgeDescriptionP
                 .name(EDGE_DESCRIPTION_NAME)
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchanges).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeSourceFunction).aqlSelf())
-                .style(new InteractionEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new InteractionEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeTargetFunction).aqlSelf())
-                .palette(new InteractionPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
                 .build();
     }
 
     @Override
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getEdgeDescription(EDGE_DESCRIPTION_NAME).ifPresent(edgeDescription -> {
+            edgeDescription.setPalette(new InteractionPaletteProvider().createEdgePalette(cache));
             diagramDescription.getEdgeDescriptions().add(edgeDescription);
             cache.getNodeDescription(OperationalActivityNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(activityDescription -> {
                 edgeDescription.getSourceDescriptions().add(activityDescription);

@@ -46,10 +46,10 @@ public class FunctionalExchangeEdgeDescriptionProvider extends AbstractEdgeDescr
                 .name(EDGE_DESCRIPTION_NAME)
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchanges).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeSourceFunction).aqlSelf())
-                .style(new FunctionalExchangeEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new FunctionalExchangeEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeTargetFunction).aqlSelf())
-                .palette(new FunctionalExchangePaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new FunctionalExchangePaletteProvider().createEdgePalette())
                 .build();
     }
 

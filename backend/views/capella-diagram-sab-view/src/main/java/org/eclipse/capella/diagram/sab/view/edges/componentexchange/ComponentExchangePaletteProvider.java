@@ -12,8 +12,6 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.sab.view.edges.componentexchange;
 
-import java.util.Objects;
-
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -42,9 +40,9 @@ public class ComponentExchangePaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public ComponentExchangePaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public ComponentExchangePaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
 

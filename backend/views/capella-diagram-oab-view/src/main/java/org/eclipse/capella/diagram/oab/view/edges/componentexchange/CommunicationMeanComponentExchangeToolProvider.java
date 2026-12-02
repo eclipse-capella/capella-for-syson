@@ -34,9 +34,9 @@ public class CommunicationMeanComponentExchangeToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public CommunicationMeanComponentExchangeToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public CommunicationMeanComponentExchangeToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewComponentExchangeTool(IViewDiagramElementFinder cache) {

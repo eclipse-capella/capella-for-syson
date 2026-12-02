@@ -46,13 +46,13 @@ public class CapabilityNodeDescriptionProvider extends AbstractNodeDescriptionPr
         var domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getOccurrenceUsage());
         return this.diagramBuilderHelper.newNodeDescription()
                 .domainType(domainType)
-                .insideLabel(new CapabilityLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
-                .outsideLabels(new CapabilityLabelProvider(this.diagramBuilderHelper, this.colorProvider).createOutsideLabelDescription())
+                .insideLabel(new CapabilityLabelProvider(this.colorProvider).createInsideLabelDescription())
+                .outsideLabels(new CapabilityLabelProvider(this.colorProvider).createOutsideLabelDescription())
                 .name(NODE_DESCRIPTION_NAME)
                 .defaultHeightExpression(DEFAULT_HEIGHT)
                 .defaultWidthExpression(DEFAULT_WIDTH)
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getCapabilities).aqlSelf())
-                .style(new CapabilityNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .style(new CapabilityNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .userResizable(UserResizableDirection.NONE)
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .build();
@@ -62,7 +62,7 @@ public class CapabilityNodeDescriptionProvider extends AbstractNodeDescriptionPr
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
-            CapabilityPaletteProvider capabilityPaletteProvider = new CapabilityPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            CapabilityPaletteProvider capabilityPaletteProvider = new CapabilityPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(capabilityPaletteProvider.createNodePalette(cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(capabilityPaletteProvider.createEdgeTools(cache)));
         });

@@ -56,9 +56,9 @@ public class FunctionPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public FunctionPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper, NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public FunctionPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
@@ -96,8 +96,8 @@ public class FunctionPaletteProvider {
                 .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .nodeTools(
                         nodeToolBuilder.build(),
-                        new FunctionPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInputFunctionPortNodeTool(cache),
-                        new FunctionPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewOutputFunctionPortNodeTool(cache))
+                        new FunctionPortToolProvider().createNewInputFunctionPortNodeTool(cache),
+                        new FunctionPortToolProvider().createNewOutputFunctionPortNodeTool(cache))
                 .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
                 .toolSections(this.createRelatedElementsToolSection(), this.diagramDefaultToolsFactory.createDefaultHideRevealNodeToolSection())
                 .build();
@@ -128,6 +128,6 @@ public class FunctionPaletteProvider {
     }
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new FunctionalExchangeToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewFunctionalExchangeTool(cache));
+        return List.of(new FunctionalExchangeToolProvider().createNewFunctionalExchangeTool(cache));
     }
 }

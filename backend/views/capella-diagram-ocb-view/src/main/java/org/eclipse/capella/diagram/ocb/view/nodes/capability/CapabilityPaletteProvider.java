@@ -45,10 +45,9 @@ public class CapabilityPaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public CapabilityPaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper,
-            NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public CapabilityPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
@@ -74,7 +73,7 @@ public class CapabilityPaletteProvider {
     }
 
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new InvolvementToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewInvolvementTool(cache),
-                new GeneralizationToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper).createNewGeneralizationTool(cache));
+        return List.of(new InvolvementToolProvider().createNewInvolvementTool(cache),
+                new GeneralizationToolProvider().createNewGeneralizationTool(cache));
     }
 }

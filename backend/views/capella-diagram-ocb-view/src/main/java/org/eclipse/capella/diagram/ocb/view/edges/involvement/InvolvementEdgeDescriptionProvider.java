@@ -50,9 +50,9 @@ public class InvolvementEdgeDescriptionProvider extends AbstractEdgeDescriptionP
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getCapabilities).aqlSelf())
                 .sourceExpression(AQLConstants.AQL_SELF)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getInvolvedComponents).aqlSelf())
-                .style(new InvolvementEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
+                .style(new InvolvementEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
-                .palette(new InvolvementPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
+                .palette(new InvolvementPaletteProvider().createEdgePalette())
                 .build();
     }
 

@@ -33,9 +33,9 @@ public class InvolvementToolProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
-    public InvolvementToolProvider(ViewBuilders viewBuilderHelper, DiagramBuilders diagramBuilderHelper) {
-        this.viewBuilderHelper = viewBuilderHelper;
-        this.diagramBuilderHelper = diagramBuilderHelper;
+    public InvolvementToolProvider() {
+        this.viewBuilderHelper = new ViewBuilders();
+        this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public EdgeTool createNewInvolvementTool(IViewDiagramElementFinder cache) {

@@ -75,7 +75,7 @@ public class OABDViewDiagramDescriptionProvider implements IRepresentationDescri
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
         diagramElementDescriptionProviders.forEach(provider -> provider.link(diagramDescription, cache));
 
-        var palette = new OABDDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache);
+        var palette = new OABDDiagramPaletteProvider().createDiagramPalette(cache);
         diagramDescription.setPalette(palette);
 
         return diagramDescription;

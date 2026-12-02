@@ -12,11 +12,11 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.lab.view.edges.functionalexchange;
 
-import java.util.Objects;
-
+import org.eclipse.capella.diagram.lab.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.EdgePalette;
@@ -43,13 +43,13 @@ public class FunctionalExchangePaletteProvider {
 
     private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
 
-    public FunctionalExchangePaletteProvider(DiagramBuilders diagramBuilderHelper, ViewBuilders viewBuilderHelper) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
-        this.viewBuilderHelper = Objects.requireNonNull(viewBuilderHelper);
+    public FunctionalExchangePaletteProvider() {
+        this.diagramBuilderHelper = new DiagramBuilders();
+        this.viewBuilderHelper = new ViewBuilders();
         this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
 
-    public EdgePalette createEdgePalette() {
+    public EdgePalette createEdgePalette(IViewDiagramElementFinder cache) {
         var deleteTool = this.diagramBuilderHelper.newDeleteTool()
                 .name("Delete from Model")
                 .body(this.viewBuilderHelper.newChangeContext()
@@ -67,6 +67,7 @@ public class FunctionalExchangePaletteProvider {
                 .centerLabelEditTool(labelEditTool.build())
                 .edgeReconnectionTools(this.createEdgeReconnectionTool())
                 .toolSections(this.diagramDefaultToolsFactory.createDefaultHideRevealEdgeToolSection())
+                .nodeTools(new FunctionalChainToolProvider().createNewFunctionalChainFromEdgeNodeTool(cache))
                 .build();
     }
 

@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.sab.view;
 import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
+import org.eclipse.capella.diagram.sab.view.services.SABDiagramCreationService;
 import org.eclipse.capella.diagram.sab.view.services.SABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.sab.view.services.SABDiagramService;
 import org.eclipse.capella.model.services.system.analysis.SAMutationService;
@@ -73,6 +74,7 @@ public class SABViewJavaServiceProvider implements IJavaServiceProvider {
                     ViewLabelService.class,
                     SABDiagramService.class,
                     SABDiagramSemanticCandidatesService.class,
+                    SABDiagramCreationService.class,
                     ShowRelatedElementsService.class);
         }
         return List.of();

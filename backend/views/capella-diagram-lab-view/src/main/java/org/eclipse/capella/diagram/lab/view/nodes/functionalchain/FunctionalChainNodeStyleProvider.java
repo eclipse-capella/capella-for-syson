@@ -35,8 +35,8 @@ public class FunctionalChainNodeStyleProvider {
 
     private final IColorProvider colorProvider;
 
-    public FunctionalChainNodeStyleProvider(DiagramBuilders diagramBuilderHelper, IColorProvider colorProvider) {
-        this.diagramBuilderHelper = Objects.requireNonNull(diagramBuilderHelper);
+    public FunctionalChainNodeStyleProvider(IColorProvider colorProvider) {
+        this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 

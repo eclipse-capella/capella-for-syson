@@ -47,11 +47,11 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
     @Override
     public NodeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage());
-        FunctionNodeStyleProvider functionNodeStyleProvider = new FunctionNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider);
+        FunctionNodeStyleProvider functionNodeStyleProvider = new FunctionNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new FunctionLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new FunctionLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(this.getNodeDescriptionName())
                 .semanticCandidatesExpression(ServiceMethod.of0(LABDiagramSemanticCandidatesService::getFunctionCandidates).aqlSelf())
                 .style(functionNodeStyleProvider.createFunctionNodeStyle())
@@ -71,7 +71,7 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
         cache.getNodeDescription(this.getNodeDescriptionName()).ifPresent(nodeDescription -> {
             // NOTE: FunctionNode is contained in ComponentNode.childrenDescriptions, so we do NOT add it to
             // diagramDescription.nodeDescriptions (it would conflict with the containment from Component).
-            FunctionPaletteProvider functionPaletteProvider = new FunctionPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            FunctionPaletteProvider functionPaletteProvider = new FunctionPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(functionPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(functionPaletteProvider.createEdgeTools(cache)));
             Optional<NodeDescription> optionalPortNodeDescription = cache.getNodeDescription(FunctionPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME);

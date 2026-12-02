@@ -54,12 +54,12 @@ public class SystemComponentNodeDescriptionProvider extends AbstractNodeDescript
         return this.diagramBuilderHelper.newNodeDescription()
                 .collapsible(true)
                 .domainType(domainType)
-                .insideLabel(new SystemOfInterestLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
+                .insideLabel(new SystemOfInterestLabelProvider(this.colorProvider).createInsideLabelDescription())
                 .name(NODE_DESCRIPTION_NAME)
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .defaultWidthExpression(COMPONENT_DEFAULT_WIDTH)
                 .semanticCandidatesExpression(ServiceMethod.of0(SABDiagramSemanticCandidatesService::getSystemComponentCandidates).aqlSelf())
-                .style(new SystemOfInterestNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .style(new SystemOfInterestNodeStyleProvider(this.colorProvider).createNodeStyle())
                 .userResizable(UserResizableDirection.BOTH)
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .build();
@@ -74,7 +74,7 @@ public class SystemComponentNodeDescriptionProvider extends AbstractNodeDescript
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             nodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));
-            SystemComponentPaletteProvider systemComponentPaletteProvider = new SystemComponentPaletteProvider(this.diagramBuilderHelper, this.nodeDeleteFromDiagramToolProvider);
+            SystemComponentPaletteProvider systemComponentPaletteProvider = new SystemComponentPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(systemComponentPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(systemComponentPaletteProvider.createEdgeTools(cache)));
         });
