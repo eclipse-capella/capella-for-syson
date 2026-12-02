@@ -23,6 +23,7 @@ import static org.eclipse.capella.model.transverse.services.CommonNamingService.
 import static org.eclipse.capella.model.transverse.services.CommonNamingService.PACKAGE_DEFAULT_DECLAREDNAME_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonNamingService.REQUIREMENT_DEFAULT_DECLAREDNAME_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_EXCHANGE_ALLOCATION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_EXCHANGE_ITEM;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_COMPONENTS;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
@@ -298,6 +300,27 @@ public class CommonCreationService {
             }
         }
         return null;
+    }
+
+    /**
+     * Creates an allocation owned by the component exchange, or returns the existing allocation for these endpoints.
+     * Returns {@code null} if either endpoint is not an Arcadia exchange of the expected kind.
+     */
+    public AllocationUsage createExchangeAllocation(FlowUsage functionalExchange, InterfaceUsage componentExchange) {
+        if (!this.commonQueryService.isFunctionalExchange(functionalExchange) || !this.commonQueryService.isComponentExchange(componentExchange)) {
+            return null;
+        }
+        var queryService = new ModelQueryAQLService();
+        return this.commonQueryService.getExchangeAllocations(componentExchange).stream()
+                .filter(allocation -> functionalExchange.equals(queryService.getSourceAllocateEdge(allocation)))
+                .findFirst()
+                .orElseGet(() -> {
+                    var allocation = this.metamodelMutationElementService.createAllocateEdge(functionalExchange, componentExchange);
+                    componentExchange.getOwnedRelationship().add(allocation.getOwningRelationship());
+                    this.metamodelMutationElementService.initialize(allocation);
+                    this.arcadiaLibraryServices.typeWithLibrary(allocation, ARCADIA_PREFIX + ARCADIA_EXCHANGE_ALLOCATION, SysmlPackage.eINSTANCE.getAllocationDefinition());
+                    return allocation;
+                });
     }
 
     public AllocationUsage createDescribes(Element source, Element target) {

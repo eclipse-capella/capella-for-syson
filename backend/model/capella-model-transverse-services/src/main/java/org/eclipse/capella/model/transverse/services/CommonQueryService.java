@@ -121,6 +121,8 @@ public class CommonQueryService {
 
     public static final String ARCADIA_REALIZING = "realizing";
 
+    public static final String ARCADIA_EXCHANGE_ALLOCATION = "ExchangeAllocation";
+
     public static final String REQUIREMENT = "Requirement";
 
     public static final String ARCADIA_IS_ACTOR = "isActor";
@@ -741,6 +743,25 @@ public class CommonQueryService {
     public List<FlowUsage> getFunctionalExchanges(EObject eObject) {
         return this.typeQueryService.getElements(eObject, SysmlPackage.eINSTANCE.getFlowUsage(), ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_EXCHANGE).stream()
                 .map(FlowUsage.class::cast)
+                .toList();
+    }
+
+    public List<AllocationUsage> getExchangeAllocations(InterfaceUsage componentExchange) {
+        return componentExchange.getOwnedElement().stream()
+                .filter(AllocationUsage.class::isInstance)
+                .map(AllocationUsage.class::cast)
+                .filter(allocation -> this.checkType(allocation, ARCADIA_PREFIX + ARCADIA_EXCHANGE_ALLOCATION))
+                .filter(allocation -> Objects.equals(this.modelQueryAQLService.getTargetAllocateEdge(allocation), componentExchange))
+                .toList();
+    }
+
+    public List<FlowUsage> getAllocatedFunctionalExchanges(InterfaceUsage componentExchange) {
+        return this.getExchangeAllocations(componentExchange).stream()
+                .map(this.modelQueryAQLService::getSourceAllocateEdge)
+                .filter(FlowUsage.class::isInstance)
+                .map(FlowUsage.class::cast)
+                .filter(this::isFunctionalExchange)
+                .distinct()
                 .toList();
     }
 

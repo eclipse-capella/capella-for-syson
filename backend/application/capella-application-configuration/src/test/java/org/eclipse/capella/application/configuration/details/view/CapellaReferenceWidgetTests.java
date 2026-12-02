@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionPortsReferenceWidgetProvider;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionalExchangesReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetBehaviorConverter;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetHandler;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetPropertiesConverter;
@@ -130,7 +131,7 @@ public class CapellaReferenceWidgetTests {
         IReadOnlyObjectPredicate readOnly = object -> false;
         var operations = new OperationExecutor(List.of(new ChangeContextOperationHandler()));
         List<ICapellaReferenceWidgetProvider> providers = List.of(new RealizedReferenceWidgetProvider(), new RealizingReferenceWidgetProvider(),
-                new AllocatedFunctionPortsReferenceWidgetProvider());
+                new AllocatedFunctionPortsReferenceWidgetProvider(), new AllocatedFunctionalExchangesReferenceWidgetProvider());
         var properties = new CapellaReferenceWidgetPropertiesConverter(this.identityService, readOnly, labels, kinds, providers, new CapellaImagePathsService(labels));
         var behavior = new CapellaReferenceWidgetBehaviorConverter(feedback);
         this.handler = new CapellaReferenceWidgetHandler(this.objectSearchService, this.viewFormDescriptionSearchService, providers);

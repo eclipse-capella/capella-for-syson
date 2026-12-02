@@ -27,6 +27,7 @@ import java.util.Optional;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Documentation;
@@ -38,6 +39,7 @@ import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FeatureReferenceExpression;
 import org.eclipse.syson.sysml.FeatureValue;
 import org.eclipse.syson.sysml.FlowUsage;
+import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.ItemUsage;
 import org.eclipse.syson.sysml.LiteralBoolean;
 import org.eclipse.syson.sysml.LiteralExpression;
@@ -512,6 +514,20 @@ public class CommonUpdateService {
             redefinition.setRedefiningFeature(payloadFeature);
             payloadFeature.getOwnedRelationship().add(redefinition);
             this.addFeatureValue(payloadFeature, this.createFeatureReferenceExpression(values));
+        }
+    }
+
+    /**
+     * Replaces the allocated exchanges, preserving allocations that are still selected and leaving the model unchanged for invalid endpoints.
+     */
+    public void updateAllocatedFunctionalExchanges(InterfaceUsage componentExchange, List<FlowUsage> values) {
+        if (this.commonQueryService.isComponentExchange(componentExchange) && values.stream().allMatch(this.commonQueryService::isFunctionalExchange)) {
+            var queryService = new ModelQueryAQLService();
+            this.commonQueryService.getExchangeAllocations(componentExchange).stream()
+                    .filter(allocation -> !values.contains(queryService.getSourceAllocateEdge(allocation)))
+                    .forEach(this.commonDeletionService::deleteReferenceUsage);
+            var creationService = new CommonCreationService();
+            values.stream().distinct().forEach(value -> creationService.createExchangeAllocation(value, componentExchange));
         }
     }
 
