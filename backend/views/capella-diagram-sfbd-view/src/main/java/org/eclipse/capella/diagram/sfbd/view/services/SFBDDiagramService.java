@@ -30,9 +30,9 @@ public class SFBDDiagramService {
     }
 
     /**
-     * Returns {@code true} if an OABD diagram can be created on {@code self}.
+     * Returns {@code true} if an SFBD diagram can be created on {@code self}.
      * <p>
-     * OABD diagrams can be created on any function of the <i>operational analysis</i> perspective (i.e. operational activities).
+     * SFBD diagrams can be created on any function of the <i>system analysis</i> perspective (i.e. operational activities).
      *
      * @param self
      *         the element to check

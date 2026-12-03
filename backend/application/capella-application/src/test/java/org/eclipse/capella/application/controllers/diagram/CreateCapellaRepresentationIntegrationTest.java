@@ -82,6 +82,11 @@ public class CreateCapellaRepresentationIntegrationTest extends AbstractIntegrat
     }
 
     @Test
+    public void createSDFBRepresentationShouldReturnMetadata() {
+        this.assertRepresentationCreation("SDFB", "SDFB - System Data Flow Blank");
+    }
+
+    @Test
     public void createMCBRepresentationShouldOpenAnEmptyDiagramOnSystemAnalysisCapabilities() {
         var representationId = this.assertRepresentationCreation("MCB", "MCB - Missions Capabilities Blank");
         var input = new DiagramEventInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, representationId);
