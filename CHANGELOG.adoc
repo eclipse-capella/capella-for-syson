@@ -32,6 +32,8 @@ The class `CapellaImagePathsService` has been moved to `capella-common-view`.
 To use this new library, the database must be purged.
 The library is published and referenced by project templates as version `0.1.0`.
 Requirements use native SysML `RequirementUsage` elements; `CommonQueryService#isArcadiaRequirement` and `ARCADIA_REQUIREMENT` have been removed.
+- https://github.com/eclipse-capella/capella-for-syson/issues/408[#408] [sfbd, oabd] Fix containedIn edges for functions in packages.
+`OperationalActivity`-related methods have been moved from `CommonQueryService` to `OAQueryService` since `OperationalActivity` elements are only available in the OA perspective.
 
 === Dependency update
 
@@ -99,6 +101,7 @@ This restores Sirius Web's behavior up to 2026.11.0, which was automatically cre
 - https://github.com/eclipse-capella/capella-for-syson/issues/317[#317] [lib] Rename the Operational Analysis root function to `Root Activity`.
 - https://github.com/eclipse-capella/capella-for-syson/issues/363[#363] [lib] Updated services with new realization allocations.
 - https://github.com/eclipse-capella/capella-for-syson/issues/420[#420] [lab] Remove Package nodes and tools from LAB diagrams.
+- https://github.com/eclipse-capella/capella-for-syson/issues/408[#408] [sfbd, oabd] Fix containedIn edges for functions in packages.
 
 == 2026.11.0
 

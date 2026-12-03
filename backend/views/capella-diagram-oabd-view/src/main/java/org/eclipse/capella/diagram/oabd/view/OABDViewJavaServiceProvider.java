@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.oabd.view;
 import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
+import org.eclipse.capella.diagram.oabd.view.services.OABDDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.oabd.view.services.OABDDiagramService;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.services.operational.analysis.OARepresentationDropServices;
@@ -56,7 +57,8 @@ public class OABDViewJavaServiceProvider implements IJavaServiceProvider {
                     CommonQueryService.class,
                     TransverseRepresentationReconnectToolServices.class,
                     ViewLabelService.class,
-                    OABDDiagramService.class);
+                    OABDDiagramService.class,
+                    OABDDiagramSemanticCandidatesService.class);
         }
         return List.of();
     }

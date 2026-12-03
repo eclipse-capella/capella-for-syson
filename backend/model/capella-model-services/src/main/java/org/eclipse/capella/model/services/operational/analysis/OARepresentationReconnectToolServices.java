@@ -70,7 +70,7 @@ public class OARepresentationReconnectToolServices {
     private Feature reconnectFunctionalExchangeToFunction(FlowUsage functionalExchange, Feature function, boolean isSource, IEditingContext editingContext, Diagram diagram) {
         Feature result = function;
         if (this.commonQueryService.isFunctionalExchange(functionalExchange) && this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.OperationalAnalysis)
-                && this.commonQueryService.isOperationalActivity(function) && this.getFunctionalExchangePort(functionalExchange, isSource) instanceof Feature port) {
+                && this.oaQueryService.isOperationalActivity(function) && this.getFunctionalExchangePort(functionalExchange, isSource) instanceof Feature port) {
             result = port;
             var otherPort = this.getFunctionalExchangePort(functionalExchange, !isSource);
             if (this.isValidFunctionalExchangeEnd(port, function, otherPort, isSource)) {
@@ -104,7 +104,7 @@ public class OARepresentationReconnectToolServices {
             if (isSource) {
                 validEndpoints = this.oaQueryService.canCreateInteractionOA(function, otherPort);
             }
-            boolean validFunctions = this.commonQueryService.isOperationalActivity(otherFunction) && validEndpoints
+            boolean validFunctions = this.oaQueryService.isOperationalActivity(otherFunction) && validEndpoints
                     && functionsPackage.isPresent() && functionsPackage.equals(this.commonQueryService.getFunctionsPackage(otherFunction));
             valid = port.getDirection() == direction && otherPort.getDirection() == otherDirection && validFunctions;
         }

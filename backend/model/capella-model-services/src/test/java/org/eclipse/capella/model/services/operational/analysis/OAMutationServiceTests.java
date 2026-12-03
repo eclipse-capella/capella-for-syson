@@ -46,6 +46,8 @@ public class OAMutationServiceTests extends AbstractSemanticTests {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
+    private final OAQueryService oaQueryService = new OAQueryService();
+
     private final OAMutationService oaMutationService = new OAMutationService();
 
     @Test
@@ -57,7 +59,7 @@ public class OAMutationServiceTests extends AbstractSemanticTests {
 
         assertThat(activity).isNotNull();
         assertThat(activity.getDeclaredName()).isEqualTo(OPERATIONAL_ACTOR_DEFAULT_DECLAREDNAME_PREFIX + WHITE_SPACE + "1");
-        assertThat(this.commonQueryService.isOperationalActivity(activity)).isTrue();
+        assertThat(this.oaQueryService.isOperationalActivity(activity)).isTrue();
         assertThat(activity.getOwner()).isEqualTo(this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement());
         assertThat(this.commonQueryService.getAllocatedFunctions(entity)).contains(activity);
     }

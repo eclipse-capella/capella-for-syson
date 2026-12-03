@@ -19,9 +19,9 @@ import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvide
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
 import org.eclipse.capella.diagram.oaib.view.OAIBViewConstants;
 import org.eclipse.capella.diagram.oaib.view.edges.interaction.InteractionToolProvider;
+import org.eclipse.capella.diagram.oaib.view.services.OAIBDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.services.operational.analysis.OARepresentationDropServices;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -60,7 +60,7 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage()))
-                .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getOperationalActivities).aqlSelf())
+                .semanticCandidatesExpression(ServiceMethod.of0(OAIBDiagramSemanticCandidatesService::getOperationalActivityCandidates).aqlSelf())
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
