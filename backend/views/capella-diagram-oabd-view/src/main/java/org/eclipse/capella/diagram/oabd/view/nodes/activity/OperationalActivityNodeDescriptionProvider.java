@@ -13,7 +13,7 @@
 package org.eclipse.capella.diagram.oabd.view.nodes.activity;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.diagram.oabd.view.services.OABDDiagramSemanticCandidatesService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -41,7 +41,7 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage()))
-                .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getOperationalActivities).aqlSelf())
+                .semanticCandidatesExpression(ServiceMethod.of0(OABDDiagramSemanticCandidatesService::getOperationalActivityCandidates).aqlSelf())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)

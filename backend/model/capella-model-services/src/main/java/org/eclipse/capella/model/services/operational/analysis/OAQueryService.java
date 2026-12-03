@@ -45,8 +45,8 @@ public class OAQueryService {
      * Specializes the common Functional Exchange validation for Operational Activities and their ports.
      */
     public boolean canCreateInteractionOA(Feature source, Feature target) {
-        var sourceActivity = EMFUtils.getFirstAncestor(ActionUsage.class, source, this.commonQueryService::isOperationalActivity);
-        var targetActivity = EMFUtils.getFirstAncestor(ActionUsage.class, target, this.commonQueryService::isOperationalActivity);
+        var sourceActivity = EMFUtils.getFirstAncestor(ActionUsage.class, source, this::isOperationalActivity);
+        var targetActivity = EMFUtils.getFirstAncestor(ActionUsage.class, target, this::isOperationalActivity);
         boolean valid = sourceActivity.isPresent() && targetActivity.isPresent();
         if (valid) {
             valid = !EcoreUtil.isAncestor(targetActivity.get(), sourceActivity.get()) && !EcoreUtil.isAncestor(sourceActivity.get(), targetActivity.get());
@@ -99,6 +99,24 @@ public class OAQueryService {
     public List<FlowUsage> getFunctionalExchangesOA(EObject eObject) {
         return this.commonQueryService.getFunctionalExchanges(eObject).stream()
                 .filter(functionalExchange -> this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.OperationalAnalysis))
+                .toList();
+    }
+
+    public boolean isOperationalActivity(EObject eObject) {
+        return eObject instanceof Element element
+                && this.commonQueryService.isFunction(element)
+                && this.commonQueryService.isInPerspective(element, ArcadiaEngineeringPerspective.OperationalAnalysis);
+    }
+
+    public List<ActionUsage> getOperationalActivities(EObject eObject) {
+        return this.commonQueryService.getFunctions(eObject).stream()
+                .filter(this::isOperationalActivity)
+                .toList();
+    }
+
+    public List<ActionUsage> getSubOperationalActivities(Element parent) {
+        return this.commonQueryService.getSubFunctions(parent).stream()
+                .filter(this::isOperationalActivity)
                 .toList();
     }
 }

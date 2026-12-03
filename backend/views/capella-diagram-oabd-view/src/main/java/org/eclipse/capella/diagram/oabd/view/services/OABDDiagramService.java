@@ -13,7 +13,7 @@
 
 package org.eclipse.capella.diagram.oabd.view.services;
 
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
 import org.eclipse.syson.sysml.Element;
 
 /**
@@ -23,10 +23,10 @@ import org.eclipse.syson.sysml.Element;
  */
 public class OABDDiagramService {
 
-    private final CommonQueryService commonQueryService;
+    private final OAQueryService oaQueryService;
 
     public OABDDiagramService() {
-        this.commonQueryService = new CommonQueryService();
+        this.oaQueryService = new OAQueryService();
     }
 
     /**
@@ -40,6 +40,6 @@ public class OABDDiagramService {
      * @return {@code true} if the diagram can be created, {@code false} otherwise
      */
     public boolean canCreateOABDDiagram(Element self) {
-        return this.commonQueryService.isOperationalActivity(self);
+        return this.oaQueryService.isOperationalActivity(self);
     }
 }
