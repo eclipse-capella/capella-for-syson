@@ -114,6 +114,11 @@
 			<artifactId>capella-ddv-view</artifactId>
 			<version>2026.11.4</version>
 		</dependency>
+		<dependency>
+			<groupId>org.eclipse.capella</groupId>
+			<artifactId>capella-diagram-sdfb-view</artifactId>
+			<version>2026.11.4</version>
+		</dependency>
 	</dependencies>
 
 	<build>

@@ -86,6 +86,10 @@ public class CreateCapellaDiagramEventHandler implements IEditingContextEventHan
 
     private static final String SAB_REPRESENTATION_NAME = "SAB - System Analysis Blank";
 
+    private static final String SDFB_REPRESENTATION_DESCRIPTION_ID = "SDFB";
+
+    private static final String SDFB_REPRESENTATION_NAME = "SDFB - System Data Flow Blank";
+
     private static final String SFBD_REPRESENTATION_DESCRIPTION_ID = "SFBD";
 
     private static final String SFBD_REPRESENTATION_NAME = "SFBD - System Function Break Down";
@@ -199,6 +203,8 @@ public class CreateCapellaDiagramEventHandler implements IEditingContextEventHan
             case OCB_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.OperationalAnalysis, CommonQueryService.CAPABILITIES_PACKAGE);
             case MCB_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.SystemAnalysis, CommonQueryService.CAPABILITIES_PACKAGE);
             case SAB_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.SystemAnalysis, CommonQueryService.STRUCTURE_PACKAGE);
+            case SDFB_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.SystemAnalysis, CommonQueryService.FUNCTIONS_PACKAGE)
+                    .flatMap(this.commonQueryService::getRootFunction);
             case SFBD_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.SystemAnalysis, CommonQueryService.FUNCTIONS_PACKAGE)
                     .flatMap(this.commonQueryService::getRootFunction);
             case LAB_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.LogicalArchitecture, CommonQueryService.STRUCTURE_PACKAGE);
@@ -244,6 +250,7 @@ public class CreateCapellaDiagramEventHandler implements IEditingContextEventHan
             case OCB_REPRESENTATION_DESCRIPTION_ID -> OCB_REPRESENTATION_NAME;
             case MCB_REPRESENTATION_DESCRIPTION_ID -> MCB_REPRESENTATION_NAME;
             case SAB_REPRESENTATION_DESCRIPTION_ID -> SAB_REPRESENTATION_NAME;
+            case SDFB_REPRESENTATION_DESCRIPTION_ID -> SDFB_REPRESENTATION_NAME;
             case SFBD_REPRESENTATION_DESCRIPTION_ID -> SFBD_REPRESENTATION_NAME;
             case LAB_REPRESENTATION_DESCRIPTION_ID -> LAB_REPRESENTATION_NAME;
             default -> "";

@@ -71,6 +71,7 @@ const perspectives = [
     diagrams: [
       { id: 'MCB', label: 'Missions Capabilities Blank' },
       { id: 'SFBD', label: 'System Function Break Down' },
+      { id: 'SDFB', label: 'System Data Flow Blank' },
       { id: 'SAB', label: 'System Analysis Blank' },
     ],
   },
