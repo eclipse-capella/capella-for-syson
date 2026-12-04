@@ -226,6 +226,20 @@ export const CapellaNewRepresentationArea = ({ editingContextId, readOnly }: Cap
                   </ListItemIcon>
                   <ListItemText primary={'SFBD'} secondary={'System Function Break Down'} />
                 </ListItemButton>
+                <ListItemButton
+                  className={classes.item}
+                  dense
+                  disableGutters
+                  key={'sdfb-representation'}
+                  data-testid={'sdfb-representation'}
+                  onClick={() => {
+                    onCreateRepresentation('SDFB');
+                  }}>
+                  <ListItemIcon>
+                    <Collections fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary={'SDFB'} secondary={'System Data Flow Blank'} />
+                </ListItemButton>
               </>
             )}
           </List>
