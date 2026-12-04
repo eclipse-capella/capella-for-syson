@@ -27,10 +27,12 @@ import org.eclipse.sirius.components.collaborative.api.ChangeKind;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.Failure;
 import org.eclipse.sirius.components.representations.IStatus;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.syson.sysml.ActionUsage;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.springframework.stereotype.Service;
@@ -42,7 +44,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferenceWidgetProvider {
-
 
     public static final String NAME = "AllocatedFunctionWidget";
 
@@ -72,16 +73,19 @@ public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferen
 
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
-        if (object instanceof EObject eObject) {
-            return this.commonQueryService.getFunctions(eObject);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
+        if (object instanceof Element element) {
+            return this.commonQueryService.getArcadiaPerspective(element).stream()
+                    .flatMap(perspective -> this.commonQueryService.getFunctions(element).stream()
+                            .filter(function -> this.commonQueryService.isInPerspective(function, perspective)))
+                    .toList();
         }
         return List.of();
     }
 
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof PartUsage partUsage) {
             return this.commonQueryService.getAllocatedFunctions(partUsage);
         }
