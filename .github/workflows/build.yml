@@ -93,6 +93,7 @@ jobs:
               <server><id>github-sirius-web</id><username>x-access-token</username><password>${{ github.token }}</password></server>
               <server><id>github-syson</id><username>x-access-token</username><password>${{ github.token }}</password></server>
               <server><id>github-arcadia</id><username>x-access-token</username><password>${{ github.token }}</password></server>
+              <server><id>github-sysmlv2-pilot-implementation-obeonetwork</id><username>x-access-token</username><password>${{ github.token }}</password></server>
             </servers>
           </settings>
           EOF

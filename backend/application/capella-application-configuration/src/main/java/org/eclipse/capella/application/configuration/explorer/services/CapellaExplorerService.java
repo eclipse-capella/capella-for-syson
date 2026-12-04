@@ -30,7 +30,6 @@ import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.sirius.components.emf.services.api.IEMFEditingContext;
 import org.eclipse.sirius.components.trees.TreeItem;
-import org.eclipse.sirius.web.application.UUIDParser;
 import org.eclipse.sirius.web.application.editingcontext.EditingContext;
 import org.eclipse.sirius.web.application.views.explorer.services.api.IExplorerServices;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.RepresentationMetadata;
@@ -40,7 +39,6 @@ import org.eclipse.syson.services.api.ISysONResourceService;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Namespace;
 import org.eclipse.syson.sysml.util.ElementUtil;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 
 /**
@@ -138,20 +136,16 @@ public class CapellaExplorerService implements ICapellaExplorerService {
         } else if (self instanceof Element element) {
             List<Object> contents = this.filterService.applyFilters(editingContext, this.contentService.getContents(self), activeFilterIds);
             hasChildren = !contents.isEmpty() && contents.stream().anyMatch(e -> !(e instanceof EAnnotation))
-                    || this.hasRepresentation(element, editingContext);
+                    || this.hasRepresentation(element, existingRepresentations);
         } else {
             hasChildren = this.explorerServices.hasChildren(self, editingContext, existingRepresentations);
         }
         return hasChildren;
     }
 
-    private boolean hasRepresentation(EObject self, IEditingContext editingContext) {
-        var optionalSemanticDataId = new UUIDParser().parse(editingContext.getId());
-        if (optionalSemanticDataId.isPresent()) {
-            String id = this.identityService.getId(self);
-            return this.representationMetadataSearchService.existAnyRepresentationMetadataForSemanticDataAndTargetObjectId(AggregateReference.to(optionalSemanticDataId.get()), id);
-        }
-        return false;
+    private boolean hasRepresentation(EObject self, List<RepresentationMetadata> existingRepresentations) {
+        String id = this.identityService.getId(self);
+        return existingRepresentations.stream().anyMatch(representation -> Objects.equals(representation.getTargetObjectId(), id));
     }
 
     @Override
