@@ -15,13 +15,17 @@ package org.eclipse.capella.application.configuration.explorer.selection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.eclipse.capella.application.configuration.explorer.selection.api.ICapellaTreeDescriptionConverter;
 import org.eclipse.capella.model.transverse.services.api.ICapellaCapableEditingContextPredicate;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IEditingContextRepresentationDescriptionProvider;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
+import org.eclipse.sirius.components.representations.GetOrCreateRandomIdProvider;
 import org.eclipse.sirius.components.representations.IRepresentationDescription;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.trees.description.TreeDescription;
 import org.eclipse.sirius.web.application.browser.DefaultModelBrowsersTreeDescriptionProvider;
 import org.eclipse.syson.tree.explorer.view.duplicate.SysONDuplicateTargetBrowserTreeDescriptionProvider;
@@ -52,14 +56,18 @@ public class CapellaModelBrowserTreeDescriptionProvider implements IEditingConte
 
     private final IEditingContextRepresentationDescriptionProvider duplicationProvider;
 
+    private final CapellaReferenceWidgetModelBrowserSelectionService referenceWidgetModelBrowserSelectionService;
+
     public CapellaModelBrowserTreeDescriptionProvider(ICapellaCapableEditingContextPredicate capellaCapableEditingContextPredicate,
             ICapellaTreeDescriptionConverter treeDescriptionConverter, DefaultModelBrowsersTreeDescriptionProvider defaultProvider,
-            SysONReferenceWidgetModelBrowserTreeDescriptionProvider referenceProvider, SysONDuplicateTargetBrowserTreeDescriptionProvider duplicationProvider) {
+            SysONReferenceWidgetModelBrowserTreeDescriptionProvider referenceProvider, SysONDuplicateTargetBrowserTreeDescriptionProvider duplicationProvider,
+            CapellaReferenceWidgetModelBrowserSelectionService referenceWidgetModelBrowserSelectionService) {
         this.capellaCapableEditingContextPredicate = Objects.requireNonNull(capellaCapableEditingContextPredicate);
         this.treeDescriptionConverter = Objects.requireNonNull(treeDescriptionConverter);
         this.defaultProvider = Objects.requireNonNull(defaultProvider);
         this.referenceProvider = Objects.requireNonNull(referenceProvider);
         this.duplicationProvider = Objects.requireNonNull(duplicationProvider);
+        this.referenceWidgetModelBrowserSelectionService = Objects.requireNonNull(referenceWidgetModelBrowserSelectionService);
     }
 
     @Override
@@ -76,7 +84,7 @@ public class CapellaModelBrowserTreeDescriptionProvider implements IEditingConte
 
         // reference description
         capellaDescriptions.add(this.convertDescription(this.referenceProvider.getRepresentationDescriptions(editingContext),
-            SysONReferenceWidgetModelBrowserTreeDescriptionProvider.DESCRIPTION_ID, REFERENCE_DESCRIPTION_ID));
+                SysONReferenceWidgetModelBrowserTreeDescriptionProvider.DESCRIPTION_ID, REFERENCE_DESCRIPTION_ID));
 
         // duplication description
         capellaDescriptions.add(this.convertDescription(this.duplicationProvider.getRepresentationDescriptions(editingContext),
@@ -86,17 +94,42 @@ public class CapellaModelBrowserTreeDescriptionProvider implements IEditingConte
     }
 
     /**
-     * Creates a separate Capella browser description. An EditingContextProcessor cannot modify the shared tree directly:
-     * Core features must keep the default SysON browser, while other features use the Capella browser.
+     * Applies the capella for SysON tree presentation to the provided description.
+     *
+     * @param descriptions
+     *         the available descriptions
+     * @param originalId
+     *         the identifier of the tree description to convert
+     * @param capellaId
+     *         the identifier to assign to the new tree description
+     * @return the converted tree description
      */
     private TreeDescription convertDescription(List<IRepresentationDescription> descriptions, String originalId, String capellaId) {
-        return descriptions.stream()
+        TreeDescription originalTreeDescription = descriptions.stream()
                 .filter(description -> originalId.equals(description.getId()))
                 .filter(TreeDescription.class::isInstance)
                 .map(TreeDescription.class::cast)
-                .map(tree -> TreeDescription.newTreeDescription(this.treeDescriptionConverter.convert(tree))
-                        .id(capellaId)
-                        .build())
-                .findFirst().orElseThrow();
+                .findFirst()
+                .orElseThrow();
+
+        TreeDescription.Builder builder = TreeDescription.newTreeDescription(this.treeDescriptionConverter.convert(originalTreeDescription))
+                .id(capellaId);
+
+        if (SysONReferenceWidgetModelBrowserTreeDescriptionProvider.DESCRIPTION_ID.equals(originalId)) {
+            // Restrict the selectable elements based on the reference widget owning the model browser.
+            // This may be completed in the future to not display these elements instead of making them unselectable (see #461).
+            builder.selectableProvider(variables -> {
+                boolean result = originalTreeDescription.getSelectableProvider().apply(variables);
+                Optional<String> optionalModelBrowserId = variables.get(GetOrCreateRandomIdProvider.PREVIOUS_REPRESENTATION_ID, String.class);
+                Optional<IEditingContext> optionalEditingContext = variables.get(CoreVariables.EDITING_CONTEXT.name(), IEditingContext.class);
+                Optional<Object> optionalCandidate = variables.get(RepresentationVariables.SELF.name(), Object.class);
+                if (optionalModelBrowserId.isPresent() && optionalEditingContext.isPresent() && optionalCandidate.isPresent()) {
+                    result = result && this.referenceWidgetModelBrowserSelectionService.isSelectable(optionalModelBrowserId.get(), optionalEditingContext.get(), optionalCandidate.get());
+                }
+                return result;
+            });
+        }
+
+        return builder.build();
     }
 }

@@ -21,17 +21,23 @@ import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import org.eclipse.capella.AbstractIntegrationTests;
 import org.eclipse.capella.CapellaProjectData;
 import org.eclipse.capella.GivenCapellaServer;
 import org.eclipse.capella.application.configuration.details.view.CapellaDetailsViewProvider;
+import org.eclipse.capella.tests.trees.navigation.TreeNavigator;
 import org.eclipse.sirius.components.collaborative.browser.dto.ModelBrowserEventInput;
 import org.eclipse.sirius.components.collaborative.trees.services.api.ITreeQueryService;
+import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.core.api.SuccessPayload;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.forms.description.IfDescription;
 import org.eclipse.sirius.components.graphql.tests.ExecuteEditingContextFunctionInput;
 import org.eclipse.sirius.components.graphql.tests.api.IExecuteEditingContextFunctionRunner;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
+import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.trees.TreeItem;
 import org.eclipse.sirius.components.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.sirius.web.tests.services.api.IGivenInitialServerState;
@@ -73,6 +79,9 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
     @Autowired
     private IExecuteEditingContextFunctionRunner executeEditingContextFunctionRunner;
 
+    @Autowired
+    private IObjectSearchService objectSearchService;
+
     @BeforeEach
     public void initializeServer() {
         this.givenInitialServerState.initialize();
@@ -82,7 +91,8 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
     @DisplayName("Given a Capella project, when opening a Details reference browser, then the Capella model hierarchy and icons are displayed")
     @GivenCapellaServer
     public void openingReferenceBrowserShouldDisplayCapellaTree() {
-        var input = this.getCapellaReferenceBrowserInput("reference");
+        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID, "Allocated Functions",
+                List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID));
 
         StepVerifier.create(this.modelBrowserEventSubscriptionRunner.run(input).flux())
                 .consumeNextWith(assertRefreshedTreeThat(tree -> {
@@ -99,10 +109,86 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
     }
 
     @Test
+    @DisplayName("Given a component, when opening its allocated functions browser, then only functions from the same perspective are selectable")
+    @GivenCapellaServer
+    public void openingReferenceBrowserOnSamePerspectiveReference() {
+        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID, "Allocated Functions",
+                List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID,
+                        CapellaProjectData.SemanticIds.OPERATIONAL_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID,
+                        CapellaProjectData.SemanticIds.SYSTEM_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_2,
+                        CapellaProjectData.SemanticIds.LOGICAL_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_3,
+                        CapellaProjectData.SemanticIds.PHYSICAL_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_4,
+                        CapellaProjectData.SemanticIds.EPBS_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_5));
+        var subscription = this.modelBrowserEventSubscriptionRunner.run(input);
+        assertThat(subscription.errors()).isEmpty();
+
+        Consumer<Object> initialTreeConsumer = assertRefreshedTreeThat(tree -> {
+            var functionIds = List.of(CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID,
+                    CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2,
+                    CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_3,
+                    CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_4,
+                    CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_5);
+            // All the functions are visible in the tree.
+            assertThat(functionIds).allSatisfy(id -> assertThat(this.treeQueryService.findTreeItem(tree, id)).isPresent());
+
+            var selectableItems = new TreeNavigator(tree).getAllTreeItems().stream()
+                    .filter(TreeItem::isSelectable)
+                    .toList();
+
+            assertThat(selectableItems)
+                    .extracting(TreeItem::getId)
+                    .containsExactly(CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2);
+        });
+
+        StepVerifier.create(subscription.flux())
+                .consumeNextWith(initialTreeConsumer)
+                .thenCancel()
+                .verify(Duration.ofSeconds(10));
+    }
+
+    @Test
+    @DisplayName("Given a component in the LA perspective, when opening its realized system components browser, then only components of the SA perspective are selectable")
+    @GivenCapellaServer
+    public void openingReferenceBrowserOnCrossPerspectiveReference() {
+        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_2, "Realized System Components",
+                List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID,
+                        CapellaProjectData.SemanticIds.OPERATIONAL_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.STRUCTURE_PAC_ID,
+                        CapellaProjectData.SemanticIds.SYSTEM_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.STRUCTURE_PAC_ID_2,
+                        CapellaProjectData.SemanticIds.LOGICAL_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.STRUCTURE_PAC_ID_3,
+                        CapellaProjectData.SemanticIds.PHYSICAL_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.STRUCTURE_PAC_ID_4,
+                        CapellaProjectData.SemanticIds.EPBS_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.STRUCTURE_PAC_ID_5));
+        var subscription = this.modelBrowserEventSubscriptionRunner.run(input);
+        assertThat(subscription.errors()).isEmpty();
+
+        Consumer<Object> initialTreeConsumer = assertRefreshedTreeThat(tree -> {
+            var systemIds = List.of(CapellaProjectData.SemanticIds.SYSTEM_PAR_ID,
+                    CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_2,
+                    CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_3,
+                    CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_4);
+            // All the systems are visible in the tree.
+            assertThat(systemIds).allSatisfy(id -> assertThat(this.treeQueryService.findTreeItem(tree, id)).isPresent());
+
+            var selectableItems = new TreeNavigator(tree).getAllTreeItems().stream()
+                    .filter(TreeItem::isSelectable)
+                    .toList();
+
+            assertThat(selectableItems)
+                    .extracting(TreeItem::getId)
+                    .containsExactly(CapellaProjectData.SemanticIds.SYSTEM_PAR_ID);
+        });
+
+        StepVerifier.create(subscription.flux())
+                .consumeNextWith(initialTreeConsumer)
+                .thenCancel()
+                .verify(Duration.ofSeconds(10));
+    }
+
+    @Test
     @DisplayName("Given a Capella reference widget, when choosing a creation container, then the Capella model hierarchy is displayed")
     @GivenCapellaServer
     public void openingCapellaReferenceCreationBrowserShouldDisplayCapellaContainers() {
-        var input = this.getCapellaReferenceBrowserInput("container");
+        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("container", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID, "Allocated Functions",
+                List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID));
 
         StepVerifier.create(this.modelBrowserEventSubscriptionRunner.run(input).flux())
                 .consumeNextWith(assertRefreshedTreeThat(tree -> {
@@ -161,10 +247,13 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
                 .verify(Duration.ofSeconds(10));
     }
 
-    private ModelBrowserEventInput getCapellaReferenceBrowserInput(String browserType) {
-        var descriptionId = new AtomicReference<String>();
+    private ModelBrowserEventInput getModelBrowserInputFromOwnerAndReferenceWidgetLabel(String browserType, String ownerId, String referenceWidgetLabel, List<String> expandedIds) {
+        var browserInput = new AtomicReference<ModelBrowserEventInput>();
         var input = new ExecuteEditingContextFunctionInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, (editingContext, functionInput) -> {
-            descriptionId.set(this.detailsViewProvider.getPageDescriptions(editingContext).stream()
+            var variableManager = new VariableManager();
+            variableManager.put(RepresentationVariables.SELF.name(), this.objectSearchService.getObject(editingContext, ownerId).orElseThrow());
+            variableManager.put(CoreVariables.EDITING_CONTEXT.name(), editingContext);
+            var referenceWidgetDescription = this.detailsViewProvider.getPageDescriptions(editingContext).stream()
                 .flatMap(page -> page.getGroupDescriptions().stream())
                 .flatMap(group -> group.getControlDescriptions().stream())
                 .filter(IfDescription.class::isInstance)
@@ -172,19 +261,21 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
                 .flatMap(conditional -> conditional.getControlDescriptions().stream())
                 .filter(ReferenceWidgetDescription.class::isInstance)
                 .map(ReferenceWidgetDescription.class::cast)
-                .map(ReferenceWidgetDescription::getId)
-                .findFirst().orElseThrow());
+                    .filter(description -> referenceWidgetLabel.equals(description.getLabelProvider().apply(variableManager)))
+                    .findFirst().orElseThrow();
+            // Create the input inside the editing context function: it relies on providers that have to be evaluated on the same variable manager.
+            var representationId = this.representationIdBuilder.buildModelBrowserRepresentationId(
+                    browserType,
+                    referenceWidgetDescription.getOwnerKindProvider().apply(variableManager),
+                    referenceWidgetDescription.getReferenceKindProvider().apply(variableManager),
+                    referenceWidgetDescription.getOwnerIdProvider().apply(variableManager),
+                    URLEncoder.encode(referenceWidgetDescription.getId(), StandardCharsets.UTF_8),
+                    referenceWidgetDescription.getIsContainmentProvider().apply(variableManager),
+                    expandedIds);
+            browserInput.set(new ModelBrowserEventInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, representationId));
             return new SuccessPayload(functionInput.id());
         });
         assertThat(this.executeEditingContextFunctionRunner.execute(input).block(Duration.ofSeconds(10))).isInstanceOf(SuccessPayload.class);
-        var representationId = this.representationIdBuilder.buildModelBrowserRepresentationId(
-                browserType,
-                "siriusComponents://semantic?domain=sysml&entity=OccurrenceDefinition",
-                "siriusComponents://semantic?domain=sysml&entity=Package",
-                CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID,
-                URLEncoder.encode(descriptionId.get(), StandardCharsets.UTF_8),
-                false,
-                List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID));
-        return new ModelBrowserEventInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, representationId);
+        return browserInput.get();
     }
 }
