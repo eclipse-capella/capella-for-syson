@@ -12,12 +12,14 @@
  *******************************************************************************/
 import { gql, useMutation } from '@apollo/client';
 import { useMultiToast, useSelection } from '@eclipse-sirius/sirius-components-core';
-import Collections from '@mui/icons-material/Collections';
+import Add from '@mui/icons-material/Add';
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
 import { useEffect } from 'react';
@@ -31,17 +33,54 @@ import {
 } from './CapellaNewRepresentationArea.types';
 
 const useNewRepresentationAreaStyles = makeStyles()((theme) => ({
-  subtitles: {
-    textOverflow: 'ellipsis " [..]";',
+  perspectives: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+    gap: theme.spacing(2),
+    marginTop: theme.spacing(2),
   },
-  cardContent: {
-    overflowY: 'auto',
-    maxHeight: theme.spacing(50),
+  perspectiveHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1.5),
+    padding: theme.spacing(2),
   },
   item: {
-    padding: 0,
+    gap: theme.spacing(1.5),
+    padding: theme.spacing(1, 2),
+  },
+  diagramCode: {
+    minWidth: theme.spacing(5),
   },
 }));
+
+const perspectives = [
+  {
+    id: 'OA',
+    label: 'Operational Analysis',
+    diagrams: [
+      { id: 'OCB', label: 'Operational Capability Blank' },
+      { id: 'OABD', label: 'Operational Activity Break Down' },
+      { id: 'OAIB', label: 'Operational Activity Interaction Blank' },
+      { id: 'OAB', label: 'Operational Analysis Blank' },
+    ],
+  },
+  {
+    id: 'SA',
+    label: 'System Analysis',
+    diagrams: [
+      { id: 'MCB', label: 'Missions Capabilities Blank' },
+      { id: 'SFBD', label: 'System Function Break Down' },
+      { id: 'SAB', label: 'System Analysis Blank' },
+    ],
+  },
+  {
+    id: 'LA',
+    label: 'Logical Architecture',
+    diagrams: [{ id: 'LAB', label: 'Logical Architecture Blank' }],
+  },
+  { id: 'PA', label: 'Physical Architecture', diagrams: [] },
+];
 
 const createCapellaRepresentationMutation = gql`
   mutation createCapellaRepresentation($input: CreateCapellaRepresentationInput!) {
@@ -107,130 +146,60 @@ export const CapellaNewRepresentationArea = ({ editingContextId, readOnly }: Cap
   };
 
   return (
-    <>
-      <Card>
-        <CardContent className={classes.cardContent}>
-          <Typography variant="h6">{'Create a new Representation'}</Typography>
-          <List dense={true}>
-            {readOnly ? null : (
-              <>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'lab-representation'}
-                  data-testid={'lab-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('LAB');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'LAB'} secondary={'Logical Architecture Blank'} />
-                </ListItemButton>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'oabd-representation'}
-                  data-testid={'oabd-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('OABD');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'OABD'} secondary={'Operational Activity Break Down'} />
-                </ListItemButton>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'oaib-representation'}
-                  data-testid={'oaib-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('OAIB');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'OAIB'} secondary={'Operational Activity Interaction Blank'} />
-                </ListItemButton>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'sab-representation'}
-                  data-testid={'sab-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('SAB');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'SAB'} secondary={'System Analysis Blank'} />
-                </ListItemButton>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'oab-representation'}
-                  data-testid={'oab-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('OAB');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'OAB'} secondary={'Operational Analysis Blank'} />
-                </ListItemButton>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'ocb-representation'}
-                  data-testid={'ocb-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('OCB');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'OCB'} secondary={'Operational Capability Blank'} />
-                </ListItemButton>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'mcb-representation'}
-                  data-testid={'mcb-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('MCB');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'MCB'} secondary={'Missions Capabilities Blank'} />
-                </ListItemButton>
-                <ListItemButton
-                  className={classes.item}
-                  dense
-                  disableGutters
-                  key={'sfbd-representation'}
-                  data-testid={'sfbd-representation'}
-                  onClick={() => {
-                    onCreateRepresentation('SFBD');
-                  }}>
-                  <ListItemIcon>
-                    <Collections fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={'SFBD'} secondary={'System Function Break Down'} />
-                </ListItemButton>
-              </>
-            )}
-          </List>
-        </CardContent>
-      </Card>
-    </>
+    <Card>
+      <CardContent>
+        <Typography variant="h6" component="h2">
+          Create a new Representation
+        </Typography>
+        {readOnly ? (
+          <Typography variant="body2" color="text.secondary">
+            Diagram creation is unavailable in read-only mode.
+          </Typography>
+        ) : null}
+        {readOnly ? null : (
+          <Box className={classes.perspectives}>
+            {perspectives.map((perspective) => (
+              <Card
+                component="section"
+                variant="outlined"
+                aria-labelledby={`perspective-${perspective.id}`}
+                key={perspective.id}>
+                <Box className={classes.perspectiveHeader}>
+                  <Chip label={perspective.id} size="small" variant="outlined" />
+                  <Typography variant="subtitle1" component="h3" id={`perspective-${perspective.id}`}>
+                    {perspective.label}
+                  </Typography>
+                </Box>
+                <Divider />
+                {perspective.diagrams.length === 0 ? (
+                  <Box padding={2}>
+                    <Typography variant="body2" color="text.secondary">
+                      No diagrams available yet
+                    </Typography>
+                  </Box>
+                ) : (
+                  <List dense aria-label={`${perspective.label} diagrams`}>
+                    {perspective.diagrams.map((diagram) => (
+                      <ListItemButton
+                        className={classes.item}
+                        key={diagram.id}
+                        data-testid={`${diagram.id.toLowerCase()}-representation`}
+                        disabled={loading}
+                        onClick={() => onCreateRepresentation(diagram.id)}>
+                        <Typography variant="subtitle2" className={classes.diagramCode}>
+                          {diagram.id}
+                        </Typography>
+                        <ListItemText primary={diagram.label} />
+                        <Add fontSize="small" color="action" />
+                      </ListItemButton>
+                    ))}
+                  </List>
+                )}
+              </Card>
+            ))}
+          </Box>
+        )}
+      </CardContent>
+    </Card>
   );
 };
