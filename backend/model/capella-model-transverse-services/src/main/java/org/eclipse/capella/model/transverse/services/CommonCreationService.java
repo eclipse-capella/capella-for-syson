@@ -374,10 +374,9 @@ public class CommonCreationService {
     /**
      * Place the chain under the closest ancestor shared by all selected semantic elements that is a function
      * or a Functions package. If no such ancestor exists (including an empty selection), use the supplied container.
-     * Creation requires the resulting parent to be a function, a Functions package, or a function subpackage.
+     * Creation requires the resulting parent to be a function, a Functions package, a function subpackage, or a capability.
      */
     public ActionUsage createFunctionalChain(Element container, List<Object> selectedObjects) {
-        //
         var selectedElements = selectedObjects.stream()
                 .filter(Element.class::isInstance)
                 .map(Element.class::cast)
@@ -390,7 +389,7 @@ public class CommonCreationService {
         }
         ActionUsage actionUsage = null;
         if (this.commonQueryService.isFunction(parent) || this.commonQueryService.isFunctionsPackage(parent)
-                || this.commonQueryService.isFunctionSubPackage(parent)) {
+                || this.commonQueryService.isFunctionSubPackage(parent) || this.commonQueryService.isCapability(parent)) {
             actionUsage = SysmlFactory.eINSTANCE.createActionUsage();
             this.metamodelMutationElementService.addChildInParent(parent, actionUsage);
             this.arcadiaLibraryServices.typeWithArcadiaFunctionalChain(actionUsage);

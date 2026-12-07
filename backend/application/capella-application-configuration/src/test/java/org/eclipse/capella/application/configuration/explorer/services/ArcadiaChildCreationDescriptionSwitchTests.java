@@ -148,11 +148,9 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
     @Test
     public void doSwitchWhenContainerHasNoCreationOptionsShouldReturnEmptyList() {
         for (var perspective : this.perspectives()) {
-            var capability = this.creationService.createCapability(perspective.getCapabilitiesPackage().getElement());
             var chain = this.creationService.createFunctionalChain(perspective.getFunctionsPackage().getRootFunction().getElement(), List.of());
 
             assertThat(this.allowedTypes(perspective.getElement())).isEmpty();
-            assertThat(this.allowedTypes(capability)).isEmpty();
             assertThat(this.allowedTypes(chain)).isEmpty();
         }
         assertThat(this.allowedTypes(SysmlFactory.eINSTANCE.createPackage())).isEmpty();
@@ -206,6 +204,9 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
                     this.expectedDescription(ARCADIA_FUNCTION, functionLabel, expectedFunctionIcons.get(perspective.getElement())),
                     this.expectedDescription(FUNCTION_PACKAGE, packageLabel, "LogicalFunctionPkg"),
                     this.expectedDescription(ARCADIA_FUNCTIONAL_CHAIN, chainLabel, chainIcon));
+            var capability = this.creationService.createCapability(perspective.getCapabilitiesPackage().getElement());
+            assertThat(this.childCreationDescriptionSwitch.doSwitch(capability))
+                    .containsExactly(this.expectedDescription(ARCADIA_FUNCTIONAL_CHAIN, chainLabel, chainIcon));
             assertThat(this.childCreationDescriptionSwitch.doSwitch(perspective.getStructurePackage().getElement()))
                     .contains(this.expectedDescription(ARCADIA_ACTOR, actorLabel, expectedActorIcons.get(perspective.getElement())));
         }
