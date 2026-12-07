@@ -72,7 +72,7 @@ public class ElementCreationTests extends AbstractSemanticTests {
     }
 
     @Test
-    public void createFunctionalChainOutsideFunctionsShouldNotBeCreated() {
+    public void createFunctionalChainInStructurePackageShouldNotBeCreated() {
         var structure = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
         var originalChildren = List.copyOf(structure.getOwnedRelationship());
         assertThat(this.commonCreationService.createFunctionalChain(structure, List.of())).isNull();
@@ -111,6 +111,23 @@ public class ElementCreationTests extends AbstractSemanticTests {
 
             assertThat(chain.getOwner()).isSameAs(container);
             assertThat(this.commonQueryService.isFunctionalChain(chain)).isTrue();
+            assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
+        }
+    }
+
+    @Test
+    public void createFunctionalChainUnderCapabilityShouldUseSelectedCapabilityContainer() {
+        for (var perspective : List.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective())) {
+            var capability = this.commonCreationService.createCapability(perspective.getCapabilitiesPackage().getElement());
+
+            var chain = this.commonCreationService.createFunctionalChain(capability, List.of());
+
+            assertThat(chain).isNotNull();
+            assertThat(chain.getOwner()).isSameAs(capability);
+            assertThat(this.commonQueryService.isFunctionalChain(chain)).isTrue();
+            assertThat(chain.getDeclaredName()).isEqualTo("FunctionalChain 1");
+            assertThat(chain.getElementId()).isNotBlank();
             assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
         }
     }

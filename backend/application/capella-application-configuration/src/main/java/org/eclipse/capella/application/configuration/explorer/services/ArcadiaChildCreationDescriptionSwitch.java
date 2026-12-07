@@ -54,6 +54,11 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
     }
 
     @Override
+    protected List<ChildCreationDescription> caseCapability(Element element) {
+        return List.of(this.createFunctionalChainChildCreationDescription(element));
+    }
+
+    @Override
     protected List<ChildCreationDescription> caseComponent(Element element) {
         return switch (element) {
             case Element e when this.commonQueryService.isComponentHumanActor(e) -> List.of();
