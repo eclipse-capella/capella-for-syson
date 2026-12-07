@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.sdfb.view.node.function;
 
 import java.util.Objects;
 
+import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
@@ -110,6 +111,7 @@ public class FunctionPaletteProvider {
         var tools = new AllContainedElementsToolProvider();
         section.getNodeTools().add(tools.createContainedElementsTool());
         section.getNodeTools().add(tools.createRecursiveContainedElementsTool());
+        section.getNodeTools().add(new AllConnectedElementsToolProvider().createConnectedElementsTool());
         return section;
     }
 }
