@@ -16,6 +16,7 @@ package org.eclipse.capella.common.view.diagram.services;
 import java.util.Map;
 import java.util.Objects;
 
+import org.eclipse.capella.common.view.diagram.services.api.IShowConnectedElementsService;
 import org.eclipse.capella.common.view.diagram.services.api.IShowContainedElementsService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -34,8 +35,11 @@ public class ShowRelatedElementsService {
 
     private final IShowContainedElementsService showContainedElementsService;
 
-    public ShowRelatedElementsService(IShowContainedElementsService showContainedElementsService) {
+    private final IShowConnectedElementsService showConnectedElementsService;
+
+    public ShowRelatedElementsService(IShowContainedElementsService showContainedElementsService, IShowConnectedElementsService showConnectedElementsService) {
         this.showContainedElementsService = Objects.requireNonNull(showContainedElementsService);
+        this.showConnectedElementsService = Objects.requireNonNull(showConnectedElementsService);
     }
 
     /**
@@ -62,6 +66,11 @@ public class ShowRelatedElementsService {
     public Element showAllContainedElementsRecursive(Element self, IEditingContext editingContext, DiagramContext diagramContext, Object graphicalParent,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         return this.showContainedElementsService.showAllContainedElementsRecursive(self, editingContext, diagramContext, graphicalParent, convertedNodes);
+    }
+
+    public Element showAllConnectedElements(Element self, IEditingContext editingContext, DiagramContext diagramContext, Node selectedNode,
+            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        return this.showConnectedElementsService.showAllConnectedElements(self, editingContext, diagramContext, selectedNode, convertedNodes);
     }
 
 }
