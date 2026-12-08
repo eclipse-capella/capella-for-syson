@@ -14,6 +14,7 @@ package org.eclipse.capella.model.transverse.services;
 
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_DESCRIPTION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_COMPONENTS;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZATION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.MODELING_METADATA_STATUS_INFO;
@@ -254,6 +255,29 @@ public class CommonUpdateService {
         newValues.add(newValue);
         this.deleteReference(usage, attributeName);
         this.createFeatureReference(usage, libraryPrefix, attributeName, newValues, referencedFeatureType);
+    }
+
+    /**
+     * Replaces the involved exchanges and adds their endpoint function involvements, preserving existing function
+     * involvements.
+     * <p>
+     * Empty values clear only the exchange involvements. Invalid endpoints or an unavailable Arcadia reference leave
+     * the model unchanged.
+     *
+     * @param functionalChain
+     *            the owner of the involvement links
+     * @param values
+     *            the involved functional exchanges
+     */
+    public void updateInvolvedFunctionalExchanges(ActionUsage functionalChain, List<FlowUsage> values) {
+        if (this.commonQueryService.isFunctionalChain(functionalChain) && values.stream().allMatch(this.commonQueryService::isFunctionalExchange)) {
+            var exchanges = values.stream().distinct().toList();
+            if (!this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain).equals(exchanges)) {
+                this.deleteReference(functionalChain, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES);
+            }
+            var creationService = new CommonCreationService();
+            exchanges.forEach(exchange -> creationService.createFunctionalChainInvolvementLink(functionalChain, exchange));
+        }
     }
 
     private LiteralBoolean createLiteralBooleanAttribute(Usage usage, String prefix, String attributeName) {
@@ -521,11 +545,14 @@ public class CommonUpdateService {
     public void updateAllocatedFunctionalExchanges(InterfaceUsage componentExchange, List<FlowUsage> values) {
         if (this.commonQueryService.isComponentExchange(componentExchange) && values.stream().allMatch(this.commonQueryService::isFunctionalExchange)) {
             var queryService = new ModelQueryAQLService();
+            // Instantiate locally because CommonCreationService constructs a CommonUpdateService.
+            var creationService = new CommonCreationService();
             this.commonQueryService.getExchangeAllocations(componentExchange).stream()
                     .filter(allocation -> !values.contains(queryService.getSourceAllocateEdge(allocation)))
                     .forEach(this.commonDeletionService::deleteReferenceUsage);
-            var creationService = new CommonCreationService();
-            values.stream().distinct().forEach(value -> creationService.createExchangeAllocation(value, componentExchange));
+            values.stream()
+                .distinct()
+                .forEach(value -> creationService.createExchangeAllocation(value, componentExchange));
         }
     }
 

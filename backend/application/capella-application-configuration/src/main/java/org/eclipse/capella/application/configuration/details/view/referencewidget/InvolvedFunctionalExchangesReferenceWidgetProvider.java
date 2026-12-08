@@ -12,16 +12,13 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.referencewidget;
 
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
-
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.sirius.components.collaborative.api.ChangeKind;
@@ -32,7 +29,7 @@ import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.syson.sysml.ActionUsage;
-import org.eclipse.syson.sysml.Feature;
+import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.springframework.stereotype.Service;
 
@@ -80,25 +77,20 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(VariableManager.SELF);
-        if (object instanceof ActionUsage actionUsage) {
-            return this.commonQueryService.getInvolvedFunctionalExchanges(actionUsage);
+        if (object instanceof EObject eObject && this.commonQueryService.isFunctionalChain(eObject)) {
+            return this.commonQueryService.getInvolvedFunctionalExchanges((ActionUsage) object);
         }
         return List.of();
     }
 
     @Override
     public IStatus handleAdd(ReferenceWidgetDescription referenceDescription, EObject owner, List<Object> newValues) {
-        if (owner instanceof ActionUsage actionUsage && newValues.stream().allMatch(Feature.class::isInstance)) {
+        if (owner instanceof EObject eObject && this.commonQueryService.isFunctionalChain(eObject)
+                && newValues.stream().allMatch(value -> value instanceof EObject eValue && this.commonQueryService.isFunctionalExchange(eValue))) {
+            var actionUsage = (ActionUsage) owner;
             var currentValues = this.commonQueryService.getInvolvedFunctionalExchanges(actionUsage);
-            // Keep the setter's single-value ordering; multiple selections require the complete reference value.
-            var values = newValues;
-            if (newValues.size() > 1) {
-                values = Stream.concat(currentValues.stream(), newValues.stream()).distinct().toList();
-            }
-            if (newValues.stream().anyMatch(value -> !currentValues.contains(value))) {
-                this.commonUpdateService.setArcadiaReferenceFeature(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, values,
-                        SysmlPackage.eINSTANCE.getReferenceUsage().getName());
-            }
+            var values = Stream.concat(currentValues.stream(), newValues.stream().map(FlowUsage.class::cast)).distinct().toList();
+            this.commonUpdateService.updateInvolvedFunctionalExchanges(actionUsage, values);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure("The selected values cannot be added to this reference.");
@@ -111,9 +103,12 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
 
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
-        if (owner instanceof ActionUsage actionUsage && value instanceof Feature feature) {
-            this.commonUpdateService.deleteFeaturesFromReference(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES,
-                    SysmlPackage.eINSTANCE.getReferenceUsage(), List.of(feature));
+        if (owner instanceof EObject eObject && this.commonQueryService.isFunctionalChain(eObject) &&
+                value instanceof EObject eValue && this.commonQueryService.isFunctionalExchange(eValue)) {
+            var actionUsage = (ActionUsage) owner;
+            var values = new ArrayList<>(this.commonQueryService.getInvolvedFunctionalExchanges(actionUsage));
+            values.remove(value);
+            this.commonUpdateService.updateInvolvedFunctionalExchanges(actionUsage, values);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
@@ -126,8 +121,9 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
 
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
-        if (owner instanceof ActionUsage actionUsage) {
-            this.commonUpdateService.deleteReference(actionUsage, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES);
+        if (this.commonQueryService.isFunctionalChain(owner)) {
+            var actionUsage = (ActionUsage) owner;
+            this.commonUpdateService.updateInvolvedFunctionalExchanges(actionUsage, List.of());
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);

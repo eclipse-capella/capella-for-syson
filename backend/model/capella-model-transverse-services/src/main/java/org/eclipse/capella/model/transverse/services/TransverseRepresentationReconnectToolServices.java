@@ -49,6 +49,8 @@ public class TransverseRepresentationReconnectToolServices {
 
     private final CommonQueryService commonQueryService;
 
+    private final CommonCreationService commonCreationService;
+
     private final IObjectSearchService objectSearchService;
 
     public TransverseRepresentationReconnectToolServices(ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService, IObjectSearchService iObjectSearchService) {
@@ -57,6 +59,7 @@ public class TransverseRepresentationReconnectToolServices {
         this.objectSearchService = Objects.requireNonNull(iObjectSearchService);
         this.metamodelMutationElementService = new MetamodelMutationElementService();
         this.commonQueryService = new CommonQueryService();
+        this.commonCreationService = new CommonCreationService();
     }
 
     /**
@@ -64,8 +67,13 @@ public class TransverseRepresentationReconnectToolServices {
      */
     public Feature reconnectFunctionalExchangeSource(FlowUsage functionalExchange, Feature newSource, Feature oldSource, Node sourceNode, Node targetNode, IEditingContext editingContext,
             Diagram diagram) {
-        if (this.isValidFunctionalExchangePort(functionalExchange, newSource, true)) {
+        var function = newSource.getOwner();
+        if (this.isValidFunctionalExchangePort(functionalExchange, newSource, true) && this.commonQueryService.isFunction(function)) {
             this.diagramMutationElementService.reconnectSource(functionalExchange, newSource, sourceNode, targetNode, editingContext, diagram);
+            this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange)
+                    .stream()
+                    .filter(chain -> !this.commonQueryService.getInvolvedFunctions(chain).contains(function))
+                    .forEach(chain -> this.commonCreationService.createFunctionalChainInvolvementFunction(chain, (ActionUsage) function));
         }
         return newSource;
     }
@@ -75,8 +83,13 @@ public class TransverseRepresentationReconnectToolServices {
      */
     public Feature reconnectFunctionalExchangeTarget(FlowUsage functionalExchange, Feature newTarget, Feature oldTarget, Node sourceNode, Node targetNode, IEditingContext editingContext,
             Diagram diagram) {
-        if (this.isValidFunctionalExchangePort(functionalExchange, newTarget, false)) {
+        var function = newTarget.getOwner();
+        if (this.isValidFunctionalExchangePort(functionalExchange, newTarget, false) && this.commonQueryService.isFunction(function)) {
             this.diagramMutationElementService.reconnectTarget(functionalExchange, newTarget, sourceNode, targetNode, editingContext, diagram);
+            this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange)
+                    .stream()
+                    .filter(chain -> !this.commonQueryService.getInvolvedFunctions(chain).contains(function))
+                    .forEach(chain -> this.commonCreationService.createFunctionalChainInvolvementFunction(chain, (ActionUsage) function));
         }
         return newTarget;
     }

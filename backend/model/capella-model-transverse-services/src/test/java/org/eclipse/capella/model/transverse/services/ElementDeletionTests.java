@@ -24,7 +24,10 @@ import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.PortUsage;
+import org.eclipse.syson.sysml.SysmlFactory;
+import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -225,6 +228,71 @@ public class ElementDeletionTests extends org.eclipse.capella.tests.semantic.Abs
     }
 
     @Test
+    public void deleteFunctionShouldRemoveItsPerformActionsFromFunctionalChains() {
+        ActionUsage rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        ActionUsage function = this.commonCreationService.createFunction(rootFunction);
+        ActionUsage remainingFunction = this.commonCreationService.createFunction(rootFunction);
+        ActionUsage firstChain = this.commonCreationService.createFunctionalChain(rootFunction, List.of());
+        ActionUsage secondChain = this.commonCreationService.createFunctionalChain(rootFunction, List.of());
+        var firstPerformance = this.commonCreationService.createFunctionalChainInvolvementFunction(firstChain, function);
+        var secondPerformance = this.commonCreationService.createFunctionalChainInvolvementFunction(secondChain, function);
+        var remainingPerformance = this.commonCreationService.createFunctionalChainInvolvementFunction(firstChain, remainingFunction);
+        var firstMembership = firstPerformance.getOwningRelationship();
+        var secondMembership = secondPerformance.getOwningRelationship();
+        assertThat(firstChain.getOwnedFeature()).containsExactlyInAnyOrder(firstPerformance, remainingPerformance);
+        assertThat(secondChain.getOwnedFeature()).containsExactly(secondPerformance);
+
+        this.commonDeletionService.delete(function);
+
+        assertThat(firstChain.getOwnedFeature()).containsExactly(remainingPerformance);
+        assertThat(this.commonQueryService.getInvolvedFunctions(firstChain)).containsExactly(remainingFunction);
+        assertThat(secondChain.getOwnedFeature()).isEmpty();
+        assertThat(firstChain.getOwnedRelationship()).doesNotContain(firstMembership);
+        assertThat(secondChain.getOwnedRelationship()).doesNotContain(secondMembership);
+        assertThat(firstPerformance.eResource()).isNull();
+        assertThat(secondPerformance.eResource()).isNull();
+        assertThat(rootFunction.getOwnedElement()).contains(firstChain, secondChain, remainingFunction).doesNotContain(function);
+    }
+
+    @Test
+    public void deleteActionShouldPreserveUnrelatedPerformActionsAndTheirChildren() {
+        var mutationService = new MetamodelMutationElementService();
+        var action = SysmlFactory.eINSTANCE.createActionUsage();
+        var owner = SysmlFactory.eINSTANCE.createActionUsage();
+        mutationService.addChildInParent(this.capellaModel.getElement(), action);
+        mutationService.addChildInParent(this.capellaModel.getElement(), owner);
+        this.commonUpdateService.setPerformAction(owner, action);
+        var performance = (PerformActionUsage) owner.getOwnedFeature().getFirst();
+        var membership = performance.getOwningRelationship();
+        var child = SysmlFactory.eINSTANCE.createActionUsage();
+        mutationService.addChildInParent(performance, child);
+
+        this.commonDeletionService.delete(action);
+
+        assertThat(action.eResource()).isNull();
+        assertThat(owner.getOwnedFeature()).containsExactly(performance);
+        assertThat(owner.getOwnedRelationship()).contains(membership);
+        assertThat(performance.getOwnedElement()).contains(child);
+        assertThat(this.commonQueryService.getPerformedAction(performance)).isEmpty();
+    }
+
+    @Test
+    public void deleteFunctionShouldPreservePerformActionsWithoutInvolvementRoleInFunctionalChains() {
+        var rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var function = this.commonCreationService.createFunction(rootFunction);
+        var chain = this.commonCreationService.createFunctionalChain(rootFunction, List.of());
+        this.commonUpdateService.setPerformAction(chain, function);
+        var performance = (PerformActionUsage) chain.getOwnedFeature().getFirst();
+        var membership = performance.getOwningRelationship();
+
+        this.commonDeletionService.delete(function);
+
+        assertThat(chain.getOwnedFeature()).containsExactly(performance);
+        assertThat(chain.getOwnedRelationship()).contains(membership);
+        assertThat(this.commonQueryService.getPerformedAction(performance)).isEmpty();
+    }
+
+    @Test
     public void deleteFunctionalExchangeShouldRemoveItFromTheFunctionalChainsInvolvingIt() {
         FunctionsPackage functionsPackage = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage();
         ActionUsage rootFunction = functionsPackage.getRootFunction().getElement();
@@ -240,17 +308,23 @@ public class ElementDeletionTests extends org.eclipse.capella.tests.semantic.Abs
         FlowUsage functionalExchange3 = this.commonCreationService.createFunctionalExchange(function3, function2);
 
         ActionUsage functionalChain = this.commonCreationService.createFunctionalChain(functionsPackage.getElement(), List.of(functionalExchange1, functionalExchange2));
+        var secondChain = this.commonCreationService.createFunctionalChain(rootFunction, List.of(functionalExchange1));
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).containsExactly(functionalExchange1, functionalExchange2);
+        var performances = this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain);
 
         // Deleting an unrelated functional exchange doesn't change the functional chain.
         this.commonDeletionService.delete(functionalExchange3);
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).containsExactly(functionalExchange1, functionalExchange2);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain)).containsExactlyElementsOf(performances);
 
         this.commonDeletionService.delete(functionalExchange1);
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).containsExactly(functionalExchange2);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain)).containsExactlyElementsOf(performances);
+        assertThat(this.commonQueryService.getInvolvedFunctions(secondChain)).containsExactlyInAnyOrder(function1, function2);
 
         this.commonDeletionService.delete(functionalExchange2);
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).isEmpty();
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain)).containsExactlyElementsOf(performances);
     }
 
     @Test

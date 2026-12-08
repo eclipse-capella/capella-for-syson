@@ -25,12 +25,14 @@ import java.util.Set;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.syson.services.RelatedElementsSwitch;
+import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.EndFeatureMembership;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureChaining;
 import org.eclipse.syson.sysml.FlowEnd;
+import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.ReferenceSubsetting;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -89,6 +91,14 @@ public class CapellaRelatedElementsSwitch extends SysmlSwitch<Set<EObject>> {
         Set<EObject> relatedElements = new HashSet<>(this.relatedElementsSwitch.doSwitch(reference));
         if (!this.eStructuralFeature.equals(SysmlPackage.eINSTANCE.getReferenceSubsetting_ReferencedFeature())) {
             return relatedElements;
+        }
+
+        if (reference.getReferencingFeature() instanceof PerformActionUsage performance
+                && this.commonQueryService.isFunctionalChain(performance.getOwner())
+                && this.commonQueryService.getInvolvedFunctionPerformActions((ActionUsage) performance.getOwner()).contains(performance)) {
+            // Delete the function involvement and its owning membership with the referenced function.
+            relatedElements.add(performance.getOwningRelationship());
+            relatedElements.add(performance);
         }
 
         Optional.ofNullable(reference.getReferencingFeature())
