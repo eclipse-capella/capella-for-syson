@@ -1,0 +1,78 @@
+/*******************************************************************************
+ * Copyright (c) 2026 Obeo.
+ * This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v2.0
+ * which accompanies this distribution, and is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *     Obeo - initial API and implementation
+ *******************************************************************************/
+package org.eclipse.capella.model.services.physical.architecture;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
+import org.eclipse.capella.model.transverse.services.CommonCreationService;
+import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
+import org.eclipse.syson.sysml.SysmlPackage;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Tests the semantic precondition for Node Physical Component creation.
+ *
+ * @author tbezierslafosse
+ */
+public class PAQueryServiceTests extends AbstractSemanticTests {
+
+    private final PAQueryService paQueryService = new PAQueryService();
+
+    private final CommonCreationService creationService = new CommonCreationService();
+
+    @Test
+    public void canCreatePhysicalNodeComponentWhenParentIsSystemOrNodeShouldReturnTrue() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var system = structure.getOwnedElement().stream().filter(new CommonQueryService()::isComponent).findFirst().orElseThrow();
+        var node = new PAMutationService().createNodePhysicalComponentPA(structure);
+
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(system)).isTrue();
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(node)).isTrue();
+    }
+
+    @Test
+    public void canCreatePhysicalNodeComponentWhenParentIsStructureOrSubPackageShouldReturnFalse() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var pkg = this.creationService.createPackage(structure);
+
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(structure)).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(pkg)).isFalse();
+    }
+
+    @Test
+    public void canCreatePhysicalNodeComponentWhenContextIsBehaviorOrPlainComponentShouldReturnFalse() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var plainComponent = this.creationService.createComponent(structure);
+        var behavior = this.creationService.createComponent(structure);
+        var libraryServices = new ArcadiaLibraryServices();
+        libraryServices.typeWithLibrary(behavior, CommonQueryService.ARCADIA_PREFIX + "BehaviorComponent", SysmlPackage.eINSTANCE.getPartDefinition());
+
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(plainComponent)).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(behavior)).isFalse();
+    }
+
+    @Test
+    public void canCreatePhysicalNodeComponentWhenContextIsOutsidePhysicalStructureShouldReturnFalse() {
+        var physicalArchitecture = this.capellaModel.getPhysicalArchitecturePerspective();
+        var otherStructure = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
+        var node = this.creationService.createComponent(otherStructure);
+        new ArcadiaLibraryServices().typeWithArcadiaNodeComponent(node);
+
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(physicalArchitecture.getElement())).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(physicalArchitecture.getDataPackage().getElement())).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(otherStructure)).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalNodeComponent(node)).isFalse();
+    }
+}

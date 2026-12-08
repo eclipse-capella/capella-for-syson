@@ -20,6 +20,7 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_EXCHANGE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_NODE_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 
 import java.util.Optional;
@@ -49,6 +50,10 @@ public class ArcadiaLibraryServices {
 
     public void typeWithArcadiaComponent(Usage usage) {
         this.typeWithLibrary(usage, ARCADIA_PREFIX + ARCADIA_COMPONENT, SysmlPackage.eINSTANCE.getPartDefinition());
+    }
+
+    public void typeWithArcadiaNodeComponent(Usage usage) {
+        this.typeWithLibrary(usage, ARCADIA_PREFIX + ARCADIA_NODE_COMPONENT, SysmlPackage.eINSTANCE.getPartDefinition());
     }
 
     public void typeWithArcadiaComponentExchange(Usage usage) {

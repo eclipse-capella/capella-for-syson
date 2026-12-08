@@ -12,6 +12,14 @@
  *******************************************************************************/
 package org.eclipse.capella.model.services.physical.architecture;
 
+import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
+import org.eclipse.capella.model.transverse.services.CommonNamingService;
+import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.SysmlFactory;
+import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
+
 /**
  * Physical Architecture (PA) related mutation service.
  * It is important to note that this service must retain its empty constructor and should not have constructors with parameters.
@@ -19,5 +27,40 @@ package org.eclipse.capella.model.services.physical.architecture;
  * @author frouene
  */
 public class PAMutationService {
+
+    private final PAQueryService paQueryService = new PAQueryService();
+
+    private final CommonQueryService commonQueryService = new CommonQueryService();
+
+    private final CommonNamingService commonNamingService = new CommonNamingService();
+
+    private final ArcadiaLibraryServices arcadiaLibraryServices = new ArcadiaLibraryServices();
+
+    private final MetamodelMutationElementService metamodelMutationElementService = new MetamodelMutationElementService();
+
+    /**
+     * Creates a Node Physical Component in the selected component or in the physical system.
+     *
+     * @param parent
+     *         the selected semantic element
+     * @return the newly created Node Physical Component
+     * @throws IllegalStateException
+     *         if the physical system or its Structure package is missing
+     */
+    public PartUsage createNodePhysicalComponentPA(Element parent) {
+        Element targetContainer = parent;
+        if (!this.paQueryService.canCreatePhysicalNodeComponent(parent)) {
+            var structurePackage = this.paQueryService.getPhysicalStructurePackage(parent)
+                    .orElseThrow(() -> new IllegalStateException("The physical architecture Structure package is missing"));
+            targetContainer = this.commonQueryService.getRootSystem(structurePackage)
+                    .orElseThrow(() -> new IllegalStateException("The physical system is missing from the Structure package"));
+        }
+        var component = SysmlFactory.eINSTANCE.createPartUsage();
+        this.metamodelMutationElementService.addChildInParent(targetContainer, component);
+        this.metamodelMutationElementService.initialize(component);
+        this.arcadiaLibraryServices.typeWithArcadiaNodeComponent(component);
+        this.commonNamingService.setElementDefaultDeclaredName(component, "PC");
+        return component;
+    }
 
 }

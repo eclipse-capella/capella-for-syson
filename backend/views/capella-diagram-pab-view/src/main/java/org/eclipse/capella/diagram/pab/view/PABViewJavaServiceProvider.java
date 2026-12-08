@@ -15,7 +15,10 @@ package org.eclipse.capella.diagram.pab.view;
 
 import java.util.List;
 
+import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
+import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
+import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
 import org.springframework.stereotype.Service;
@@ -30,7 +33,7 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
     @Override
     public List<Class<?>> getServiceClasses(View view) {
         if (view.getDescriptions().stream().anyMatch(description -> PABViewDiagramDescriptionProvider.DESCRIPTION_NAME.equals(description.getName()))) {
-            return List.of(PABDiagramService.class);
+            return List.of(PABDiagramService.class, PABDiagramSemanticCandidatesService.class, PAMutationService.class, PAQueryService.class);
         }
         return List.of();
     }

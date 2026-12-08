@@ -20,6 +20,7 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_EXCHANGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_NODE_COMPONENT;
 
 import java.util.List;
 import java.util.Objects;
@@ -125,6 +126,15 @@ public class CapellaImagePathsService implements ICapellaImagePathsService {
         }
 
         @Override
+        protected String caseNodeComponent(Element element) {
+            var perspective = this.commonQueryService.getArcadiaPerspective(element).orElse(null);
+            return switch (perspective) {
+                case PhysicalArchitecture -> PHYSICAL + ARCADIA_NODE_COMPONENT;
+                case null, default -> ARCADIA_NODE_COMPONENT;
+            };
+        }
+
+        @Override
         protected String caseFunction(Element element) {
             var perspective = this.commonQueryService.getArcadiaPerspective(element).orElse(null);
             return switch (perspective) {
@@ -162,17 +172,17 @@ public class CapellaImagePathsService implements ICapellaImagePathsService {
         @Override
         protected String caseFunctionalExchange(Element element) {
             return this.commonQueryService.getArcadiaPerspective(element)
-                .filter(ArcadiaEngineeringPerspective.OperationalAnalysis::equals)
-                .map(any -> "OperationalInteraction")
-                .orElse(ARCADIA_FUNCTIONAL_EXCHANGE);
+                    .filter(ArcadiaEngineeringPerspective.OperationalAnalysis::equals)
+                    .map(any -> "OperationalInteraction")
+                    .orElse(ARCADIA_FUNCTIONAL_EXCHANGE);
         }
 
         @Override
         protected String caseFunctionalChain(Element element) {
             return this.commonQueryService.getArcadiaPerspective(element)
-                .filter(ArcadiaEngineeringPerspective.OperationalAnalysis::equals)
-                .map(any -> "OperationalProcess")
-                .orElse(ARCADIA_FUNCTIONAL_CHAIN);
+                    .filter(ArcadiaEngineeringPerspective.OperationalAnalysis::equals)
+                    .map(any -> "OperationalProcess")
+                    .orElse(ARCADIA_FUNCTIONAL_CHAIN);
         }
 
         @Override

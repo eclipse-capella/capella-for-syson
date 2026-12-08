@@ -24,6 +24,12 @@ public final class PABViewConstants {
 
     public static final String DESCRIPTION_NAME = "PAB - Physical Architecture Blank";
 
+    public static final String COMPONENT_BACKGROUND_COLOR = "COMPONENT_BACKGROUND_COLOR";
+
+    public static final String COMPONENT_BORDER_COLOR = "COMPONENT_BORDER_COLOR";
+
+    public static final String COMPONENT_LABEL_COLOR = "COMPONENT_LABEL_COLOR";
+
     private PABViewConstants() {
         // Prevent instantiation.
     }

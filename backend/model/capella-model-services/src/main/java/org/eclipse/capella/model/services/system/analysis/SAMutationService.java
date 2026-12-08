@@ -98,7 +98,7 @@ public class SAMutationService {
     public PartUsage createActorSA(Element parent) {
         PartUsage result = null;
         Optional<Element> targetContainer = Optional.empty();
-        if (parent instanceof PartUsage partUsage && !this.saQueryService.isSystemOfInterest(partUsage)) {
+        if (parent instanceof PartUsage partUsage && !this.commonQueryService.isRootSystem(partUsage)) {
             targetContainer = Optional.of(parent);
         } else {
             targetContainer = this.commonQueryService.getStructurePackage(parent)
