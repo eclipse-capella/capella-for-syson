@@ -14,7 +14,10 @@
 package org.eclipse.capella.diagram.sdfb.view;
 
 import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionNodeDescriptionProvider;
+import org.eclipse.sirius.components.view.FixedColor;
 import org.eclipse.sirius.components.view.View;
+import org.eclipse.sirius.components.view.ViewFactory;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescriptionProvider;
 import org.eclipse.syson.services.ColorProvider;
@@ -40,6 +43,17 @@ public class SDFBViewDescriptionProvider implements IDiagramViewDescriptionProvi
 
     @Override
     public IColorProvider getColorProvider(View view) {
+        var colorPalette = ViewFactory.eINSTANCE.createColorPalette();
+        colorPalette.getColors().add(this.createColor(FunctionNodeDescriptionProvider.BACKGROUND_COLOR, "#CBE5AC"));
+        colorPalette.getColors().add(this.createColor(FunctionNodeDescriptionProvider.FOREGROUND_COLOR, "#046866"));
+        view.getColorPalettes().add(colorPalette);
         return new ColorProvider(view);
+    }
+
+    private FixedColor createColor(String name, String value) {
+        var color = ViewFactory.eINSTANCE.createFixedColor();
+        color.setName(name);
+        color.setValue(value);
+        return color;
     }
 }

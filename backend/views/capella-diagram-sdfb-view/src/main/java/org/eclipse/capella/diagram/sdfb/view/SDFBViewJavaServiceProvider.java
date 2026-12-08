@@ -15,9 +15,15 @@ package org.eclipse.capella.diagram.sdfb.view;
 
 import java.util.List;
 
+import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
+import org.eclipse.capella.model.transverse.services.CommonCreationService;
+import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
+import org.eclipse.syson.diagram.services.DiagramMutationExposeService;
+import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
+import org.eclipse.syson.diagram.services.DiagramQueryLabelService;
 import org.springframework.stereotype.Service;
 
 /**
@@ -30,7 +36,8 @@ public class SDFBViewJavaServiceProvider implements IJavaServiceProvider {
     @Override
     public List<Class<?>> getServiceClasses(View view) {
         if (view.getDescriptions().stream().anyMatch(description -> SDFBViewDiagramDescriptionProvider.DESCRIPTION_NAME.equals(description.getName()))) {
-            return List.of(SDFBDiagramService.class);
+            return List.of(SDFBDiagramService.class, CommonCreationService.class, CommonDeletionService.class, DiagramMutationExposeService.class,
+                    DiagramMutationLabelService.class, DiagramQueryLabelService.class, ShowRelatedElementsService.class);
         }
         return List.of();
     }
