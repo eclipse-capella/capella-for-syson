@@ -359,7 +359,7 @@ public abstract class AbstractCapellaCodingRulesTests extends AbstractCodingRule
                 Stream.concat(
                         perspectiveSpecificServiceJavaClasses,
                         this.getClasses().stream()
-                                .filter(javaClass -> javaClass.getName().equals("org.eclipse.capella.application.configuration.details.view.services.ArcadiaTraceabilityLabelService")
+                                .filter(javaClass -> javaClass.getName().equals("org.eclipse.capella.model.transverse.services.ArcadiaReferenceLabelService")
                                         || javaClass.getName().equals("org.eclipse.capella.application.configuration.explorer.services.CapellaChildCreationService")
                                         || javaClass.getName().equals("org.eclipse.capella.common.view.services.CapellaImagePathsService"))))
                 .flatMap(serviceClass -> serviceClass.getMethods().stream())

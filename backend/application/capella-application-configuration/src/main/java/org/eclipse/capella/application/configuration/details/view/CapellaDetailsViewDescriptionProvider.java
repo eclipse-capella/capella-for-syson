@@ -12,13 +12,21 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_EXCHANGE_ITEMS;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_FUNCTIONAL_EXCHANGES;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_FUNCTIONS;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_FUNCTION_PORTS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_EXCHANGED_ITEMS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_ACTOR;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_HUMAN;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZING;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZED;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZING;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_SOURCE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_TARGET;
 
 import java.util.Collection;
 import java.util.List;
@@ -34,10 +42,10 @@ import org.eclipse.capella.application.configuration.details.view.referencewidge
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ICapellaReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.InvolvedFunctionalExchangesReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.InvolvedFunctionsWidgetProvider;
-import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizingReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizedReferenceWidgetProvider;
-import org.eclipse.capella.application.configuration.details.view.services.ArcadiaTraceabilityLabelService;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizingReferenceWidgetProvider;
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
+import org.eclipse.capella.model.transverse.services.ArcadiaReferenceLabelService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -164,8 +172,8 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         ReferenceWidgetDescription refAllocatedPortsWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         refAllocatedPortsWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + AllocatedFunctionPortsReferenceWidgetProvider.WIDGET_NAME);
         refAllocatedPortsWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        refAllocatedPortsWidget.setReferenceNameExpression(AllocatedFunctionPortsReferenceWidgetProvider.FEATURE_NAME);
-        refAllocatedPortsWidget.setLabelExpression("Allocated Function Ports");
+        refAllocatedPortsWidget.setReferenceNameExpression(ARCADIA_ALLOCATED_FUNCTION_PORTS);
+        refAllocatedPortsWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_ALLOCATED_FUNCTION_PORTS)));
 
         refAllocatedPortsWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         refAllocatedPortsWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
@@ -210,13 +218,13 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
     private FormElementIf createRealizedWidget() {
         FormElementIf realizedWidgetIf = FormFactory.eINSTANCE.createFormElementIf();
         realizedWidgetIf.setName("RealizedWidgetIf");
-        realizedWidgetIf.setPredicateExpression(ServiceMethod.of0(ArcadiaTraceabilityLabelService::hasRealizedWidget).aqlSelf());
+        realizedWidgetIf.setPredicateExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_REALIZED)) + " <> ''");
 
         var realizedWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         realizedWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + RealizedReferenceWidgetProvider.WIDGET_NAME);
         realizedWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         realizedWidget.setReferenceNameExpression(ARCADIA_REALIZED);
-        realizedWidget.setLabelExpression(ServiceMethod.of0(ArcadiaTraceabilityLabelService::getRealizedWidgetLabelValue).aqlSelf());
+        realizedWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_REALIZED)));
 
         realizedWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         realizedWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
@@ -229,13 +237,13 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
     private FormElementIf createRealizingWidget() {
         FormElementIf widgetIf = FormFactory.eINSTANCE.createFormElementIf();
         widgetIf.setName("RealizingWidgetIf");
-        widgetIf.setPredicateExpression(ServiceMethod.of0(ArcadiaTraceabilityLabelService::hasRealizingWidget).aqlSelf());
+        widgetIf.setPredicateExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_REALIZING)) + " <> ''");
 
         var widget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         widget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + RealizingReferenceWidgetProvider.WIDGET_NAME);
         widget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         widget.setReferenceNameExpression(ARCADIA_REALIZING);
-        widget.setLabelExpression(ServiceMethod.of0(ArcadiaTraceabilityLabelService::getRealizingWidgetLabelValue).aqlSelf());
+        widget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_REALIZING)));
         widget.setIsEnabledExpression(AQLConstants.AQL_FALSE);
         widgetIf.getChildren().add(widget);
         return widgetIf;
@@ -278,7 +286,8 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         refInvolvedFunctionalExchangesWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + InvolvedFunctionalExchangesReferenceWidgetProvider.WIDGET_NAME);
         refInvolvedFunctionalExchangesWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refInvolvedFunctionalExchangesWidget.setReferenceNameExpression(ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES);
-        refInvolvedFunctionalExchangesWidget.setLabelExpression("Involved functional exchanges");
+        refInvolvedFunctionalExchangesWidget.setLabelExpression(
+                ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES)));
 
         refInvolvedFunctionalExchangesWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         refInvolvedFunctionalExchangesWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
@@ -288,8 +297,8 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         refInvolvedFunctionWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + InvolvedFunctionsWidgetProvider.WIDGET_NAME);
         refInvolvedFunctionWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refInvolvedFunctionWidget.setIsEnabledExpression("false");
-        refInvolvedFunctionWidget.setReferenceNameExpression("involvedFunctions");
-        refInvolvedFunctionWidget.setLabelExpression("Involved functions");
+        refInvolvedFunctionWidget.setReferenceNameExpression(ARCADIA_INVOLVED_FUNCTIONS);
+        refInvolvedFunctionWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_INVOLVED_FUNCTIONS)));
 
         return List.of(refInvolvedFunctionalExchangesWidget, refInvolvedFunctionWidget);
     }
@@ -299,8 +308,8 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         ReferenceWidgetDescription payloadWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         payloadWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ExchangedItemPayloadReferenceWidgetProvider.WIDGET_NAME);
         payloadWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        payloadWidget.setReferenceNameExpression(ExchangedItemPayloadReferenceWidgetProvider.PAYLOAD_FEATURE);
-        payloadWidget.setLabelExpression("Exchanged Items");
+        payloadWidget.setReferenceNameExpression(ARCADIA_EXCHANGED_ITEMS);
+        payloadWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_EXCHANGED_ITEMS)));
 
         payloadWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         payloadWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
@@ -310,16 +319,16 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         ReferenceWidgetDescription sourceWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         sourceWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + FunctionalExchangeFunctionsReferenceWidgetProvider.WIDGET_NAME);
         sourceWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        sourceWidget.setReferenceNameExpression(FunctionalExchangeFunctionsReferenceWidgetProvider.SOURCE_FEATURE);
-        sourceWidget.setLabelExpression("Source Function");
+        sourceWidget.setReferenceNameExpression(ARCADIA_SOURCE);
+        sourceWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_SOURCE)));
         sourceWidget.setIsEnabledExpression("false");
 
         // Target Widget
         ReferenceWidgetDescription targetWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         targetWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + FunctionalExchangeFunctionsReferenceWidgetProvider.WIDGET_NAME);
         targetWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        targetWidget.setReferenceNameExpression(FunctionalExchangeFunctionsReferenceWidgetProvider.TARGET_FEATURE);
-        targetWidget.setLabelExpression("Target Function");
+        targetWidget.setReferenceNameExpression(ARCADIA_TARGET);
+        targetWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_TARGET)));
         targetWidget.setIsEnabledExpression("false");
 
         return List.of(payloadWidget, sourceWidget, targetWidget);
@@ -332,24 +341,24 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         ReferenceWidgetDescription sourceWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         sourceWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ComponentExchangePortReferenceWidgetProvider.WIDGET_NAME);
         sourceWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        sourceWidget.setReferenceNameExpression(ComponentExchangePortReferenceWidgetProvider.SOURCE_PORT_FEATURE);
-        sourceWidget.setLabelExpression("Source Port");
+        sourceWidget.setReferenceNameExpression(ARCADIA_SOURCE);
+        sourceWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_SOURCE)));
         sourceWidget.setIsEnabledExpression("false");
 
         // Target Widget
         ReferenceWidgetDescription targetWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         targetWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ComponentExchangePortReferenceWidgetProvider.WIDGET_NAME);
         targetWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        targetWidget.setReferenceNameExpression(ComponentExchangePortReferenceWidgetProvider.TARGET_PORT_FEATURE);
-        targetWidget.setLabelExpression("Target Port");
+        targetWidget.setReferenceNameExpression(ARCADIA_TARGET);
+        targetWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_TARGET)));
         targetWidget.setIsEnabledExpression("false");
 
         // Allocated exchange items Widget
         ReferenceWidgetDescription allocatedExchangeWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         allocatedExchangeWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + AllocatedExchangeItemsReferenceWidgetProvider.WIDGET_NAME);
         allocatedExchangeWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        allocatedExchangeWidget.setReferenceNameExpression(AllocatedExchangeItemsReferenceWidgetProvider.FEATURE_NAME);
-        allocatedExchangeWidget.setLabelExpression("Allocated Exchange Items");
+        allocatedExchangeWidget.setReferenceNameExpression(ARCADIA_ALLOCATED_EXCHANGE_ITEMS);
+        allocatedExchangeWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_ALLOCATED_EXCHANGE_ITEMS)));
         allocatedExchangeWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         allocatedExchangeWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
         allocatedExchangeWidget.setClearButton(ReferenceFactory.eINSTANCE.createReferenceWidgetClearButtonDescription());
@@ -358,8 +367,9 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         ReferenceWidgetDescription allocatedFunctionalExchangesWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         allocatedFunctionalExchangesWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + AllocatedFunctionalExchangesReferenceWidgetProvider.WIDGET_NAME);
         allocatedFunctionalExchangesWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        allocatedFunctionalExchangesWidget.setReferenceNameExpression(AllocatedFunctionalExchangesReferenceWidgetProvider.FEATURE_NAME);
-        allocatedFunctionalExchangesWidget.setLabelExpression("Allocated Functional Exchange");
+        allocatedFunctionalExchangesWidget.setReferenceNameExpression(ARCADIA_ALLOCATED_FUNCTIONAL_EXCHANGES);
+        allocatedFunctionalExchangesWidget.setLabelExpression(
+                ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_ALLOCATED_FUNCTIONAL_EXCHANGES)));
         allocatedFunctionalExchangesWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         allocatedFunctionalExchangesWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
         allocatedFunctionalExchangesWidget.setClearButton(ReferenceFactory.eINSTANCE.createReferenceWidgetClearButtonDescription());
@@ -402,8 +412,8 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         refWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + AllocatedFunctionReferenceWidgetProvider.NAME);
         refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        refWidget.setReferenceNameExpression("allocatedFunctions");
-        refWidget.setLabelExpression("Allocated Functions");
+        refWidget.setReferenceNameExpression(ARCADIA_ALLOCATED_FUNCTIONS);
+        refWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_ALLOCATED_FUNCTIONS)));
 
         refWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         refWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());

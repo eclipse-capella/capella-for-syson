@@ -12,6 +12,9 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.referencewidget;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_SOURCE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_TARGET;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -36,12 +39,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class FunctionalExchangeFunctionsReferenceWidgetProvider implements ICapellaReferenceWidgetProvider {
 
-
     public static final String WIDGET_NAME = "SourceAndTargetFunctionWidget";
-
-    public static final String SOURCE_FEATURE = "source";
-
-    public static final String TARGET_FEATURE = "target";
 
     private static final String ERROR_MSG = "Something went wrong while removing the function";
 
@@ -75,9 +73,9 @@ public class FunctionalExchangeFunctionsReferenceWidgetProvider implements ICape
         var returnValue = List.of();
         Object object = variableManager.getVariables().get(VariableManager.SELF);
         if (object instanceof FlowUsage flowUsage) {
-            if (SOURCE_FEATURE.equals(referenceDescription.getReferenceNameExpression())) {
+            if (ARCADIA_SOURCE.equals(referenceDescription.getReferenceNameExpression())) {
                 returnValue = List.of(flowUsage.getSourceFeature());
-            } else if (TARGET_FEATURE.equals(referenceDescription.getReferenceNameExpression())) {
+            } else if (ARCADIA_TARGET.equals(referenceDescription.getReferenceNameExpression())) {
                 Optional<Feature> optionalTarget = flowUsage.getTargetFeature().stream().findFirst();
                 if (optionalTarget.isPresent()) {
                     returnValue = List.of(optionalTarget.get());

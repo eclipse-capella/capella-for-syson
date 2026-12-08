@@ -12,6 +12,9 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.semanticbrowser;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZED;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZING;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -20,7 +23,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
-import org.eclipse.capella.application.configuration.details.view.services.ArcadiaTraceabilityLabelService;
+import org.eclipse.capella.model.transverse.services.ArcadiaReferenceLabelService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.sirius.components.collaborative.api.IRepresentationSearchService;
@@ -73,7 +76,7 @@ public class SemanticBrowserService {
 
     private final CommonQueryService commonQueryService;
 
-    private final ArcadiaTraceabilityLabelService arcadiaTraceabilityLabelService = new ArcadiaTraceabilityLabelService();
+    private final ArcadiaReferenceLabelService arcadiaReferenceLabelService = new ArcadiaReferenceLabelService();
 
     public SemanticBrowserService(IRepresentationMetadataSearchService representationMetadataSearchService, IIdentityService identityService,
             IRepresentationSearchService representationSearchService) {
@@ -221,7 +224,7 @@ public class SemanticBrowserService {
     private Optional<String> getRealizingCategoryName(Usage usage) {
         return Optional.of(usage)
                 .filter(element -> !this.commonQueryService.getRealizing(element).isEmpty())
-                .map(this.arcadiaTraceabilityLabelService::getRealizingWidgetLabelValue);
+                .map(element -> this.arcadiaReferenceLabelService.getReferenceLabel(element, ARCADIA_REALIZING));
     }
 
     private List<?> getFunctionReferencingCategoryElements(ActionUsage function, String category) {
@@ -249,19 +252,22 @@ public class SemanticBrowserService {
             }
 
         }
-        if (element instanceof Usage usage && this.arcadiaTraceabilityLabelService.hasRealizedWidget(usage) && !this.commonQueryService.getRealized(usage).isEmpty()) {
-            result.add(this.arcadiaTraceabilityLabelService.getRealizedWidgetLabelValue(usage));
+        if (element instanceof Usage usage && !this.arcadiaReferenceLabelService.getReferenceLabel(usage, ARCADIA_REALIZED).isEmpty() && !this.commonQueryService.getRealized(usage)
+                .isEmpty()) {
+            result.add(this.arcadiaReferenceLabelService.getReferenceLabel(usage, ARCADIA_REALIZED));
         }
         return result;
     }
 
     public List<?> getReferencedCategoryElements(EObject element, String category) {
         List<?> result = List.of();
-        if (element instanceof Usage usage && this.arcadiaTraceabilityLabelService.hasRealizedWidget(usage)
-                && this.arcadiaTraceabilityLabelService.getRealizedWidgetLabelValue(usage).equals(category)) {
-            result = this.commonQueryService.getRealized(usage);
-        } else if (element instanceof ActionUsage actionUsage && this.commonQueryService.isFunction(element)) {
-            result = this.getFunctionReferencedCategoryElements(actionUsage, category);
+        if (element instanceof Usage usage) {
+            String label = this.arcadiaReferenceLabelService.getReferenceLabel(usage, ARCADIA_REALIZED);
+            if (!label.isEmpty() && label.equals(category)) {
+                result = this.commonQueryService.getRealized(usage);
+            } else if (this.commonQueryService.isFunction(usage)) {
+                result = this.getFunctionReferencedCategoryElements((ActionUsage) usage, category);
+            }
         }
         return result;
     }

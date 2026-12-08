@@ -13,6 +13,7 @@
 package org.eclipse.capella.application.configuration.details.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_FUNCTION_PORTS;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -220,13 +221,13 @@ public class CapellaReferenceWidgetTests {
         var function = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var functionPort = creation.createFunctionPort(function, FeatureDirectionKind.IN);
         when(this.objectSearchService.getObject(this.editingContext, "port")).thenReturn(Optional.of(functionPort));
-        var description = this.convert(AllocatedFunctionPortsReferenceWidgetProvider.WIDGET_NAME, AllocatedFunctionPortsReferenceWidgetProvider.FEATURE_NAME, "aql:true");
+        var description = this.convert(AllocatedFunctionPortsReferenceWidgetProvider.WIDGET_NAME, ARCADIA_ALLOCATED_FUNCTION_PORTS, "aql:true");
         var widget = this.render(description, port);
 
         assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("port"))).isInstanceOf(Success.class);
-        assertThat(this.queryService.getFeatureReferenceValue(port, AllocatedFunctionPortsReferenceWidgetProvider.FEATURE_NAME)).containsExactly(functionPort);
+        assertThat(this.queryService.getFeatureReferenceValue(port, ARCADIA_ALLOCATED_FUNCTION_PORTS)).containsExactly(functionPort);
         assertThat(this.handler.clear(this.editingContext, this.formDescription, widget)).isInstanceOf(Success.class);
-        assertThat(this.queryService.getFeatureReferenceValue(port, AllocatedFunctionPortsReferenceWidgetProvider.FEATURE_NAME)).isEmpty();
+        assertThat(this.queryService.getFeatureReferenceValue(port, ARCADIA_ALLOCATED_FUNCTION_PORTS)).isEmpty();
         assertThat(functionPort.eContainer()).isNotNull();
     }
 

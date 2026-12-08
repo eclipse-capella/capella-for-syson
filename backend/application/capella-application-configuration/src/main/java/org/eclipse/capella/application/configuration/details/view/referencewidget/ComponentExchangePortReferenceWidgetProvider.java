@@ -12,6 +12,9 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.referencewidget;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_SOURCE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_TARGET;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,10 +46,6 @@ import org.springframework.stereotype.Service;
 public class ComponentExchangePortReferenceWidgetProvider implements ICapellaReferenceWidgetProvider {
 
     public static final String WIDGET_NAME = "ComponentExchangePortWidget";
-
-    public static final String SOURCE_PORT_FEATURE = "source";
-
-    public static final String TARGET_PORT_FEATURE = "target";
 
     private static final String ERROR_MSG = "Something went wrong while deleting the exchange item payload";
 
@@ -87,9 +86,9 @@ public class ComponentExchangePortReferenceWidgetProvider implements ICapellaRef
         List<?> values = List.of();
         Object object = variableManager.getVariables().get(VariableManager.SELF);
         if (object instanceof InterfaceUsage interfaceUsage) {
-            if (SOURCE_PORT_FEATURE.equals(referenceDescription.getReferenceNameExpression())) {
+            if (ARCADIA_SOURCE.equals(referenceDescription.getReferenceNameExpression())) {
                 values = List.of(this.commonQueryService.getSource(interfaceUsage));
-            } else if (TARGET_PORT_FEATURE.equals(referenceDescription.getReferenceNameExpression())) {
+            } else if (ARCADIA_TARGET.equals(referenceDescription.getReferenceNameExpression())) {
                 values = this.commonQueryService.getTarget(interfaceUsage);
             }
         }

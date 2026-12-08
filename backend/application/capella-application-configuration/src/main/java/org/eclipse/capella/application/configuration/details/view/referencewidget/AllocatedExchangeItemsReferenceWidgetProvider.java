@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.referencewidget;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_EXCHANGE_ITEMS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT_EXCHANGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 
@@ -46,8 +47,6 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
 
 
     public static final String WIDGET_NAME = "AllocatedExchangeItemsWidget";
-
-    public static final String FEATURE_NAME = "allocatedExchangeItems";
 
     private static final String ERROR_MSG = "Something went wrong while deleting the allocated exchange item";
 
@@ -85,7 +84,7 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(VariableManager.SELF);
         if (object instanceof InterfaceUsage interfaceUsage) {
-            return this.commonQueryService.getFeatureReferenceValue(interfaceUsage, FEATURE_NAME);
+            return this.commonQueryService.getFeatureReferenceValue(interfaceUsage, ARCADIA_ALLOCATED_EXCHANGE_ITEMS);
         }
         return List.of();
     }
@@ -93,14 +92,15 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
     @Override
     public IStatus handleAdd(ReferenceWidgetDescription referenceDescription, EObject owner, List<Object> newValues) {
         if (owner instanceof InterfaceUsage interfaceUsage && newValues.stream().allMatch(Feature.class::isInstance)) {
-            var currentValues = this.commonQueryService.getFeatureReferenceValue(interfaceUsage, FEATURE_NAME);
+            var currentValues = this.commonQueryService.getFeatureReferenceValue(interfaceUsage, ARCADIA_ALLOCATED_EXCHANGE_ITEMS);
             // Keep the setter's single-value ordering; multiple selections require the complete reference value.
             var values = newValues;
             if (newValues.size() > 1) {
                 values = Stream.concat(currentValues.stream(), newValues.stream()).distinct().toList();
             }
             if (newValues.stream().anyMatch(value -> !currentValues.contains(value))) {
-                this.commonUpdateService.setArcadiaReferenceFeature(interfaceUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_EXCHANGE, FEATURE_NAME, values, SysmlPackage.eINSTANCE.getItemUsage().getName());
+                this.commonUpdateService.setArcadiaReferenceFeature(interfaceUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_EXCHANGE, ARCADIA_ALLOCATED_EXCHANGE_ITEMS, values,
+                        SysmlPackage.eINSTANCE.getItemUsage().getName());
             }
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
@@ -115,7 +115,8 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
         if (owner instanceof InterfaceUsage interfaceUsage && value instanceof Feature feature) {
-            this.commonUpdateService.deleteFeaturesFromReference(interfaceUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_EXCHANGE, FEATURE_NAME, SysmlPackage.eINSTANCE.getItemUsage(), List.of(feature));
+            this.commonUpdateService.deleteFeaturesFromReference(interfaceUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_EXCHANGE, ARCADIA_ALLOCATED_EXCHANGE_ITEMS,
+                    SysmlPackage.eINSTANCE.getItemUsage(), List.of(feature));
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
@@ -129,7 +130,7 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
         if (owner instanceof InterfaceUsage interfaceUsage) {
-            this.commonUpdateService.deleteReference(interfaceUsage, FEATURE_NAME);
+            this.commonUpdateService.deleteReference(interfaceUsage, ARCADIA_ALLOCATED_EXCHANGE_ITEMS);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);

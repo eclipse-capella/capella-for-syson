@@ -43,8 +43,6 @@ public class ExchangedItemPayloadReferenceWidgetProvider implements ICapellaRefe
 
     public static final String WIDGET_NAME = "FunctionalExchangeExchangeItemWidget";
 
-    public static final String PAYLOAD_FEATURE = "exchangedItems";
-
     private static final String PAYLOAD_QUALIFIED_NAME = "Arcadia::FunctionalExchange::payload";
 
     private static final String ERROR_MSG = "Something went wrong while deleting the exchange item payload";

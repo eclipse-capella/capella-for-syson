@@ -42,8 +42,6 @@ public class RealizedReferenceWidgetProvider implements ICapellaReferenceWidgetP
 
     public static final String WIDGET_NAME = "RealizedWidget";
 
-    public static final String FEATURE_NAME = "realized";
-
     private static final String ERROR_MSG = "Something went wrong while deleting the realized elements";
 
     private final CommonQueryService commonQueryService = new CommonQueryService();

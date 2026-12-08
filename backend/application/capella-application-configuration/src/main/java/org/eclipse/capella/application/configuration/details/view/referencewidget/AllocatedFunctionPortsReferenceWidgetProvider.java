@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.referencewidget;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_FUNCTION_PORTS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT_PORT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 
@@ -45,8 +46,6 @@ public class AllocatedFunctionPortsReferenceWidgetProvider implements ICapellaRe
 
 
     public static final String WIDGET_NAME = "AllocatedFunctionPortsWidget";
-
-    public static final String FEATURE_NAME = "allocatedFunctionPorts";
 
     private static final String ERROR_MSG = "Something went wrong while deleting the allocated function port";
 
@@ -82,7 +81,7 @@ public class AllocatedFunctionPortsReferenceWidgetProvider implements ICapellaRe
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(VariableManager.SELF);
         if (object instanceof PortUsage portUsage) {
-            return this.commonQueryService.getFeatureReferenceValue(portUsage, FEATURE_NAME);
+            return this.commonQueryService.getFeatureReferenceValue(portUsage, ARCADIA_ALLOCATED_FUNCTION_PORTS);
         }
         return List.of();
     }
@@ -90,14 +89,15 @@ public class AllocatedFunctionPortsReferenceWidgetProvider implements ICapellaRe
     @Override
     public IStatus handleAdd(ReferenceWidgetDescription referenceDescription, EObject owner, List<Object> newValues) {
         if (owner instanceof PortUsage portUsage && newValues.stream().allMatch(Feature.class::isInstance)) {
-            var currentValues = this.commonQueryService.getFeatureReferenceValue(portUsage, FEATURE_NAME);
+            var currentValues = this.commonQueryService.getFeatureReferenceValue(portUsage, ARCADIA_ALLOCATED_FUNCTION_PORTS);
             // Keep the setter's single-value ordering; multiple selections require the complete reference value.
             var values = newValues;
             if (newValues.size() > 1) {
                 values = Stream.concat(currentValues.stream(), newValues.stream()).distinct().toList();
             }
             if (newValues.stream().anyMatch(value -> !currentValues.contains(value))) {
-                this.commonUpdateService.setArcadiaReferenceFeature(portUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_PORT, FEATURE_NAME, values, SysmlPackage.eINSTANCE.getItemUsage().getName());
+                this.commonUpdateService.setArcadiaReferenceFeature(portUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_PORT, ARCADIA_ALLOCATED_FUNCTION_PORTS, values,
+                        SysmlPackage.eINSTANCE.getItemUsage().getName());
             }
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
@@ -112,7 +112,8 @@ public class AllocatedFunctionPortsReferenceWidgetProvider implements ICapellaRe
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
         if (owner instanceof PortUsage portUsage && value instanceof Feature feature) {
-            this.commonUpdateService.deleteFeaturesFromReference(portUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_PORT, FEATURE_NAME, SysmlPackage.eINSTANCE.getItemUsage(), List.of(feature));
+            this.commonUpdateService.deleteFeaturesFromReference(portUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT_PORT, ARCADIA_ALLOCATED_FUNCTION_PORTS,
+                    SysmlPackage.eINSTANCE.getItemUsage(), List.of(feature));
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
@@ -126,7 +127,7 @@ public class AllocatedFunctionPortsReferenceWidgetProvider implements ICapellaRe
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
         if (owner instanceof PortUsage portUsage) {
-            this.commonUpdateService.deleteReference(portUsage, FEATURE_NAME);
+            this.commonUpdateService.deleteReference(portUsage, ARCADIA_ALLOCATED_FUNCTION_PORTS);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);

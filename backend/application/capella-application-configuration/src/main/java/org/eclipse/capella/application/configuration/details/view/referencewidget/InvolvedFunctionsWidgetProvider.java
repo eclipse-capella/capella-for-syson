@@ -36,8 +36,6 @@ public class InvolvedFunctionsWidgetProvider implements ICapellaReferenceWidgetP
 
     public static final String WIDGET_NAME = "InvolvedFunctionsWidget";
 
-    public static final String FEATURE_NAME = "involvedFunctions";
-
     private static final String ERROR_MSG = "The delete action on a this derived feature is not supported";
 
     private final CommonQueryService commonQueryService;
