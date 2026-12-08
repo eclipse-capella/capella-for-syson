@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.pab.view;
 
 import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewDescriptionProvider;
 import org.eclipse.sirius.components.view.ColorPalette;
+import org.eclipse.sirius.components.view.FixedColor;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.ViewFactory;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
@@ -48,6 +49,17 @@ public class PABViewDescriptionProvider implements IDiagramViewDescriptionProvid
     }
 
     private ColorPalette createColorPalette() {
-        return ViewFactory.eINSTANCE.createColorPalette();
+        var palette = ViewFactory.eINSTANCE.createColorPalette();
+        palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_BACKGROUND_COLOR, "#ffffdc"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_BORDER_COLOR, "#7b694f"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_LABEL_COLOR, "#000000"));
+        return palette;
+    }
+
+    private FixedColor createFixedColor(String name, String value) {
+        var color = ViewFactory.eINSTANCE.createFixedColor();
+        color.setName(name);
+        color.setValue(value);
+        return color;
     }
 }

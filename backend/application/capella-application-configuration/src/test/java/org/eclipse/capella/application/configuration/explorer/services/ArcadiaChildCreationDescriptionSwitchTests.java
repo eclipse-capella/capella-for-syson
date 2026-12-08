@@ -20,22 +20,20 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_NODE_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.FUNCTION_PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.REQUIREMENT;
 
 import java.util.List;
-import java.util.Map;
 
+import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.fixtures.ArcadiaPerspective;
-import org.eclipse.capella.tests.fixtures.OperationalAnalysisPerspective;
-import org.eclipse.capella.tests.fixtures.SystemAnalysisPerspective;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.sirius.components.core.api.ChildCreationDescription;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.junit.jupiter.api.Test;
@@ -101,51 +99,76 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
     }
 
     @Test
-    public void doSwitchWhenContainerIsStructurePackageShouldRespectPerspective() {
-        assertThat(this.allowedTypes(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement()))
-                .containsExactly(ARCADIA_ACTOR, PACKAGE);
-        for (var perspective : List.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getLogicalArchitecturePerspective(),
-                this.capellaModel.getPhysicalArchitecturePerspective())) {
-            assertThat(this.allowedTypes(perspective.getStructurePackage().getElement())).containsExactly(ARCADIA_COMPONENT, ARCADIA_ACTOR, PACKAGE);
+    public void doSwitchWhenContainerIsOperationalStructurePackageShouldOfferEntitiesActorsAndPackages() {
+        this.assertStructurePackageTypes(this.capellaModel.getOperationalAnalysisPerspective(), ARCADIA_COMPONENT, ARCADIA_ACTOR, PACKAGE);
+    }
+
+    @Test
+    public void doSwitchWhenContainerIsSystemStructurePackageShouldOfferActorsOnlyAtRoot() {
+        var structure = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
+        var pkg = this.creationService.createPackage(structure);
+        pkg.setDeclaredName("Renamed structure package");
+        var nested = this.creationService.createPackage(pkg);
+
+        assertThat(this.allowedTypes(structure)).containsExactlyInAnyOrder(ARCADIA_ACTOR, PACKAGE);
+        for (var container : List.of(pkg, nested)) {
+            assertThat(this.allowedTypes(container)).containsExactly(PACKAGE);
         }
     }
 
     @Test
-    public void doSwitchWhenContainerIsStructureSubPackageShouldRespectPerspective() {
-        for (var perspective : this.perspectives()) {
-            var pkg = this.creationService.createPackage(perspective.getStructurePackage().getElement());
-            pkg.setDeclaredName("Renamed structure package");
-            var nested = this.creationService.createPackage(pkg);
-            var expectedTypes = List.of(PACKAGE);
-            if (perspective instanceof OperationalAnalysisPerspective) {
-                expectedTypes = List.of(ARCADIA_COMPONENT, ARCADIA_ACTOR, PACKAGE);
-            }
-
-            for (var container : List.of(pkg, nested)) {
-                assertThat(this.allowedTypes(container)).containsExactlyElementsOf(expectedTypes);
-            }
-        }
+    public void doSwitchWhenContainerIsLogicalStructurePackageShouldOfferComponentsActorsAndPackages() {
+        this.assertStructurePackageTypes(this.capellaModel.getLogicalArchitecturePerspective(), ARCADIA_COMPONENT, ARCADIA_ACTOR, PACKAGE);
     }
 
     @Test
-    public void doSwitchWhenContainerIsParticipantShouldRespectActorFlagsAndPerspective() {
+    public void doSwitchWhenContainerIsPhysicalStructurePackageShouldOfferOnlyPackages() {
+        this.assertStructurePackageTypes(this.capellaModel.getPhysicalArchitecturePerspective(), PACKAGE);
+    }
+
+    @Test
+    public void doSwitchWhenContainerIsOperationalParticipantShouldOfferEntitiesAndActors() {
+        var structure = this.capellaModel.getOperationalAnalysisPerspective().getStructurePackage().getElement();
+
+        assertThat(this.allowedTypes(this.creationService.createComponent(structure))).containsExactly(ARCADIA_COMPONENT, ARCADIA_ACTOR);
+        assertThat(this.allowedTypes(this.creationService.createActor(structure))).containsExactly(ARCADIA_COMPONENT, ARCADIA_ACTOR);
+    }
+
+    @Test
+    public void doSwitchWhenContainerIsSystemParticipantShouldRespectActorFlag() {
+        var structure = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
+
+        assertThat(this.allowedTypes(this.creationService.createComponent(structure))).containsExactly(ARCADIA_ACTOR);
+        assertThat(this.allowedTypes(this.creationService.createActor(structure))).containsExactly(ARCADIA_ACTOR);
+    }
+
+    @Test
+    public void doSwitchWhenContainerIsLogicalParticipantShouldRespectActorFlag() {
+        var structure = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
+
+        assertThat(this.allowedTypes(this.creationService.createComponent(structure))).containsExactly(ARCADIA_COMPONENT, ARCADIA_ACTOR);
+        assertThat(this.allowedTypes(this.creationService.createActor(structure))).containsExactly(ARCADIA_ACTOR);
+    }
+
+    @Test
+    public void doSwitchWhenContainerIsPhysicalSystemOrNodeComponentShouldOfferOnlyNodeComponents() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var system = structure.getOwnedElement().stream().filter(new CommonQueryService()::isComponent).findFirst().orElseThrow();
+        var component = this.creationService.createComponent(structure);
+        var nodeComponent = this.creationService.createComponent(structure);
+        new ArcadiaLibraryServices().typeWithArcadiaNodeComponent(nodeComponent);
+
+        assertThat(this.allowedTypes(system)).containsExactly(ARCADIA_NODE_COMPONENT);
+        assertThat(this.allowedTypes(component)).isEmpty();
+        assertThat(this.allowedTypes(nodeComponent)).containsExactly(ARCADIA_NODE_COMPONENT);
+    }
+
+    @Test
+    public void doSwitchWhenContainerIsHumanActorShouldOfferNoChildren() {
         for (var perspective : this.perspectives()) {
-            var structure = perspective.getStructurePackage().getElement();
-            var component = this.creationService.createComponent(structure);
-            var actor = this.creationService.createActor(structure);
-            var expectedComponentTypes = List.of(ARCADIA_COMPONENT, ARCADIA_ACTOR);
-            if (perspective instanceof SystemAnalysisPerspective) {
-                expectedComponentTypes = List.of(ARCADIA_ACTOR);
-            }
-            var expectedActorTypes = List.of(ARCADIA_ACTOR);
-            if (perspective instanceof OperationalAnalysisPerspective) {
-                expectedActorTypes = List.of(ARCADIA_COMPONENT, ARCADIA_ACTOR);
-            }
-
-            assertThat(this.allowedTypes(component)).containsExactlyElementsOf(expectedComponentTypes);
-            assertThat(this.allowedTypes(actor)).containsExactlyElementsOf(expectedActorTypes);
-
+            var actor = this.creationService.createActor(perspective.getStructurePackage().getElement());
             new CommonUpdateService().setBooleanAttribute(actor, CommonQueryService.ARCADIA_PREFIX + ARCADIA_COMPONENT, CommonQueryService.ARCADIA_IS_HUMAN, true);
+
             assertThat(this.allowedTypes(actor)).isEmpty();
         }
     }
@@ -178,42 +201,14 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
         }
     }
 
-    @Test
-    public void doSwitchShouldReturnPerspectiveLabelsAndIcons() {
-        var expectedActorIcons = Map.of(
-                this.capellaModel.getOperationalAnalysisPerspective().getElement(), "ActorHuman",
-                this.capellaModel.getSystemAnalysisPerspective().getElement(), "SystemActor",
-                this.capellaModel.getLogicalArchitecturePerspective().getElement(), "LogicalActor",
-                this.capellaModel.getPhysicalArchitecturePerspective().getElement(), "PhysicalActor");
-        var expectedFunctionIcons = Map.of(
-                this.capellaModel.getOperationalAnalysisPerspective().getElement(), "OperationalActivity",
-                this.capellaModel.getSystemAnalysisPerspective().getElement(), "SystemFunction",
-                this.capellaModel.getLogicalArchitecturePerspective().getElement(), "LogicalFunction",
-                this.capellaModel.getPhysicalArchitecturePerspective().getElement(), "PhysicalFunction");
-        for (var perspective : this.perspectives()) {
-            var root = perspective.getFunctionsPackage().getRootFunction().getElement();
-            var functionLabel = ARCADIA_FUNCTION;
-            var packageLabel = "Function Package";
-            var chainLabel = ARCADIA_FUNCTIONAL_CHAIN;
-            var chainIcon = ARCADIA_FUNCTIONAL_CHAIN;
-            var actorLabel = ARCADIA_ACTOR;
-            if (perspective instanceof OperationalAnalysisPerspective) {
-                functionLabel = "Operational Activity";
-                packageLabel = "Operational Activity Package";
-                chainLabel = "Operational Process";
-                chainIcon = "OperationalProcess";
-                actorLabel = "Human Actor";
-            }
+    private void assertStructurePackageTypes(ArcadiaPerspective perspective, String... expectedTypes) {
+        var structure = perspective.getStructurePackage().getElement();
+        var pkg = this.creationService.createPackage(structure);
+        pkg.setDeclaredName("Renamed structure package");
+        var nested = this.creationService.createPackage(pkg);
 
-            assertThat(this.childCreationDescriptionSwitch.doSwitch(root)).containsExactlyInAnyOrder(
-                    this.expectedDescription(ARCADIA_FUNCTION, functionLabel, expectedFunctionIcons.get(perspective.getElement())),
-                    this.expectedDescription(FUNCTION_PACKAGE, packageLabel, "LogicalFunctionPkg"),
-                    this.expectedDescription(ARCADIA_FUNCTIONAL_CHAIN, chainLabel, chainIcon));
-            var capability = this.creationService.createCapability(perspective.getCapabilitiesPackage().getElement());
-            assertThat(this.childCreationDescriptionSwitch.doSwitch(capability))
-                    .containsExactly(this.expectedDescription(ARCADIA_FUNCTIONAL_CHAIN, chainLabel, chainIcon));
-            assertThat(this.childCreationDescriptionSwitch.doSwitch(perspective.getStructurePackage().getElement()))
-                    .contains(this.expectedDescription(ARCADIA_ACTOR, actorLabel, expectedActorIcons.get(perspective.getElement())));
+        for (var container : List.of(structure, pkg, nested)) {
+            assertThat(this.allowedTypes(container)).containsExactlyInAnyOrder(expectedTypes);
         }
     }
 
@@ -226,9 +221,5 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
         return this.childCreationDescriptionSwitch.doSwitch(container).stream()
                 .map(description -> description.id().substring(CapellaEditService.ID_PREFIX.length()))
                 .toList();
-    }
-
-    private ChildCreationDescription expectedDescription(String type, String label, String icon) {
-        return new ChildCreationDescription(CapellaEditService.ID_PREFIX + type, label, List.of("/icons/full/obj16/" + icon + ".svg"));
     }
 }

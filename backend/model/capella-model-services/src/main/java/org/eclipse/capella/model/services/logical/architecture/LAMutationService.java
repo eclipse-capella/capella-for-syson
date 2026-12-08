@@ -49,9 +49,7 @@ public class LAMutationService {
         if (!this.commonQueryService.isComponent(parent)) {
             Package structurePackage = this.commonQueryService.getStructurePackage(parent)
                     .orElseThrow(() -> new IllegalStateException("The logical architecture Structure package is missing"));
-            targetContainer = structurePackage.getOwnedElement().stream()
-                    .filter(this.commonQueryService::isComponent)
-                    .findFirst()
+            targetContainer = this.commonQueryService.getRootSystem(structurePackage)
                     .orElseThrow(() -> new IllegalStateException("The logical system is missing from the Structure package"));
         }
         return this.commonCreationService.createComponent(targetContainer);

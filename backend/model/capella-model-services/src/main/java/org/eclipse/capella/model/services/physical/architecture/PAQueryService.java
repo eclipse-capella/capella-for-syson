@@ -17,6 +17,7 @@ import java.util.Optional;
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
@@ -43,6 +44,21 @@ public class PAQueryService {
                 .flatMap(this.commonQueryService::getStructurePackage);
     }
 
+    /**
+     * Checks whether a part can directly contain a Node Physical Component: the root Physical System or a non-actor NodeComponent.
+     * Packages, actors, BehaviorComponents, non-root plain Components, and contexts outside physical Structure are excluded.
+     */
+    public boolean canCreatePhysicalNodeComponent(Element parent) {
+        return this.getPhysicalStructurePackage(parent)
+                .filter(structure -> EcoreUtil.isAncestor(structure, parent))
+                .filter(structure -> this.isPhysicalComponent(parent)
+                        || this.commonQueryService.isRootSystem(parent))
+                .isPresent();
+    }
+
+    /**
+     * Checks the node nature, including human and non-human actors.
+     */
     public boolean isNodePhysicalComponent(EObject eObject) {
         if (eObject instanceof PartUsage part) {
             return this.commonQueryService.checkType(part, CommonQueryService.ARCADIA_PREFIX + "NodeComponent");
@@ -50,15 +66,20 @@ public class PAQueryService {
         return false;
     }
 
+    /**
+     * Checks for a non-actor NodeComponent. This predicate excludes BehaviorComponents and the root Physical System.
+     */
+    public boolean isPhysicalComponent(EObject eObject) {
+        return this.isNodePhysicalComponent(eObject) && !this.commonQueryService.isComponentActor(eObject);
+    }
+
+    /**
+     * Checks the behavior nature, including human and non-human actors.
+     */
     public boolean isBehaviorPhysicalComponent(EObject eObject) {
         if (eObject instanceof PartUsage part) {
             return this.commonQueryService.checkType(part, CommonQueryService.ARCADIA_PREFIX + "BehaviorComponent");
         }
         return false;
-    }
-
-    public boolean isPhysicalActor(EObject eObject) {
-        return (this.isBehaviorPhysicalComponent(eObject) || this.isNodePhysicalComponent(eObject))
-                && commonQueryService.isComponentActor(eObject);
     }
 }

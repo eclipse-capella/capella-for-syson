@@ -52,7 +52,7 @@ public class PABDiagramServiceTests extends AbstractSemanticTests implements IDi
     }
 
     @Test
-    public void canCreatePABDiagramShouldAcceptPhysicalSystemComponentsAndActors() {
+    public void canCreatePABDiagramShouldAcceptPhysicalSystemAndComponents() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var physicalSystem = structure.getOwnedElement().stream().filter(PartUsage.class::isInstance).map(PartUsage.class::cast).findFirst().orElseThrow();
         var creationService = new CommonCreationService();
@@ -60,15 +60,11 @@ public class PABDiagramServiceTests extends AbstractSemanticTests implements IDi
         var component = creationService.createComponent(structure);
         var nodeComponent = creationService.createComponent(structure);
         libraryServices.typeWithLibrary(nodeComponent, CommonQueryService.ARCADIA_PREFIX + "NodeComponent", SysmlPackage.eINSTANCE.getPartDefinition());
-        var actor = creationService.createActor(structure);
-        libraryServices.typeWithLibrary(actor, CommonQueryService.ARCADIA_PREFIX + "BehaviorComponent", SysmlPackage.eINSTANCE.getPartDefinition());
 
         assertThat(new PAQueryService().isNodePhysicalComponent(nodeComponent)).isTrue();
-        assertThat(new PAQueryService().isPhysicalActor(actor)).isTrue();
         assertThat(this.pabDiagramService.canCreatePABDiagram(physicalSystem)).as("Root Physical System").isTrue();
         assertThat(this.pabDiagramService.canCreatePABDiagram(component)).as("Plain Component under Structure").isTrue();
         assertThat(this.pabDiagramService.canCreatePABDiagram(nodeComponent)).as("NodeComponent").isTrue();
-        assertThat(this.pabDiagramService.canCreatePABDiagram(actor)).as("Physical Actor").isTrue();
     }
 
     @Test

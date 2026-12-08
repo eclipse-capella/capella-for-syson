@@ -15,12 +15,11 @@ package org.eclipse.capella.model.transverse.services;
 import org.eclipse.syson.sysml.Element;
 
 /**
- * Dispatches elements by their Arcadia library type and recognizes native SysML requirements.
- * Subclasses override only the cases they handle. A null result continues to
- * {@link #defaultCase(Element)}; a non-null result, including an empty collection, stops dispatch.
- * Actor flags, package roles and engineering perspectives are interpreted by consumers.
+ * Dispatches elements by their Arcadia library type and recognizes native SysML requirements. Subclasses override only the cases they handle. A null result continues to {@link #defaultCase(Element)};
+ * a non-null result, including an empty collection, stops dispatch. Actor flags, package roles and engineering perspectives are interpreted by consumers.
  *
- * @param <T> the result type
+ * @param <T>
+ *         the result type
  * @author tbezierslafosse
  */
 public abstract class AbstractArcadiaSwitch<T> {
@@ -30,12 +29,14 @@ public abstract class AbstractArcadiaSwitch<T> {
     /**
      * Dispatches an element using the Arcadia predicates of {@link CommonQueryService}.
      *
-     * @param element the element to interpret, or null
+     * @param element
+     *         the element to interpret, or null
      * @return the case result, or the default result
      */
     public T doSwitch(Element element) {
         T result = switch (element) {
             case Element e when this.queryService.isComponent(e) -> this.caseComponent(e);
+            case Element e when this.queryService.isNodeComponent(e) -> this.caseNodeComponent(e);
             case Element e when this.queryService.isFunction(e) -> this.caseFunction(e);
             case Element e when this.queryService.isCapability(e) -> this.caseCapability(e);
             case Element e when this.queryService.isMission(e) -> this.caseMission(e);
@@ -54,6 +55,10 @@ public abstract class AbstractArcadiaSwitch<T> {
     }
 
     protected T caseComponent(Element element) {
+        return null;
+    }
+
+    protected T caseNodeComponent(Element element) {
         return null;
     }
 

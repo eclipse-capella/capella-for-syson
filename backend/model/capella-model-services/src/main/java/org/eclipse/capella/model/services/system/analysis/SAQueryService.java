@@ -22,7 +22,6 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.OccurrenceUsage;
-import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.Usage;
 
@@ -69,7 +68,7 @@ public class SAQueryService {
      */
     public Optional<PartUsage> getSystemOfInterest(Element self) {
         return this.getComponents(self).stream()
-                .filter(this::isSystemOfInterest)
+                .filter(this.commonQueryService::isRootSystem)
                 .findFirst();
     }
 
@@ -111,36 +110,5 @@ public class SAQueryService {
         }
 
         return activities;
-    }
-
-    /**
-     * Indicates whether the provided {@code partUsage} is the system of interest.
-     * <p>
-     * Note that the <i>System Analysis</i> perspective contains a unique system of interest (the first non actor component under the structure package).
-     *
-     * @param partUsage
-     *         the element to check
-     * @return {@code true} if the element is the system of interest, {@code false} otherwise.
-     */
-    public boolean isSystemOfInterest(PartUsage partUsage) {
-        return this.commonQueryService.isComponent(partUsage)
-                && !this.commonQueryService.isComponentActor(partUsage)
-                && this.commonQueryService.isStructurePackage(partUsage.getOwner())
-                && this.isFirstDirectNonActorSubComponent(partUsage);
-    }
-
-    private boolean isFirstDirectNonActorSubComponent(PartUsage partUsage) {
-        boolean result = false;
-        if (partUsage.getOwner() instanceof Package packageElement) {
-            result = packageElement.getOwnedElement().stream()
-                    .filter(PartUsage.class::isInstance)
-                    .map(PartUsage.class::cast)
-                    .filter(this.commonQueryService::isComponent)
-                    .filter(candidate -> !this.commonQueryService.isComponentActor(candidate))
-                    .findFirst()
-                    .filter(partUsage::equals)
-                    .isPresent();
-        }
-        return result;
     }
 }

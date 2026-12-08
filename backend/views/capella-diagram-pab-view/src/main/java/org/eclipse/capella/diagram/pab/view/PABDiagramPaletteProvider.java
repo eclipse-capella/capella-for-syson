@@ -13,6 +13,8 @@
 
 package org.eclipse.capella.diagram.pab.view;
 
+import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentToolProvider;
+import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.diagram.DiagramPalette;
 
@@ -25,7 +27,9 @@ public class PABDiagramPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper = new DiagramBuilders();
 
-    public DiagramPalette createDiagramPalette() {
-        return this.diagramBuilderHelper.newDiagramPalette().build();
+    public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
+        return this.diagramBuilderHelper.newDiagramPalette()
+                .nodeTools(new PhysicalComponentToolProvider().createNewNodeComponentTool(cache))
+                .build();
     }
 }

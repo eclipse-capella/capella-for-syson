@@ -45,8 +45,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class SARepresentationDropServices {
 
-    private final SAQueryService saQueryService;
-
     private final DiagramMutationElementService diagramMutationElementService;
 
     private final DiagramMutationExposeService diagramMutationExposeService;
@@ -61,7 +59,6 @@ public class SARepresentationDropServices {
 
     public SARepresentationDropServices(ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService,
             DiagramMutationExposeService diagramMutationExposeService, IObjectSearchService objectSearchService) {
-        this.saQueryService = new SAQueryService();
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.diagramMutationExposeService = Objects.requireNonNull(diagramMutationExposeService);
         this.commonQueryService = new CommonQueryService();
@@ -120,7 +117,7 @@ public class SARepresentationDropServices {
     }
 
     private boolean canReparentComponent(PartUsage droppedComponent, PartUsage targetComponent) {
-        boolean isValidContainer = this.saQueryService.isSystemOfInterest(targetComponent)
+        boolean isValidContainer = this.commonQueryService.isRootSystem(targetComponent)
                 || this.commonQueryService.isComponentActor(targetComponent);
         return this.commonQueryService.isComponentActor(droppedComponent)
                 && isValidContainer
@@ -133,7 +130,7 @@ public class SARepresentationDropServices {
     }
 
     private boolean isFunctionAllocationTarget(PartUsage targetComponent) {
-        return this.saQueryService.isSystemOfInterest(targetComponent)
+        return this.commonQueryService.isRootSystem(targetComponent)
                 || this.commonQueryService.isComponentActor(targetComponent);
     }
 

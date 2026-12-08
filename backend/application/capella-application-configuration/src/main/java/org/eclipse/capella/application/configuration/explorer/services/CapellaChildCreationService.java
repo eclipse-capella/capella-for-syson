@@ -19,6 +19,7 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_NODE_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.FUNCTION_PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.PACKAGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.REQUIREMENT;
@@ -27,6 +28,7 @@ import java.util.List;
 
 import org.eclipse.capella.model.services.logical.architecture.LAMutationService;
 import org.eclipse.capella.model.services.operational.analysis.OARepresentationMutationService;
+import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.services.system.analysis.SAMutationService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
@@ -48,6 +50,8 @@ public class CapellaChildCreationService {
 
     private final LAMutationService laMutationService = new LAMutationService();
 
+    private final PAMutationService paMutationService = new PAMutationService();
+
     private final OARepresentationMutationService oaMutationService = new OARepresentationMutationService();
 
     public Element createCapellaChild(Element container, String type) {
@@ -60,6 +64,7 @@ public class CapellaChildCreationService {
             case ARCADIA_MISSION -> this.commonCreationService.createMission(container);
             case ARCADIA_EXCHANGE_ITEM -> this.commonCreationService.createNewExchangeItem(container);
             case ARCADIA_COMPONENT -> this.createComponent(container);
+            case ARCADIA_NODE_COMPONENT -> this.createNodeComponent(container);
             case ARCADIA_ACTOR -> this.createActor(container);
             default -> null;
         };
@@ -81,6 +86,14 @@ public class CapellaChildCreationService {
             case SystemAnalysis -> null;
             case LogicalArchitecture -> this.laMutationService.createComponentLA(container);
             default -> this.commonCreationService.createComponent(container);
+        };
+    }
+
+    private PartUsage createNodeComponent(Element container) {
+        var perspective = this.commonQueryService.getArcadiaPerspective(container).orElseThrow();
+        return switch (perspective) {
+            case PhysicalArchitecture -> this.paMutationService.createNodePhysicalComponentPA(container);
+            default -> null;
         };
     }
 }

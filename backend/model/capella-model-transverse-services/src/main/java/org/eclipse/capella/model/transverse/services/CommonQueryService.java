@@ -91,6 +91,8 @@ public class CommonQueryService {
 
     public static final String ARCADIA_COMPONENT = "Component";
 
+    public static final String ARCADIA_NODE_COMPONENT = "NodeComponent";
+
     public static final String ARCADIA_CAPABILITY = "Capability";
 
     public static final String ARCADIA_EXPLOITED_CAPABILITIES = "exploitedCapabilities";
@@ -480,6 +482,14 @@ public class CommonQueryService {
     public Boolean isComponent(EObject eObject) {
         if (eObject instanceof PartUsage partUsage) {
             return this.checkType(partUsage, ARCADIA_PREFIX + ARCADIA_COMPONENT);
+        }
+        return false;
+    }
+
+
+    public boolean isNodeComponent(EObject eObject) {
+        if (eObject instanceof PartUsage partUsage) {
+            return this.checkType(partUsage, ARCADIA_PREFIX + ARCADIA_NODE_COMPONENT);
         }
         return false;
     }
@@ -1183,6 +1193,20 @@ public class CommonQueryService {
 
     public Optional<Package> getStructurePackage(Element element) {
         return this.getArcadiaPerspectiveOwnedPackage(element, STRUCTURE_PACKAGE);
+    }
+
+    public Optional<PartUsage> getRootSystem(Package structurePackage) {
+        return structurePackage.getOwnedElement().stream()
+                .filter(this::isComponent)
+                .map(PartUsage.class::cast)
+                .findFirst();
+    }
+
+    public boolean isRootSystem(EObject element) {
+        return element instanceof PartUsage part
+                && part.getOwner() instanceof Package pkg
+                && this.isStructurePackage(pkg)
+                && this.getRootSystem(pkg).filter(system -> system == part).isPresent();
     }
 
     public Optional<Package> getFunctionsPackage(Element element) {

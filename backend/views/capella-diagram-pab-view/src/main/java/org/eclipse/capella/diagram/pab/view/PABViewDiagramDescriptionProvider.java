@@ -13,8 +13,10 @@
 
 package org.eclipse.capella.diagram.pab.view;
 
+import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.sirius.components.view.RepresentationDescription;
+import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescriptionProvider;
@@ -25,7 +27,7 @@ import org.eclipse.syson.util.ServiceMethod;
 import org.eclipse.syson.util.SysMLMetamodelHelper;
 
 /**
- * Describe an empty Physical Architecture Blank diagram.
+ * Describe the Physical Architecture Blank diagram.
  *
  * @author tbezierslafosse
  */
@@ -41,7 +43,7 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
                 .expandedByDefault(true)
                 .build();
 
-        return this.diagramBuilderHelper.newDiagramDescription()
+        var diagramDescription = this.diagramBuilderHelper.newDiagramDescription()
                 .arrangeLayoutDirection(ArrangeLayoutDirection.RIGHT)
                 .layoutOption(DiagramLayoutOption.NONE)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getNamespace()))
@@ -49,9 +51,15 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
                 .titleExpression(DESCRIPTION_NAME)
                 .preconditionExpression(ServiceMethod.of0(PABDiagramService::canCreatePABDiagram).aqlSelf())
                 .toolbar(toolbar)
-                .palette(new PABDiagramPaletteProvider().createDiagramPalette())
                 .groupPalette(new PABGroupPaletteProvider().createGroupPalette())
                 .style(this.diagramBuilderHelper.newDiagramStyleDescription().build())
                 .build();
+
+        var cache = new DefaultViewDiagramElementFinder();
+        var componentProvider = new PhysicalComponentNodeDescriptionProvider(colorProvider);
+        cache.put(componentProvider.create());
+        componentProvider.link(diagramDescription, cache);
+        diagramDescription.setPalette(new PABDiagramPaletteProvider().createDiagramPalette(cache));
+        return diagramDescription;
     }
 }
