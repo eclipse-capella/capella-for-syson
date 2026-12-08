@@ -56,7 +56,7 @@ public class SDFBDiagramDescriptionTests extends AbstractEditableDiagramDescript
             assertThat(function.getReusedChildNodeDescriptions()).containsExactly(function);
             assertThat(this.diagramDescription.getPalette().getNodeTools()).singleElement()
                     .satisfies(tool -> this.assertFunctionCreation(tool, function, "aql:diagram"));
-            assertThat(function.getPalette().getNodeTools()).singleElement()
+            assertThat(function.getPalette().getNodeTools()).filteredOn(tool -> "New Function".equals(tool.getName())).singleElement()
                     .satisfies(tool -> this.assertFunctionCreation(tool, function, "aql:selectedNode"));
         });
     }

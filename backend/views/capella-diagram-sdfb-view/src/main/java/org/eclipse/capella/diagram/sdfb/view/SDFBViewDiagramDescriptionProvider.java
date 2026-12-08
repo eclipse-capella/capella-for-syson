@@ -14,6 +14,7 @@
 package org.eclipse.capella.diagram.sdfb.view;
 
 import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
 import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
@@ -56,8 +57,11 @@ public class SDFBViewDiagramDescriptionProvider implements IRepresentationDescri
 
         var cache = new DefaultViewDiagramElementFinder();
         var functionProvider = new FunctionNodeDescriptionProvider(colorProvider);
+        var portProvider = new FunctionPortNodeDescriptionProvider(colorProvider);
         cache.put(functionProvider.create());
+        cache.put(portProvider.create());
         functionProvider.link(diagramDescription, cache);
+        portProvider.link(diagramDescription, cache);
         diagramDescription.setPalette(new SDFBDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache));
 
         return diagramDescription;

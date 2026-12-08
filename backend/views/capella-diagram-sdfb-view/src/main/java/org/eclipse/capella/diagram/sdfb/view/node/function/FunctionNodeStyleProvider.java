@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.sdfb.view.node.function;
 
 import java.util.Objects;
 
+import org.eclipse.capella.diagram.sdfb.view.SDFBViewConstants;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.NodeStyleDescription;
@@ -37,8 +38,8 @@ public class FunctionNodeStyleProvider {
 
     public NodeStyleDescription createNodeStyle() {
         return this.diagramBuilderHelper.newRectangularNodeStyleDescription()
-                .background(this.colorProvider.getColor(FunctionNodeDescriptionProvider.BACKGROUND_COLOR))
-                .borderColor(this.colorProvider.getColor(FunctionNodeDescriptionProvider.FOREGROUND_COLOR))
+                .background(this.colorProvider.getColor(SDFBViewConstants.FUNCTION_BACKGROUND_COLOR))
+                .borderColor(this.colorProvider.getColor(SDFBViewConstants.FUNCTION_BORDER_COLOR))
                 .borderRadius(8)
                 .borderSize(2)
                 .build();

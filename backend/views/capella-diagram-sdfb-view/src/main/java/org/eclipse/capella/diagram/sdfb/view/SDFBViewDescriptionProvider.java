@@ -14,7 +14,6 @@
 package org.eclipse.capella.diagram.sdfb.view;
 
 import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewDescriptionProvider;
-import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionNodeDescriptionProvider;
 import org.eclipse.sirius.components.view.FixedColor;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.ViewFactory;
@@ -44,8 +43,11 @@ public class SDFBViewDescriptionProvider implements IDiagramViewDescriptionProvi
     @Override
     public IColorProvider getColorProvider(View view) {
         var colorPalette = ViewFactory.eINSTANCE.createColorPalette();
-        colorPalette.getColors().add(this.createColor(FunctionNodeDescriptionProvider.BACKGROUND_COLOR, "#CBE5AC"));
-        colorPalette.getColors().add(this.createColor(FunctionNodeDescriptionProvider.FOREGROUND_COLOR, "#046866"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTION_BACKGROUND_COLOR, "#CBE5AC"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTION_BORDER_COLOR, "#046866"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTION_LABEL_COLOR, "#046866"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTION_PORT_BACKGROUND_COLOR, "#FFFFFF"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTION_PORT_BORDER_COLOR, "#1C2A3F"));
         view.getColorPalettes().add(colorPalette);
         return new ColorProvider(view);
     }
