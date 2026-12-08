@@ -89,6 +89,16 @@ public class CommonQueryService {
 
     public static final String ARCADIA_ELEMENT = "ArcadiaElement";
 
+    public static final String ARCADIA_ALLOCATED_FUNCTIONS = "allocatedFunctions";
+
+    public static final String ARCADIA_ALLOCATED_FUNCTION_PORTS = "allocatedFunctionPorts";
+
+    public static final String ARCADIA_ALLOCATED_EXCHANGE_ITEMS = "allocatedExchangeItems";
+
+    public static final String ARCADIA_ALLOCATED_FUNCTIONAL_EXCHANGES = "allocatedFunctionalExchanges";
+
+    public static final String ARCADIA_EXCHANGED_ITEMS = "exchangedItems";
+
     public static final String ARCADIA_COMPONENT = "Component";
 
     public static final String ARCADIA_NODE_COMPONENT = "NodeComponent";
@@ -117,6 +127,8 @@ public class CommonQueryService {
 
     public static final String ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES = "involvedFunctionalExchanges";
 
+    public static final String ARCADIA_INVOLVED_FUNCTIONS = "involvedFunctions";
+
     public static final String ARCADIA_REALIZATION = "Realization";
 
     public static final String ARCADIA_REALIZED = "realized";
@@ -132,6 +144,10 @@ public class CommonQueryService {
     public static final String ARCADIA_IS_HUMAN = "isHuman";
 
     public static final String ARCADIA_DESCRIPTION = "description";
+
+    public static final String ARCADIA_SOURCE = "source";
+
+    public static final String ARCADIA_TARGET = "target";
 
     public static final String MODELING_METADATA_STATUS_INFO = "ModelingMetadata::StatusInfo";
 

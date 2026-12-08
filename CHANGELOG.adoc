@@ -120,6 +120,8 @@ The same behavior has been implemented to create operational processes from sele
 - https://github.com/eclipse-capella/capella-for-syson/issues/473[#473] [enh] Add Physical Component node to PAB.
 - https://github.com/eclipse-capella/capella-for-syson/issues/319[#319] [details] Restrict allocated function candidates to the perspective of the selected component.
 Capella reference widget model browsers now use the same candidates as their owning widget option menu, ensuring selection stays consistent between the two.
+- https://github.com/eclipse-capella/capella-for-syson/issues/373[#373] [details] Make detail view widget label aware of the perspective.
+A new `ArcadiaReferenceLabelService` has been introduced to compute the name of a reference (e.g. to use it as widget label) from an element and a reference name.
 
 == 2026.11.0
 

@@ -44,9 +44,6 @@ public class AllocatedFunctionalExchangesReferenceWidgetProvider implements ICap
 
     public static final String WIDGET_NAME = "AllocatedFunctionalExchangesWidget";
 
-    // Virtual reference name; values are persisted as ExchangeAllocation usages.
-    public static final String FEATURE_NAME = "allocatedFunctionalExchanges";
-
     private static final String ERROR_MSG = "Something went wrong while deleting the allocated functional exchange";
 
     private final CommonUpdateService commonUpdateService;

@@ -47,8 +47,6 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
 
     public static final String WIDGET_NAME = "InvolvedFunctionalExchangesWidget";
 
-    public static final String FEATURE_NAME = ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES;
-
     private static final String ERROR_MSG = "Something went wrong while deleting the involved functional chain";
 
     private final CommonQueryService commonQueryService;
@@ -98,7 +96,8 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
                 values = Stream.concat(currentValues.stream(), newValues.stream()).distinct().toList();
             }
             if (newValues.stream().anyMatch(value -> !currentValues.contains(value))) {
-                this.commonUpdateService.setArcadiaReferenceFeature(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, FEATURE_NAME, values, SysmlPackage.eINSTANCE.getReferenceUsage().getName());
+                this.commonUpdateService.setArcadiaReferenceFeature(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, values,
+                        SysmlPackage.eINSTANCE.getReferenceUsage().getName());
             }
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
@@ -113,7 +112,8 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
         if (owner instanceof ActionUsage actionUsage && value instanceof Feature feature) {
-            this.commonUpdateService.deleteFeaturesFromReference(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, FEATURE_NAME, SysmlPackage.eINSTANCE.getReferenceUsage(), List.of(feature));
+            this.commonUpdateService.deleteFeaturesFromReference(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES,
+                    SysmlPackage.eINSTANCE.getReferenceUsage(), List.of(feature));
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
@@ -127,7 +127,7 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
         if (owner instanceof ActionUsage actionUsage) {
-            this.commonUpdateService.deleteReference(actionUsage, FEATURE_NAME);
+            this.commonUpdateService.deleteReference(actionUsage, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
