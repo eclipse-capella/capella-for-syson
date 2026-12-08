@@ -66,6 +66,64 @@ public class ElementModificationTests extends AbstractSemanticTests {
     private final UtilService utilService = new UtilService();
 
     @Test
+    public void updateInvolvedFunctionalExchangesWhenAddingRemovingAndClearingExchangesShouldPreserveFunctionInvolvements() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var first = this.commonCreationService.createFunction(root);
+        var second = this.commonCreationService.createFunction(root);
+        var third = this.commonCreationService.createFunction(root);
+        var fourth = this.commonCreationService.createFunction(root);
+        var firstExchange = this.commonCreationService.createFunctionalExchange(first, second);
+        var middleExchange = this.commonCreationService.createFunctionalExchange(second, third);
+        var lastExchange = this.commonCreationService.createFunctionalExchange(third, fourth);
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+
+        this.commonUpdateService.updateInvolvedFunctionalExchanges(chain, List.of(firstExchange));
+        var retained = this.commonQueryService.getInvolvedFunctionPerformActions(chain);
+        retained.getFirst().setDeclaredName("retained");
+        this.commonUpdateService.updateInvolvedFunctionalExchanges(chain, List.of(firstExchange, firstExchange));
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).containsExactlyElementsOf(retained);
+
+        this.commonUpdateService.updateInvolvedFunctionalExchanges(chain, List.of(firstExchange, middleExchange, lastExchange));
+        assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).containsExactly(firstExchange, middleExchange, lastExchange);
+        assertThat(this.commonQueryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third, fourth);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).containsAll(retained).hasSize(4);
+        assertThat(retained.getFirst().getDeclaredName()).isEqualTo("retained");
+
+        this.commonUpdateService.updateInvolvedFunctionalExchanges(chain, List.of(firstExchange, lastExchange));
+        assertThat(this.commonQueryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third, fourth);
+        this.commonUpdateService.updateInvolvedFunctionalExchanges(chain, List.of(lastExchange));
+        assertThat(this.commonQueryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third, fourth);
+
+        this.commonUpdateService.updateInvolvedFunctionalExchanges(chain, List.of());
+        assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).containsAll(retained).hasSize(4);
+        assertThat(this.commonQueryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third, fourth);
+        assertThat(root.getOwnedElement()).contains(first, second, third, fourth, firstExchange, middleExchange, lastExchange);
+    }
+
+    @Test
+    public void updateInvolvedFunctionalExchangesWhenExchangesAreUnchangedShouldAddMissingEndpointsAndPreserveIndependentFunctions() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var first = this.commonCreationService.createFunction(root);
+        var second = this.commonCreationService.createFunction(root);
+        var third = this.commonCreationService.createFunction(root);
+        var exchange = this.commonCreationService.createFunctionalExchange(first, second);
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var retained = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, first);
+        var independent = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, third);
+        retained.setDeclaredName("retained");
+
+        this.commonUpdateService.setFeatureReferenceValues(chain, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN,
+                CommonQueryService.ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, List.of(exchange),
+                SysmlPackage.eINSTANCE.getReferenceUsage());
+        this.commonUpdateService.updateInvolvedFunctionalExchanges(chain, List.of(exchange));
+
+        assertThat(this.commonQueryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).contains(retained, independent).hasSize(3);
+        assertThat(retained.getDeclaredName()).isEqualTo("retained");
+    }
+
+    @Test
     public void setCapabilityInvolvementSourceShouldRejectAnActorWithoutChangingTheInvolvement() {
         var context = this.capellaModel.getSystemAnalysisPerspective().getElement();
         var actor = this.commonCreationService.createActor(context);

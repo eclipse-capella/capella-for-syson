@@ -49,6 +49,30 @@ public class OAMutationServiceTests extends AbstractSemanticTests {
     private final OAMutationService oaMutationService = new OAMutationService();
 
     @Test
+    public void deleteInteractionShouldPreserveFunctionInvolvementsAndDeleteHiddenPorts() {
+        var root = this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var source = this.commonCreationService.createFunction(root);
+        var target = this.commonCreationService.createFunction(root);
+        var third = this.commonCreationService.createFunction(root);
+        var interaction = this.commonCreationService.createFunctionalExchange(source, target);
+        var remainingInteraction = this.commonCreationService.createFunctionalExchange(target, third);
+        var process = this.commonCreationService.createFunctionalChain(root, List.of(interaction, remainingInteraction));
+        var secondProcess = this.commonCreationService.createFunctionalChain(root, List.of(interaction));
+        var sourcePort = this.commonQueryService.getFunctionalExchangeSource(interaction);
+        var targetPort = this.commonQueryService.getFunctionalExchangeTarget(interaction);
+        assertThat(this.commonQueryService.getInvolvedFunctions(process)).containsExactlyInAnyOrder(source, target, third);
+
+        this.oaMutationService.deleteInteractionOA(interaction);
+
+        assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(process)).containsExactly(remainingInteraction);
+        assertThat(this.commonQueryService.getInvolvedFunctions(process)).containsExactlyInAnyOrder(source, target, third);
+        assertThat(this.commonQueryService.getInvolvedFunctions(secondProcess)).containsExactlyInAnyOrder(source, target);
+        assertThat(sourcePort.eResource()).isNull();
+        assertThat(targetPort.eResource()).isNull();
+        assertThat(root.getOwnedElement()).contains(source, target, third, remainingInteraction);
+    }
+
+    @Test
     public void createActorActivityWhenParentIsOperationalEntityShouldAllocateItToEntity() {
         Package structurePackage = this.capellaModel.getOperationalAnalysisPerspective().getStructurePackage().getElement();
         PartUsage entity = this.commonCreationService.createActor(structurePackage);

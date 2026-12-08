@@ -240,17 +240,23 @@ public class ElementDeletionTests extends org.eclipse.capella.tests.semantic.Abs
         FlowUsage functionalExchange3 = this.commonCreationService.createFunctionalExchange(function3, function2);
 
         ActionUsage functionalChain = this.commonCreationService.createFunctionalChain(functionsPackage.getElement(), List.of(functionalExchange1, functionalExchange2));
+        var secondChain = this.commonCreationService.createFunctionalChain(rootFunction, List.of(functionalExchange1));
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).containsExactly(functionalExchange1, functionalExchange2);
+        var performances = this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain);
 
         // Deleting an unrelated functional exchange doesn't change the functional chain.
         this.commonDeletionService.delete(functionalExchange3);
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).containsExactly(functionalExchange1, functionalExchange2);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain)).containsExactlyElementsOf(performances);
 
         this.commonDeletionService.delete(functionalExchange1);
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).containsExactly(functionalExchange2);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain)).containsExactlyElementsOf(performances);
+        assertThat(this.commonQueryService.getInvolvedFunctions(secondChain)).containsExactlyInAnyOrder(function1, function2);
 
         this.commonDeletionService.delete(functionalExchange2);
         assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(functionalChain)).isEmpty();
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(functionalChain)).containsExactlyElementsOf(performances);
     }
 
     @Test

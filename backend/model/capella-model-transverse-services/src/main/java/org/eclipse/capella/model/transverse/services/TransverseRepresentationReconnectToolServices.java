@@ -48,6 +48,8 @@ public class TransverseRepresentationReconnectToolServices {
 
     private final CommonQueryService commonQueryService;
 
+    private final CommonCreationService commonCreationService = new CommonCreationService();
+
     private final IObjectSearchService objectSearchService;
 
     public TransverseRepresentationReconnectToolServices(ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService, IObjectSearchService iObjectSearchService) {
@@ -63,8 +65,12 @@ public class TransverseRepresentationReconnectToolServices {
      */
     public Feature reconnectFunctionalExchangeSource(FlowUsage functionalExchange, Feature newSource, Feature oldSource, Node sourceNode, Node targetNode, IEditingContext editingContext,
             Diagram diagram) {
-        if (this.isValidFunctionalExchangePort(functionalExchange, newSource, true)) {
+        if (this.isValidFunctionalExchangePort(functionalExchange, newSource, true) && newSource.getOwner() instanceof ActionUsage function) {
             this.diagramMutationElementService.reconnectSource(functionalExchange, newSource, sourceNode, targetNode, editingContext, diagram);
+            this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange)
+                    .stream()
+                    .filter(chain -> !this.commonQueryService.getInvolvedFunctions(chain).contains(function))
+                    .forEach(chain -> this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function));
         }
         return newSource;
     }
@@ -74,8 +80,12 @@ public class TransverseRepresentationReconnectToolServices {
      */
     public Feature reconnectFunctionalExchangeTarget(FlowUsage functionalExchange, Feature newTarget, Feature oldTarget, Node sourceNode, Node targetNode, IEditingContext editingContext,
             Diagram diagram) {
-        if (this.isValidFunctionalExchangePort(functionalExchange, newTarget, false)) {
+        if (this.isValidFunctionalExchangePort(functionalExchange, newTarget, false) && newTarget.getOwner() instanceof ActionUsage function) {
             this.diagramMutationElementService.reconnectTarget(functionalExchange, newTarget, sourceNode, targetNode, editingContext, diagram);
+            this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange)
+                    .stream()
+                    .filter(chain -> !this.commonQueryService.getInvolvedFunctions(chain).contains(function))
+                    .forEach(chain -> this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function));
         }
         return newTarget;
     }
@@ -98,17 +108,17 @@ public class TransverseRepresentationReconnectToolServices {
     public Element reconnectComponentExchange(InterfaceUsage componentExchange, Element newTarget, Element oldTarget) {
         if (this.commonQueryService.isComponent(newTarget) && this.commonQueryService.isComponentPort(oldTarget)) {
             this.moveService.moveSemanticElement(oldTarget, newTarget);
-        } else if (this.commonQueryService.isComponentPort(newTarget) && this.commonQueryService.isComponentPort(oldTarget)) {
+        } else if (newTarget instanceof PortUsage newTargetPort && this.commonQueryService.isComponentPort(newTargetPort) && this.commonQueryService.isComponentPort(oldTarget)) {
             PortUsage sourcePort = null;
             PortUsage targetPort = null;
             if (Objects.equals(this.commonQueryService.getComponentExchangeSource(componentExchange), oldTarget)) {
                 // We are reconnecting the source
-                sourcePort = (PortUsage) newTarget;
+                sourcePort = newTargetPort;
                 targetPort = this.commonQueryService.getComponentExchangeTarget(componentExchange);
             } else if (Objects.equals(this.commonQueryService.getComponentExchangeTarget(componentExchange), oldTarget)) {
                 // We are reconnecting the target
                 sourcePort = this.commonQueryService.getComponentExchangeSource(componentExchange);
-                targetPort = (PortUsage) newTarget;
+                targetPort = newTargetPort;
             }
             if (sourcePort != null && targetPort != null && !Objects.equals(sourcePort.getOwner(), targetPort.getOwner())) {
                 // Do not allow reconnection that creates a ComponentExchange from/to the same component.

@@ -16,7 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
+import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.util.URI;
@@ -202,6 +204,18 @@ class LATestModelFixture {
             featureValue.getOwnedRelatedElement().add(featureReferenceExpression);
             referenceUsage.getOwnedRelationship().add(featureValue);
         }
+        var chainDefinition = this.getOrCreateActionDefinition(this.getRoot(functionalChain), CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN);
+        if (chainDefinition.getOwnedFeature().stream().noneMatch(feature -> CommonQueryService.ARCADIA_INVOLVED_FUNCTIONS.equals(feature.getDeclaredName()))) {
+            var role = this.addOwnedElement(chainDefinition, SysmlFactory.eINSTANCE.createPerformActionUsage());
+            role.setDeclaredName(CommonQueryService.ARCADIA_INVOLVED_FUNCTIONS);
+        }
+        var queryService = new CommonQueryService();
+        var creationService = new CommonCreationService();
+        queryService.getInvolvedFunctionalExchanges(functionalChain).stream()
+                .flatMap(exchange -> Stream.of(queryService.getFunctionalExchangeSourceFunction(exchange), queryService.getFunctionalExchangeTargetFunction(exchange)))
+                .distinct()
+                .filter(function -> !queryService.getInvolvedFunctions(functionalChain).contains(function))
+                .forEach(function -> creationService.createFunctionalChainInvolvementFunction(functionalChain, function));
     }
 
     EditingContext createEditingContext(Resource resource, String contextIdSeed) {

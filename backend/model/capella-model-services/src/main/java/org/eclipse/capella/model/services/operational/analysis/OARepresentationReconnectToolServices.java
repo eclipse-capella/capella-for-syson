@@ -15,11 +15,13 @@ package org.eclipse.capella.model.services.operational.analysis;
 import java.util.Objects;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
+import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.services.api.ISysMLMoveElementService;
+import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
@@ -39,6 +41,8 @@ public class OARepresentationReconnectToolServices {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
+    private final CommonCreationService commonCreationService = new CommonCreationService();
+
     private final OAQueryService oaQueryService = new OAQueryService();
 
     public OARepresentationReconnectToolServices(ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService) {
@@ -51,7 +55,10 @@ public class OARepresentationReconnectToolServices {
      * Invalid destinations and refused moves leave the Interaction unchanged.
      */
     public Feature reconnectInteractionSource(FlowUsage interaction, Feature activity, IEditingContext editingContext, Diagram diagram) {
-        return this.reconnectFunctionalExchangeToFunction(interaction, activity, true, editingContext, diagram);
+        if (activity instanceof ActionUsage function) {
+            return this.reconnectFunctionalExchangeToFunction(interaction, function, true, editingContext, diagram);
+        }
+        return activity;
     }
 
     /**
@@ -59,7 +66,10 @@ public class OARepresentationReconnectToolServices {
      * Invalid destinations and refused moves leave the Interaction unchanged.
      */
     public Feature reconnectInteractionTarget(FlowUsage interaction, Feature activity, IEditingContext editingContext, Diagram diagram) {
-        return this.reconnectFunctionalExchangeToFunction(interaction, activity, false, editingContext, diagram);
+        if (activity instanceof ActionUsage function) {
+            return this.reconnectFunctionalExchangeToFunction(interaction, function, false, editingContext, diagram);
+        }
+        return activity;
     }
 
     /**
@@ -67,22 +77,26 @@ public class OARepresentationReconnectToolServices {
      * Graphical parents are deliberately ignored: an OAB activity's graphical parent is its allocated component,
      * whereas its exchanges belong to the common functional ancestor. Refused moves are undone before any chain is changed.
      */
-    private Feature reconnectFunctionalExchangeToFunction(FlowUsage functionalExchange, Feature function, boolean isSource, IEditingContext editingContext, Diagram diagram) {
-        Feature result = function;
+    private Feature reconnectFunctionalExchangeToFunction(FlowUsage functionalExchange, ActionUsage newFunction, boolean isSource, IEditingContext editingContext, Diagram diagram) {
+        Feature result = newFunction;
         if (this.commonQueryService.isFunctionalExchange(functionalExchange) && this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.OperationalAnalysis)
-                && this.commonQueryService.isOperationalActivity(function) && this.getFunctionalExchangePort(functionalExchange, isSource) instanceof Feature port) {
+                && this.commonQueryService.isOperationalActivity(newFunction) && this.getFunctionalExchangePort(functionalExchange, isSource) instanceof Feature port) {
             result = port;
             var otherPort = this.getFunctionalExchangePort(functionalExchange, !isSource);
-            if (this.isValidFunctionalExchangeEnd(port, function, otherPort, isSource)) {
-                var owner = this.commonQueryService.findClosestCommonAncestor(function, otherPort,
+            if (this.isValidFunctionalExchangeEnd(port, newFunction, otherPort, isSource)) {
+                var owner = this.commonQueryService.findClosestCommonAncestor(newFunction, otherPort,
                         element -> this.commonQueryService.isFunction(element) || this.commonQueryService.isFunctionsPackage(element));
-                if (owner.isPresent() && this.moveService.moveSemanticElement(port, function).isSuccess()) {
+                if (owner.isPresent() && this.moveService.moveSemanticElement(port, newFunction).isSuccess()) {
                     this.moveService.moveSemanticElement(functionalExchange, owner.get());
                     if (isSource) {
                         this.diagramMutationElementService.reconnectSource(functionalExchange, port, null, null, editingContext, diagram);
                     } else {
                         this.diagramMutationElementService.reconnectTarget(functionalExchange, port, null, null, editingContext, diagram);
                     }
+                    this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange)
+                            .stream()
+                            .filter(chain -> !this.commonQueryService.getInvolvedFunctions(chain).contains(newFunction))
+                            .forEach(chain -> this.commonCreationService.createFunctionalChainInvolvementFunction(chain, newFunction));
                 }
             }
         }

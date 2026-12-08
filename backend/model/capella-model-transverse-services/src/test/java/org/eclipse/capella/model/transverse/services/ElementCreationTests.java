@@ -46,6 +46,55 @@ public class ElementCreationTests extends AbstractSemanticTests {
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
     @Test
+    public void createFunctionalChainInvolvementFunctionShouldCreatePerformanceOfExistingFunction() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var function = this.commonCreationService.createFunction(root);
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).isEmpty();
+        assertThat(chain.getOwnedFeature()).isEmpty();
+
+        var performance = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function);
+
+        assertThat(performance.getOwner()).isSameAs(chain);
+        assertThat(performance.getOwnedReferenceSubsetting().getReferencedFeature()).isSameAs(function);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).containsExactly(performance);
+        assertThat(this.commonQueryService.getInvolvedFunctions(chain)).containsExactly(function);
+        assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
+        assertThat(function.getOwner()).isSameAs(root);
+    }
+
+    @Test
+    public void createFunctionalChainInvolvementFunctionShouldRejectInvalidEndpoints() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        assertThat(this.commonCreationService.createFunctionalChainInvolvementFunction(root, root)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvementFunction(chain, chain)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvementFunction(null, root)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvementFunction(chain, null)).isNull();
+        assertThat(chain.getOwnedFeature()).isEmpty();
+    }
+
+    @Test
+    public void createFunctionalChainInvolvementLinkShouldPreserveExistingInvolvements() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var first = this.commonCreationService.createFunction(root);
+        var second = this.commonCreationService.createFunction(root);
+        var third = this.commonCreationService.createFunction(root);
+        var firstExchange = this.commonCreationService.createFunctionalExchange(first, second);
+        var secondExchange = this.commonCreationService.createFunctionalExchange(second, third);
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of(firstExchange));
+        var retained = this.commonQueryService.getInvolvedFunctionPerformActions(chain);
+
+        this.commonCreationService.createFunctionalChainInvolvementLink(chain, firstExchange);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).containsExactlyElementsOf(retained);
+        this.commonCreationService.createFunctionalChainInvolvementLink(chain, secondExchange);
+
+        assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).containsExactly(firstExchange, secondExchange);
+        assertThat(this.commonQueryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformActions(chain)).containsAll(retained).hasSize(3);
+    }
+
+    @Test
     public void createPackageShouldInitializeNamedPackagesUnderSelectedOwner() {
         var owner = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
         var first = this.commonCreationService.createPackage(owner);
