@@ -34,10 +34,6 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
 
     public static final String NODE_DESCRIPTION_NAME = "SDFBFunctionNodeDescription";
 
-    public static final String BACKGROUND_COLOR = "SDFB_FUNCTION_BACKGROUND_COLOR";
-
-    public static final String FOREGROUND_COLOR = "SDFB_FUNCTION_FOREGROUND_COLOR";
-
     public static final String ICON = "/icons/full/obj16/SystemFunction.svg";
 
     public FunctionNodeDescriptionProvider(IColorProvider colorProvider) {

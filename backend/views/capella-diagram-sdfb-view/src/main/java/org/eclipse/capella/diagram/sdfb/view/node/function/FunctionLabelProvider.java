@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.sdfb.view.node.function;
 
 import java.util.Objects;
 
+import org.eclipse.capella.diagram.sdfb.view.SDFBViewConstants;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.HeaderSeparatorDisplayMode;
@@ -44,7 +45,7 @@ public class FunctionLabelProvider {
                 .borderSize(0)
                 .headerSeparatorDisplayMode(HeaderSeparatorDisplayMode.NEVER)
                 .fontSize(12)
-                .labelColor(this.colorProvider.getColor(FunctionNodeDescriptionProvider.FOREGROUND_COLOR))
+                .labelColor(this.colorProvider.getColor(SDFBViewConstants.FUNCTION_LABEL_COLOR))
                 .showIconExpression("aql:true")
                 .labelIcon(FunctionNodeDescriptionProvider.ICON)
                 .withHeader(true)

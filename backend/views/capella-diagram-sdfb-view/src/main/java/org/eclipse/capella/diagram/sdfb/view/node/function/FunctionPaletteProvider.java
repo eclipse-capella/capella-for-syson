@@ -30,6 +30,7 @@ import org.eclipse.sirius.components.view.diagram.NodeContainmentKind;
 import org.eclipse.sirius.components.view.diagram.NodePalette;
 import org.eclipse.sirius.components.view.diagram.NodeTool;
 import org.eclipse.sirius.components.view.diagram.NodeToolSection;
+import org.eclipse.syson.diagram.common.view.DiagramDefaultToolsFactory;
 import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
 import org.eclipse.syson.diagram.services.DiagramQueryLabelService;
 import org.eclipse.syson.sysml.Element;
@@ -59,9 +60,12 @@ public class FunctionPaletteProvider {
     }
 
     public NodePalette createNodePalette(IViewDiagramElementFinder cache) {
+        var functionPortToolProvider = new FunctionPortToolProvider(this.viewBuilderHelper, this.diagramBuilderHelper);
         return this.diagramBuilderHelper.newNodePalette()
-                .nodeTools(this.createNewFunctionTool(cache, "aql:selectedNode"))
-                .toolSections(this.createRelatedElementsToolSection())
+                .nodeTools(this.createNewFunctionTool(cache, "aql:selectedNode"),
+                        functionPortToolProvider.createNewInputFunctionPortNodeTool(),
+                        functionPortToolProvider.createNewOutputFunctionPortNodeTool())
+                .toolSections(this.createRelatedElementsToolSection(), new DiagramDefaultToolsFactory().createDefaultHideRevealNodeToolSection())
                 .labelEditTool(this.createEditLabelTool())
                 .deleteTool(this.createDeleteFromModelTool())
                 .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
