@@ -13,8 +13,10 @@
 
 package org.eclipse.capella.diagram.sdfb.view;
 
+import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
 import org.eclipse.sirius.components.view.RepresentationDescription;
+import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescriptionProvider;
@@ -25,7 +27,7 @@ import org.eclipse.syson.util.ServiceMethod;
 import org.eclipse.syson.util.SysMLMetamodelHelper;
 
 /**
- * Describe an empty System Data Flow Blank diagram.
+ * Describes the System Data Flow Blank diagram.
  *
  * @author vblainobeo
  */
@@ -52,9 +54,11 @@ public class SDFBViewDiagramDescriptionProvider implements IRepresentationDescri
                 .style(this.diagramBuilderHelper.newDiagramStyleDescription().build())
                 .build();
 
-        diagramDescription.setPalette(this.diagramBuilderHelper.newDiagramPalette()
-                .dropTool(this.diagramBuilderHelper.newDropTool().build())
-                .build());
+        var cache = new DefaultViewDiagramElementFinder();
+        var functionProvider = new FunctionNodeDescriptionProvider(colorProvider);
+        cache.put(functionProvider.create());
+        functionProvider.link(diagramDescription, cache);
+        diagramDescription.setPalette(new SDFBDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache));
 
         return diagramDescription;
     }
