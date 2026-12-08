@@ -13,7 +13,6 @@
 package org.eclipse.capella.model.transverse.services;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -968,14 +967,34 @@ public class CommonQueryService {
     }
 
     public List<ActionUsage> getInvolvedFunctions(ActionUsage functionalChain) {
-        Set<ActionUsage> involvedFunctions = new HashSet<>();
-        this.getInvolvedFunctionalExchanges(functionalChain).forEach(flowUsage -> {
-            Optional.ofNullable(this.getFunctionalExchangeSourceFunction(flowUsage))
-                    .ifPresent(involvedFunctions::add);
-            Optional.ofNullable(this.getFunctionalExchangeTargetFunction(flowUsage))
-                    .ifPresent(involvedFunctions::add);
-        });
-        return List.copyOf(involvedFunctions);
+        return this.getInvolvedFunctionPerformActions(functionalChain).stream()
+                .map(this::getPerformedAction)
+                .flatMap(Optional::stream)
+                .filter(this::isFunction)
+                .distinct()
+                .toList();
+    }
+
+    /**
+     * Returns the performances subsetting the involvedFunctions role (the links between a function chain and its involved functions).
+     *
+     * @param functionalChain
+     *            The owner of the involvement links
+     * @return The functions involved in the functional chain
+     */
+    public List<PerformActionUsage> getInvolvedFunctionPerformActions(ActionUsage functionalChain) {
+        String roleQualifiedName = ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_INVOLVED_FUNCTIONS;
+        return Optional.ofNullable(functionalChain)
+                .filter(this::isFunctionalChain)
+                .stream()
+                .flatMap(chain -> chain.getOwnedFeature().stream())
+                .filter(PerformActionUsage.class::isInstance)
+                .map(PerformActionUsage.class::cast)
+                .filter(performance -> performance.getOwnedSubsetting().stream()
+                        .map(Subsetting::getSubsettedFeature)
+                        .filter(Objects::nonNull)
+                        .anyMatch(feature -> roleQualifiedName.equals(feature.getQualifiedName())))
+                .toList();
     }
 
     public List<FlowUsage> getInvolvedFunctionalExchanges(ActionUsage actionUsage) {
@@ -1414,7 +1433,7 @@ public class CommonQueryService {
                 .filter(AllocationUsage.class::isInstance)
                 .map(AllocationUsage.class::cast)
                 .filter(allocation -> this.checkType(allocation, ARCADIA_PREFIX + ARCADIA_REALIZATION))
-                .filter(allocation -> Objects.equals(modelQueryAQLService.getTargetAllocateEdge(allocation), usage))
+                .filter(allocation -> Objects.equals(this.modelQueryAQLService.getTargetAllocateEdge(allocation), usage))
                 .toList();
     }
 
