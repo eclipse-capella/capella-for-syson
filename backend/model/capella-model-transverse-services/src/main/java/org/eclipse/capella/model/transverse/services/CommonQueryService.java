@@ -12,7 +12,9 @@
  *******************************************************************************/
 package org.eclipse.capella.model.transverse.services;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -128,6 +130,8 @@ public class CommonQueryService {
     public static final String ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES = "involvedFunctionalExchanges";
 
     public static final String ARCADIA_INVOLVED_FUNCTIONS = "involvedFunctions";
+
+    public static final String ARCADIA_REFERENCED_FUNCTIONAL_CHAINS = "referencedFunctionalChains";
 
     public static final String ARCADIA_REALIZATION = "Realization";
 
@@ -1515,5 +1519,35 @@ public class CommonQueryService {
                         .filter(pack -> exchangeItems.stream().allMatch(exchangeItem -> this.isExchangeItem(exchangeItem)
                                 && EcoreUtil.isAncestor(pack, exchangeItem)))
                         .isPresent();
+    }
+
+    /**
+     * Check if an involvement can be created between two functional chains
+     *
+     * @param functionalChain
+     *            The owner of the involvement
+     * @param referencedFunctionalChain
+     *            The element involved in the functional chain
+     * @return true if both endpoints are functional chains and if no indirect self-references are created.
+     */
+    public boolean canCreateFunctionalChainInvolvement(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        return this.isFunctionalChain(functionalChain) && this.isFunctionalChain(referencedFunctionalChain)
+                && !this.wouldCreateFunctionalChainCycle(functionalChain, referencedFunctionalChain);
+    }
+
+    private boolean wouldCreateFunctionalChainCycle(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        var pending = new ArrayDeque<ActionUsage>();
+        var visited = new HashSet<ActionUsage>();
+        pending.add(referencedFunctionalChain);
+        while (!pending.isEmpty()) {
+            var chain = pending.removeFirst();
+            if (chain == functionalChain) {
+                return true;
+            }
+            if (visited.add(chain)) {
+                pending.addAll(this.getPerformedActions(chain, this::isFunctionalChain));
+            }
+        }
+        return false;
     }
 }
