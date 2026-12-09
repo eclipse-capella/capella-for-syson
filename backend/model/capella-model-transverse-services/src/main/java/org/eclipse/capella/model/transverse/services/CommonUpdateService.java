@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EEnumLiteral;
@@ -53,8 +54,12 @@ import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.Redefinition;
 import org.eclipse.syson.sysml.ReferenceUsage;
 import org.eclipse.syson.sysml.Subsetting;
+import org.eclipse.syson.sysml.Succession;
+import org.eclipse.syson.sysml.SuccessionAsUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.SysmlPackage;
+import org.eclipse.syson.sysml.TransitionFeatureKind;
+import org.eclipse.syson.sysml.TransitionUsage;
 import org.eclipse.syson.sysml.Type;
 import org.eclipse.syson.sysml.Usage;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
@@ -276,6 +281,55 @@ public class CommonUpdateService {
                     var creationService = new CommonCreationService();
                     exchanges.forEach(exchange -> creationService.createFunctionalChainInvolvementLink(chain, exchange));
                 });
+    }
+
+    /**
+     * Creates and returns a succession owned by the functional chain, from the source performance to the target performance.
+     * Existing involvements and successions are preserved.
+     */
+    public SuccessionAsUsage createFunctionalChainSuccession(ActionUsage functionalChain, PerformActionUsage source, PerformActionUsage target) {
+        var succession = SysmlFactory.eINSTANCE.createSuccessionAsUsage();
+        this.metamodelMutationElementService.addChildInParent(functionalChain, succession);
+        this.metamodelMutationElementService.initialize(succession);
+        this.createSuccessionEnds(succession, source, target);
+        return succession;
+    }
+
+    /**
+     * Creates a guarded succession between the supplied actions, owned by the functional chain.
+     * The returned transition owns the supplied guard expression. Existing sequencing is preserved.
+     */
+    public TransitionUsage createFunctionalChainGuardedSuccession(ActionUsage functionalChain, ActionUsage source, ActionUsage target, Expression guardExpression) {
+        var transition = SysmlFactory.eINSTANCE.createTransitionUsage();
+        this.metamodelMutationElementService.addChildInParent(functionalChain, transition);
+        var sourceMembership = SysmlFactory.eINSTANCE.createMembership();
+        sourceMembership.setMemberElement(source);
+        transition.getOwnedRelationship().add(sourceMembership);
+
+        var succession = SysmlFactory.eINSTANCE.createSuccession();
+        this.metamodelMutationElementService.addChildInParent(transition, succession);
+        this.metamodelMutationElementService.initialize(succession);
+        this.createSuccessionEnds(succession, source, target);
+
+        var guardMembership = SysmlFactory.eINSTANCE.createTransitionFeatureMembership();
+        guardMembership.setKind(TransitionFeatureKind.GUARD);
+        guardMembership.getOwnedRelatedElement().add(guardExpression);
+        transition.getOwnedRelationship().add(guardMembership);
+        this.metamodelMutationElementService.initialize(transition);
+        return transition;
+    }
+
+    private void createSuccessionEnds(Succession succession, ActionUsage source, ActionUsage target) {
+        Stream.of(source, target).forEachOrdered(endpoint -> {
+            var membership = SysmlFactory.eINSTANCE.createEndFeatureMembership();
+            var end = SysmlFactory.eINSTANCE.createReferenceUsage();
+            end.setIsEnd(true);
+            var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+            reference.setReferencedFeature(endpoint);
+            end.getOwnedRelationship().add(reference);
+            membership.getOwnedRelatedElement().add(end);
+            succession.getOwnedRelationship().add(membership);
+        });
     }
 
     private LiteralBoolean createLiteralBooleanAttribute(Usage usage, String prefix, String attributeName) {
