@@ -37,6 +37,7 @@ import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.ConnectorAsUsage;
+import org.eclipse.syson.sysml.ControlNode;
 import org.eclipse.syson.sysml.Documentation;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.EndFeatureMembership;
@@ -1527,5 +1528,35 @@ public class CommonQueryService {
                         .filter(pack -> exchangeItems.stream().allMatch(exchangeItem -> this.isExchangeItem(exchangeItem)
                                 && EcoreUtil.isAncestor(pack, exchangeItem)))
                         .isPresent();
+    }
+
+    /**
+     * Check if the parameter is a performance or a controlNode owned by the functional chain.
+     *
+     * @param functionalChain
+     *            the functional chain
+     * @param endpoint
+     *            the element that is checked
+     * @return true if the element is a valid succession endpoint
+     */
+    public boolean isFunctionalChainSuccessionEndpoint(ActionUsage functionalChain, ActionUsage endpoint) {
+        return (endpoint instanceof PerformActionUsage || endpoint instanceof ControlNode) && endpoint.getOwner() == functionalChain;
+    }
+
+    /**
+     * Check if a succession can be created between two involvment of a functional chain.
+     *
+     * @param functionalChain
+     *            The owner of the succession
+     * @param source
+     *            The source element
+     * @param target
+     *            The target element
+     * @return true if the owner is a functional chain and both endpoint are valid
+     *
+     */
+    public boolean canCreateFunctionalChainSuccession(ActionUsage functionalChain, ActionUsage source, ActionUsage target) {
+        return this.isFunctionalChain(functionalChain) &&
+                this.isFunctionalChainSuccessionEndpoint(functionalChain, source) && this.isFunctionalChainSuccessionEndpoint(functionalChain, target);
     }
 }
