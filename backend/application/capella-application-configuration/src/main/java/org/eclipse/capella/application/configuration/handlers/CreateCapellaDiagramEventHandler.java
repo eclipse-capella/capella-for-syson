@@ -94,6 +94,10 @@ public class CreateCapellaDiagramEventHandler implements IEditingContextEventHan
 
     private static final String SFBD_REPRESENTATION_NAME = "SFBD - System Function Break Down";
 
+    private static final String PAB_REPRESENTATION_DESCRIPTION_ID = "PAB";
+
+    private static final String PAB_REPRESENTATION_NAME = "PAB - Physical Architecture Blank";
+
     private final IRepresentationDescriptionSearchService representationDescriptionSearchService;
 
     private final IRepresentationMetadataPersistenceService representationMetadataPersistenceService;
@@ -208,6 +212,7 @@ public class CreateCapellaDiagramEventHandler implements IEditingContextEventHan
             case SFBD_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.SystemAnalysis, CommonQueryService.FUNCTIONS_PACKAGE)
                     .flatMap(this.commonQueryService::getRootFunction);
             case LAB_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.LogicalArchitecture, CommonQueryService.STRUCTURE_PACKAGE);
+            case PAB_REPRESENTATION_DESCRIPTION_ID -> this.getPackageInArchitecture(editingContext, ArcadiaEngineeringPerspective.PhysicalArchitecture, CommonQueryService.STRUCTURE_PACKAGE);
             default -> Optional.empty();
         };
     }
@@ -253,6 +258,7 @@ public class CreateCapellaDiagramEventHandler implements IEditingContextEventHan
             case SDFB_REPRESENTATION_DESCRIPTION_ID -> SDFB_REPRESENTATION_NAME;
             case SFBD_REPRESENTATION_DESCRIPTION_ID -> SFBD_REPRESENTATION_NAME;
             case LAB_REPRESENTATION_DESCRIPTION_ID -> LAB_REPRESENTATION_NAME;
+            case PAB_REPRESENTATION_DESCRIPTION_ID -> PAB_REPRESENTATION_NAME;
             default -> "";
         };
     }
