@@ -127,6 +127,8 @@ public class CommonQueryService {
 
     public static final String ARCADIA_INVOLVED_FUNCTIONS = "involvedFunctions";
 
+    public static final String ARCADIA_REFERENCED_FUNCTIONAL_CHAINS = "referencedFunctionalChains";
+
     public static final String ARCADIA_REALIZATION = "Realization";
 
     public static final String ARCADIA_REALIZED = "realized";
