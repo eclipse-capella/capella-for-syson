@@ -12,13 +12,16 @@
  *******************************************************************************/
 package org.eclipse.capella.model.transverse.services;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 
+import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
@@ -50,13 +53,15 @@ import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementServic
 import org.eclipse.syson.sysml.metamodel.services.MetamodelQueryElementService;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Tests for transverse reconnection services.
  *
  * @author mbats
  */
-public class TransverseRepresentationReconnectToolServicesTests {
+public class TransverseRepresentationReconnectToolServicesTests extends AbstractSemanticTests {
 
     private final DiagramMutationElementService diagramMutationElementService = mock(DiagramMutationElementService.class);
 
@@ -68,6 +73,62 @@ public class TransverseRepresentationReconnectToolServicesTests {
             this.diagramMutationElementService, new IObjectSearchService.NoOp());
 
     private final MetamodelMutationElementService metamodelMutationElementService = new MetamodelMutationElementService();
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void reconnectFunctionalExchangeShouldSynchronizeAllInvolvingChains(boolean isSource) {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var source = this.commonCreationService.createFunction(root);
+        var target = this.commonCreationService.createFunction(root);
+        var destination = this.commonCreationService.createFunction(root);
+        var exchange = this.commonCreationService.createFunctionalExchange(source, target);
+        var destinationExchange = this.commonCreationService.createFunctionalExchange(source, destination);
+        if (isSource) {
+            destinationExchange = this.commonCreationService.createFunctionalExchange(destination, target);
+        }
+        var newPort = (Feature) this.commonQueryService.getFunctionalExchangeTarget(destinationExchange);
+        var oldPort = (Feature) this.commonQueryService.getFunctionalExchangeTarget(exchange);
+        if (isSource) {
+            newPort = (Feature) this.commonQueryService.getFunctionalExchangeSource(destinationExchange);
+            oldPort = (Feature) this.commonQueryService.getFunctionalExchangeSource(exchange);
+        }
+        var firstChain = this.commonCreationService.createFunctionalChain(root, List.of(exchange));
+        var secondChain = this.commonCreationService.createFunctionalChain(root, List.of(exchange));
+        var unrelatedChain = this.commonCreationService.createFunctionalChain(root, List.of(destinationExchange));
+        var unrelatedPerformances = this.commonQueryService.getInvolvedFunctionPerformances(unrelatedChain);
+        doAnswer(invocation -> this.reconnectExchangeEnd(invocation.getArgument(0), invocation.getArgument(1), true))
+                .when(this.diagramMutationElementService).reconnectSource(any(), any(), any(), any(), any(), any());
+        doAnswer(invocation -> this.reconnectExchangeEnd(invocation.getArgument(0), invocation.getArgument(1), false))
+                .when(this.diagramMutationElementService).reconnectTarget(any(), any(), any(), any(), any(), any());
+
+        if (isSource) {
+            this.reconnectToolServices.reconnectFunctionalExchangeSource(exchange, newPort, oldPort, mock(Node.class), mock(Node.class), new IEditingContext.NoOp(), mock(Diagram.class));
+        } else {
+            this.reconnectToolServices.reconnectFunctionalExchangeTarget(exchange, newPort, oldPort, mock(Node.class), mock(Node.class), new IEditingContext.NoOp(), mock(Diagram.class));
+        }
+
+        var retainedFunction = source;
+        if (isSource) {
+            retainedFunction = target;
+        }
+        assertThat(this.commonQueryService.getInvolvedFunctions(firstChain)).containsExactlyInAnyOrder(retainedFunction, destination);
+        assertThat(this.commonQueryService.getInvolvedFunctions(secondChain)).containsExactlyInAnyOrder(retainedFunction, destination);
+        assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(firstChain)).containsExactly(exchange);
+        assertThat(this.commonQueryService.getInvolvedFunctionPerformances(unrelatedChain)).containsExactlyElementsOf(unrelatedPerformances);
+    }
+
+    private FlowUsage reconnectExchangeEnd(FlowUsage exchange, Feature port, boolean isSource) {
+        var source = (Feature) this.commonQueryService.getFunctionalExchangeSource(exchange);
+        var target = (Feature) this.commonQueryService.getFunctionalExchangeTarget(exchange);
+        if (isSource) {
+            source = port;
+        } else {
+            target = port;
+        }
+        exchange.getOwnedRelationship().removeIf(EndFeatureMembership.class::isInstance);
+        this.metamodelMutationElementService.setConnectorEnds(exchange, source, target, source.getOwner(), target.getOwner(), exchange.getOwner());
+        return exchange;
+    }
 
     @Test
     public void reconnectComponentExchangeShouldUpdateSourceAndTargetPorts() {
@@ -93,7 +154,7 @@ public class TransverseRepresentationReconnectToolServicesTests {
 
     @Disabled("This test will be re-enabled once we use the actual arcadia library for the unit tests")
     @Test
-    public void reconnectFunctionalExchangeShouldUpdateOnlyValidOutToInPorts() {
+    public void reconnectFunctionalExchangeSourceAndTargetShouldUpdateOnlyValidOutToInPorts() {
         var sourceFunction = SysmlFactory.eINSTANCE.createActionUsage();
         var targetFunction = SysmlFactory.eINSTANCE.createActionUsage();
         var sourcePort = this.createFunctionPort(sourceFunction, FeatureDirectionKind.OUT);

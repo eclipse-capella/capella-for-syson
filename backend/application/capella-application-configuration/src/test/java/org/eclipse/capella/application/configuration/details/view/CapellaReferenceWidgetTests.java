@@ -29,6 +29,7 @@ import org.eclipse.capella.application.configuration.details.view.referencewidge
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetHandler;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetPropertiesConverter;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ICapellaReferenceWidgetProvider;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.InvolvedFunctionalExchangesReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizingReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizedReferenceWidgetProvider;
 import org.eclipse.capella.common.view.services.CapellaImagePathsService;
@@ -96,6 +97,8 @@ import org.junit.jupiter.api.Test;
  */
 public class CapellaReferenceWidgetTests {
 
+    private static final String ENABLED_EXPRESSION = "aql:true";
+
     private static final SemanticDataTestFixture SEMANTIC_DATA_TEST_FIXTURE = new SemanticDataTestFixture();
 
     private final IIdentityService identityService = mock(IIdentityService.class);
@@ -131,7 +134,7 @@ public class CapellaReferenceWidgetTests {
         IReadOnlyObjectPredicate readOnly = object -> false;
         var operations = new OperationExecutor(List.of(new ChangeContextOperationHandler()));
         List<ICapellaReferenceWidgetProvider> providers = List.of(new RealizedReferenceWidgetProvider(), new RealizingReferenceWidgetProvider(),
-                new AllocatedFunctionPortsReferenceWidgetProvider(), new AllocatedFunctionalExchangesReferenceWidgetProvider());
+                new AllocatedFunctionPortsReferenceWidgetProvider(), new AllocatedFunctionalExchangesReferenceWidgetProvider(), new InvolvedFunctionalExchangesReferenceWidgetProvider());
         var properties = new CapellaReferenceWidgetPropertiesConverter(this.identityService, readOnly, labels, kinds, providers, new CapellaImagePathsService(labels));
         var behavior = new CapellaReferenceWidgetBehaviorConverter(feedback);
         this.handler = new CapellaReferenceWidgetHandler(this.objectSearchService, this.viewFormDescriptionSearchService, providers);
@@ -168,13 +171,57 @@ public class CapellaReferenceWidgetTests {
     }
 
     @Test
+    public void addRemoveAndClearInvolvedExchangesShouldSynchronizeFunctionPerformances() {
+        var creation = new CommonCreationService();
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var first = creation.createFunction(root);
+        var second = creation.createFunction(root);
+        var third = creation.createFunction(root);
+        var fourth = creation.createFunction(root);
+        var firstExchange = creation.createFunctionalExchange(first, second);
+        var middleExchange = creation.createFunctionalExchange(second, third);
+        var lastExchange = creation.createFunctionalExchange(third, fourth);
+        var chain = creation.createFunctionalChain(root, List.of());
+        when(this.objectSearchService.getObject(this.editingContext, "firstExchange")).thenReturn(Optional.of(firstExchange));
+        when(this.objectSearchService.getObject(this.editingContext, "middleExchange")).thenReturn(Optional.of(middleExchange));
+        when(this.objectSearchService.getObject(this.editingContext, "lastExchange")).thenReturn(Optional.of(lastExchange));
+        when(this.objectSearchService.getObject(this.editingContext, "notAnExchange")).thenReturn(Optional.of(first));
+        var description = this.convert(InvolvedFunctionalExchangesReferenceWidgetProvider.WIDGET_NAME, InvolvedFunctionalExchangesReferenceWidgetProvider.FEATURE_NAME, ENABLED_EXPRESSION);
+        var widget = this.render(description, chain);
+
+        assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("firstExchange", "notAnExchange"))).isInstanceOf(Failure.class);
+        assertThat(this.queryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
+        assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("firstExchange"))).isInstanceOf(Success.class);
+        assertThat(this.queryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second);
+        var retained = this.queryService.getInvolvedFunctionPerformances(chain);
+        assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("firstExchange"))).isInstanceOf(Success.class);
+        assertThat(this.queryService.getInvolvedFunctionPerformances(chain)).containsExactlyElementsOf(retained);
+
+        assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("middleExchange", "lastExchange"))).isInstanceOf(Success.class);
+        assertThat(this.queryService.getInvolvedFunctionalExchanges(chain)).containsExactly(firstExchange, middleExchange, lastExchange);
+        assertThat(this.queryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third, fourth);
+        assertThat(this.queryService.getInvolvedFunctionPerformances(chain)).containsAll(retained).hasSize(4);
+
+        assertThat(this.handler.remove(this.editingContext, this.formDescription, widget, "middleExchange")).isInstanceOf(Success.class);
+        assertThat(this.queryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(first, second, third, fourth);
+        assertThat(this.handler.remove(this.editingContext, this.formDescription, widget, "firstExchange")).isInstanceOf(Success.class);
+        assertThat(this.queryService.getInvolvedFunctions(chain)).containsExactlyInAnyOrder(third, fourth);
+
+        assertThat(this.handler.clear(this.editingContext, this.formDescription, widget)).isInstanceOf(Success.class);
+        assertThat(this.queryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
+        assertThat(this.queryService.getInvolvedFunctionPerformances(chain)).isEmpty();
+        assertThat(this.queryService.getInvolvedFunctions(chain)).isEmpty();
+        assertThat(root.getOwnedElement()).contains(first, second, third, fourth);
+    }
+
+    @Test
     public void addRemoveAndClearShouldMaintainRealizedAndInverseReferences() {
         var realizer = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var realized = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
         var second = new CommonCreationService().createFunction(realized);
         when(this.objectSearchService.getObject(this.editingContext, "first")).thenReturn(Optional.of(realized));
         when(this.objectSearchService.getObject(this.editingContext, "second")).thenReturn(Optional.of(second));
-        var description = this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", "aql:true");
+        var description = this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", ENABLED_EXPRESSION);
         var widget = this.render(description, realizer);
 
         assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("first"))).isInstanceOf(Success.class);
@@ -203,7 +250,7 @@ public class CapellaReferenceWidgetTests {
         when(this.objectSearchService.getObject(this.editingContext, this.identityService.getId(realized))).thenReturn(Optional.of(realized));
         when(this.objectSearchService.getObject(this.editingContext, "second")).thenReturn(Optional.of(second));
         when(this.objectSearchService.getObject(this.editingContext, "third")).thenReturn(Optional.of(third));
-        var widget = this.render(this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", "aql:true"), realizer);
+        var widget = this.render(this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", ENABLED_EXPRESSION), realizer);
 
         assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("second", "third", "second"))).isInstanceOf(Success.class);
         assertThat(this.queryService.getRealized(realizer)).containsExactly(realized, second, third);
@@ -220,7 +267,7 @@ public class CapellaReferenceWidgetTests {
         var function = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var functionPort = creation.createFunctionPort(function, FeatureDirectionKind.IN);
         when(this.objectSearchService.getObject(this.editingContext, "port")).thenReturn(Optional.of(functionPort));
-        var description = this.convert(AllocatedFunctionPortsReferenceWidgetProvider.WIDGET_NAME, AllocatedFunctionPortsReferenceWidgetProvider.FEATURE_NAME, "aql:true");
+        var description = this.convert(AllocatedFunctionPortsReferenceWidgetProvider.WIDGET_NAME, AllocatedFunctionPortsReferenceWidgetProvider.FEATURE_NAME, ENABLED_EXPRESSION);
         var widget = this.render(description, port);
 
         assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("port"))).isInstanceOf(Success.class);
@@ -235,7 +282,7 @@ public class CapellaReferenceWidgetTests {
         var realizer = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var realized = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
         when(this.objectSearchService.getObject(this.editingContext, "valid")).thenReturn(Optional.of(realized));
-        var widget = this.render(this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", "aql:true"), realizer);
+        var widget = this.render(this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", ENABLED_EXPRESSION), realizer);
 
         assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of("valid", "missing"))).isInstanceOf(Failure.class);
         assertThat(this.queryService.getRealized(realizer)).isEmpty();
@@ -247,7 +294,7 @@ public class CapellaReferenceWidgetTests {
         var realizer = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var realized = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
         new CommonUpdateService().setRealized(realizer, realized);
-        var widget = this.render(this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", "aql:true"), realizer);
+        var widget = this.render(this.convert(RealizedReferenceWidgetProvider.WIDGET_NAME, "realized", ENABLED_EXPRESSION), realizer);
 
         assertThat(this.handler.add(this.editingContext, this.formDescription, widget, List.of())).isInstanceOf(Success.class);
         assertThat(this.queryService.getRealized(realizer)).containsExactly(realized);

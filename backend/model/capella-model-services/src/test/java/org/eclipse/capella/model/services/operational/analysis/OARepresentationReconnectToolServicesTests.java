@@ -59,6 +59,8 @@ public class OARepresentationReconnectToolServicesTests extends AbstractSemantic
         var target = this.creationService.createFunction(parent);
         var destination = this.creationService.createFunction(root);
         var interaction = this.creationService.createFunctionalExchange(source, target);
+        var firstChain = this.creationService.createFunctionalChain(root, List.of(interaction));
+        var secondChain = this.creationService.createFunctionalChain(root, List.of(interaction));
         var sourcePort = (Feature) this.queryService.getFunctionalExchangeSource(interaction);
         var targetPort = (Feature) this.queryService.getFunctionalExchangeTarget(interaction);
         var moveService = mock(ISysMLMoveElementService.class);
@@ -79,6 +81,13 @@ public class OARepresentationReconnectToolServicesTests extends AbstractSemantic
         assertThat(interaction.getOwner()).isSameAs(root);
         assertThat(this.queryService.getFunctionalExchangeSource(interaction)).isSameAs(sourcePort);
         assertThat(this.queryService.getFunctionalExchangeTarget(interaction)).isSameAs(targetPort);
+        var retainedFunction = source;
+        if (isSource) {
+            retainedFunction = target;
+        }
+        assertThat(this.queryService.getInvolvedFunctions(firstChain)).containsExactlyInAnyOrder(retainedFunction, destination);
+        assertThat(this.queryService.getInvolvedFunctions(secondChain)).containsExactlyInAnyOrder(retainedFunction, destination);
+        assertThat(this.queryService.getInvolvedFunctionalExchanges(firstChain)).containsExactly(interaction);
     }
 
     @ParameterizedTest
@@ -88,6 +97,8 @@ public class OARepresentationReconnectToolServicesTests extends AbstractSemantic
         var source = this.creationService.createFunction(root);
         var target = this.creationService.createFunction(root);
         var interaction = this.creationService.createFunctionalExchange(source, target);
+        var chain = this.creationService.createFunctionalChain(root, List.of(interaction));
+        var performances = this.queryService.getInvolvedFunctionPerformances(chain);
         var foreignActivity = this.creationService.createFunction(this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement());
         var moveService = mock(ISysMLMoveElementService.class);
         var diagramService = mock(DiagramMutationElementService.class);
@@ -104,6 +115,7 @@ public class OARepresentationReconnectToolServicesTests extends AbstractSemantic
         verifyNoInteractions(moveService, diagramService);
         assertThat(sourcePort.getOwner()).isSameAs(source);
         assertThat(targetPort.getOwner()).isSameAs(target);
+        assertThat(this.queryService.getInvolvedFunctionPerformances(chain)).containsExactlyElementsOf(performances);
     }
 
     @ParameterizedTest

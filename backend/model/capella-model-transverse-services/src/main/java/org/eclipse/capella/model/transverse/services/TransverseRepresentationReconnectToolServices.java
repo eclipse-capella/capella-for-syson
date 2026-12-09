@@ -48,6 +48,8 @@ public class TransverseRepresentationReconnectToolServices {
 
     private final CommonQueryService commonQueryService;
 
+    private final CommonUpdateService commonUpdateService = new CommonUpdateService();
+
     private final IObjectSearchService objectSearchService;
 
     public TransverseRepresentationReconnectToolServices(ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService, IObjectSearchService iObjectSearchService) {
@@ -65,6 +67,7 @@ public class TransverseRepresentationReconnectToolServices {
             Diagram diagram) {
         if (this.isValidFunctionalExchangePort(functionalExchange, newSource, true)) {
             this.diagramMutationElementService.reconnectSource(functionalExchange, newSource, sourceNode, targetNode, editingContext, diagram);
+            this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange).forEach(this.commonUpdateService::synchronizeInvolvedFunctions);
         }
         return newSource;
     }
@@ -76,6 +79,7 @@ public class TransverseRepresentationReconnectToolServices {
             Diagram diagram) {
         if (this.isValidFunctionalExchangePort(functionalExchange, newTarget, false)) {
             this.diagramMutationElementService.reconnectTarget(functionalExchange, newTarget, sourceNode, targetNode, editingContext, diagram);
+            this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange).forEach(this.commonUpdateService::synchronizeInvolvedFunctions);
         }
         return newTarget;
     }

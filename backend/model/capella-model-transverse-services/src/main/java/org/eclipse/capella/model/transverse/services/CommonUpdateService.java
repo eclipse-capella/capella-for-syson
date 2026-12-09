@@ -13,7 +13,10 @@
 package org.eclipse.capella.model.transverse.services;
 
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_DESCRIPTION;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_COMPONENTS;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZATION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.MODELING_METADATA_STATUS_INFO;
@@ -24,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EEnumLiteral;
@@ -254,6 +258,50 @@ public class CommonUpdateService {
         newValues.add(newValue);
         this.deleteReference(usage, attributeName);
         this.createFeatureReference(usage, libraryPrefix, attributeName, newValues, referencedFeatureType);
+    }
+
+    /**
+     * Replaces the involved exchanges through the individual creation API, then synchronizes function performances.
+     * Empty values clear the involvements. Invalid endpoints or an unavailable Arcadia reference leave the model unchanged.
+     */
+    public void updateInvolvedFunctionalExchanges(ActionUsage functionalChain, List<FlowUsage> values) {
+        Optional.ofNullable(functionalChain)
+                .filter(this.commonQueryService::isFunctionalChain)
+                .filter(chain -> values.stream().allMatch(this.commonQueryService::isFunctionalExchange))
+                .filter(chain -> this.utilService.findByNameAndType(chain,
+                        ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, ReferenceUsage.class) != null)
+                .ifPresent(chain -> {
+                    var exchanges = values.stream().distinct().toList();
+                    if (!this.commonQueryService.getInvolvedFunctionalExchanges(chain).equals(exchanges)) {
+                        this.deleteReference(chain, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES);
+                        var creationService = new CommonCreationService();
+                        exchanges.forEach(exchange -> creationService.getOrCreateFunctionalChainExchangeInvolvement(chain, exchange));
+                    }
+                    this.synchronizeInvolvedFunctions(chain);
+                });
+    }
+
+    /**
+     * Synchronizes links to involved functions from the current functional exchanges of a functional chain.
+     * Retained performances preserve their names and sequence links.
+     */
+    public void synchronizeInvolvedFunctions(ActionUsage functionalChain) {
+        Optional.ofNullable(functionalChain)
+                .filter(this.commonQueryService::isFunctionalChain)
+                .filter(chain -> this.utilService.findByNameAndType(chain,
+                        ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_INVOLVED_FUNCTIONS, PerformActionUsage.class) != null)
+                .ifPresent(chain -> {
+                    var functions = this.commonQueryService.getInvolvedFunctionalExchanges(chain).stream()
+                            .flatMap(exchange -> Stream.of(this.commonQueryService.getFunctionalExchangeSourceFunction(exchange), this.commonQueryService.getFunctionalExchangeTargetFunction(exchange)))
+                            .filter(Objects::nonNull)
+                            .distinct()
+                            .toList();
+                    this.commonQueryService.getInvolvedFunctionPerformances(chain).stream()
+                            .filter(performance -> this.commonQueryService.getPerformedAction(performance).filter(functions::contains).isEmpty())
+                            .forEach(this.commonDeletionService::deleteReferenceUsage);
+                    var creationService = new CommonCreationService();
+                    functions.forEach(function -> creationService.getOrCreateFunctionalChainFunctionInvolvement(chain, function));
+                });
     }
 
     private LiteralBoolean createLiteralBooleanAttribute(Usage usage, String prefix, String attributeName) {
