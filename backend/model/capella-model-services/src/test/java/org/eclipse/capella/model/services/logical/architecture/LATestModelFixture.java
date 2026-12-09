@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EPackage;
@@ -202,6 +203,12 @@ class LATestModelFixture {
             featureValue.getOwnedRelatedElement().add(featureReferenceExpression);
             referenceUsage.getOwnedRelationship().add(featureValue);
         }
+        var chainDefinition = this.getOrCreateActionDefinition(this.getRoot(functionalChain), CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN);
+        if (chainDefinition.getOwnedFeature().stream().noneMatch(feature -> CommonQueryService.ARCADIA_INVOLVED_FUNCTIONS.equals(feature.getDeclaredName()))) {
+            var role = this.addOwnedElement(chainDefinition, SysmlFactory.eINSTANCE.createPerformActionUsage());
+            role.setDeclaredName(CommonQueryService.ARCADIA_INVOLVED_FUNCTIONS);
+        }
+        new CommonUpdateService().synchronizeInvolvedFunctions(functionalChain);
     }
 
     EditingContext createEditingContext(Resource resource, String contextIdSeed) {

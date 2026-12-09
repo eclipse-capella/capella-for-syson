@@ -28,15 +28,18 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_COMPONENTS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_INVOLVED_FUNCTIONS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_ACTOR;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.PATH_SEPARATOR;
 
 import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
+import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
@@ -49,7 +52,9 @@ import org.eclipse.syson.sysml.Namespace;
 import org.eclipse.syson.sysml.OccurrenceUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.PortUsage;
+import org.eclipse.syson.sysml.ReferenceUsage;
 import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -396,11 +401,63 @@ public class CommonCreationService {
             this.metamodelMutationElementService.initialize(actionUsage);
             this.commonNamingService.setElementDefaultDeclaredName(actionUsage, ARCADIA_FUNCTIONAL_CHAIN);
             if (commonAncestor.isPresent()) {
-                this.commonUpdateService.setArcadiaReferenceFeature(actionUsage, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, selectedObjects,
-                        SysmlPackage.eINSTANCE.getReferenceUsage().getName());
+                this.commonUpdateService.updateInvolvedFunctionalExchanges(actionUsage,
+                        selectedObjects.stream().filter(FlowUsage.class::isInstance).map(FlowUsage.class::cast).toList());
             }
         }
         return actionUsage;
+    }
+
+    /**
+     * Adds one exchange involvement and its endpoint function performances without duplicating existing involvements.
+     * Invalid endpoints or a missing library reference leave the chain unchanged. Returns the chain for convenience.
+     */
+    public ActionUsage getOrCreateFunctionalChainExchangeInvolvement(ActionUsage functionalChain, FlowUsage exchange) {
+        Optional.ofNullable(functionalChain)
+                .filter(this.commonQueryService::isFunctionalChain)
+                .filter(chain -> this.commonQueryService.isFunctionalExchange(exchange))
+                .filter(chain -> new UtilService().findByNameAndType(chain,
+                        ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, ReferenceUsage.class) != null)
+                .ifPresent(chain -> {
+                    Optional.of(exchange)
+                            .filter(value -> !this.commonQueryService.getInvolvedFunctionalExchanges(chain).contains(value))
+                            .ifPresent(value -> this.commonUpdateService.addFeatureReferenceValue(chain, ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN,
+                                    ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES, value, SysmlPackage.eINSTANCE.getReferenceUsage()));
+                    Optional.ofNullable(this.commonQueryService.getFunctionalExchangeSourceFunction(exchange))
+                            .ifPresent(function -> this.getOrCreateFunctionalChainFunctionInvolvement(chain, function));
+                    Optional.ofNullable(this.commonQueryService.getFunctionalExchangeTargetFunction(exchange))
+                            .ifPresent(function -> this.getOrCreateFunctionalChainFunctionInvolvement(chain, function));
+                });
+        return functionalChain;
+    }
+
+    /**
+     * Creates or returns the functional chain performance of one existing function, without changing exchange involvements.
+     * Returns an empty Optional for invalid endpoints or when the Arcadia involvedFunctions role is unavailable.
+     */
+    public Optional<PerformActionUsage> getOrCreateFunctionalChainFunctionInvolvement(ActionUsage functionalChain, ActionUsage function) {
+        return Optional.ofNullable(functionalChain)
+                .filter(this.commonQueryService::isFunctionalChain)
+                .filter(chain -> this.commonQueryService.isFunction(function))
+                .flatMap(chain -> this.commonQueryService.getInvolvedFunctionPerformances(chain).stream()
+                        .filter(existing -> this.commonQueryService.getPerformedAction(existing).filter(performed -> performed == function).isPresent())
+                        .findFirst()
+                        .or(() -> Optional.ofNullable(new UtilService().findByNameAndType(chain,
+                                        ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_INVOLVED_FUNCTIONS, PerformActionUsage.class))
+                                .map(role -> this.createFunctionPerformance(chain, function, role))));
+    }
+
+    public PerformActionUsage createFunctionPerformance(ActionUsage functionalChain, ActionUsage function, PerformActionUsage role) {
+        var performance = SysmlFactory.eINSTANCE.createPerformActionUsage();
+        this.metamodelMutationElementService.addChildInParent(functionalChain, performance);
+        var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+        reference.setReferencedFeature(function);
+        performance.getOwnedRelationship().add(reference);
+        var subsetting = SysmlFactory.eINSTANCE.createSubsetting();
+        subsetting.setSubsettedFeature(role);
+        subsetting.setSubsettingFeature(performance);
+        performance.getOwnedRelationship().add(subsetting);
+        return performance;
     }
 
     private Optional<PartUsage> findAllocatingComponent(Element parent) {

@@ -355,6 +355,7 @@ public abstract class AbstractCapellaCodingRulesTests extends AbstractCodingRule
                 transverseServiceClasses.get("org.eclipse.capella.model.transverse.services.CommonMoveService"),
                 transverseServiceClasses.get("org.eclipse.capella.model.transverse.services.CommonUpdateService"),
                 transverseServiceClasses.get("org.eclipse.capella.model.transverse.services.CommonDeletionService"),
+                transverseServiceClasses.get("org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices"),
                 transverseServiceClasses.get("org.eclipse.capella.model.transverse.services.CommonNamingService")),
                 Stream.concat(
                         perspectiveSpecificServiceJavaClasses,

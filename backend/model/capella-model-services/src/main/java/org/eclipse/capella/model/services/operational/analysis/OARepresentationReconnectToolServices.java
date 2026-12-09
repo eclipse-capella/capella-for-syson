@@ -16,6 +16,7 @@ import java.util.Objects;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
@@ -38,6 +39,8 @@ public class OARepresentationReconnectToolServices {
     private final DiagramMutationElementService diagramMutationElementService;
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
+
+    private final CommonUpdateService commonUpdateService = new CommonUpdateService();
 
     private final OAQueryService oaQueryService = new OAQueryService();
 
@@ -83,6 +86,7 @@ public class OARepresentationReconnectToolServices {
                     } else {
                         this.diagramMutationElementService.reconnectTarget(functionalExchange, port, null, null, editingContext, diagram);
                     }
+                    this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange).forEach(this.commonUpdateService::synchronizeInvolvedFunctions);
                 }
             }
         }
