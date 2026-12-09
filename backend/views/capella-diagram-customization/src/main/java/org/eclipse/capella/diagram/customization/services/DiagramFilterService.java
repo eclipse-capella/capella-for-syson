@@ -116,14 +116,6 @@ public class DiagramFilterService implements IDiagramFilterService {
     }
 
     @Override
-    public void initializeFilterStates(IEditingContext editingContext, String representationId) {
-        Map<String, Boolean> states = this.filterStates.computeIfAbsent(representationId, key -> new ConcurrentHashMap<>());
-        this.getAvailableFilters(editingContext, representationId)
-                .forEach(filter ->
-                    states.putIfAbsent(filter.getId(), filter.getInitialState()));
-    }
-
-    @Override
     public void cleanDiagramFilters(String representationId) {
         this.filterStates.remove(representationId);
     }

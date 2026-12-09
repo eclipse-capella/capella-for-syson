@@ -30,9 +30,9 @@ import org.eclipse.capella.GivenCapellaServer;
 import org.eclipse.capella.ToolTester;
 import org.eclipse.capella.diagram.customization.dto.SetDiagramFilterStateInput;
 import org.eclipse.capella.diagram.customization.dto.SetDiagramFilterStateSuccessPayload;
+import org.eclipse.capella.diagram.customization.filters.ShowActivitiesDiagramFilter;
 import org.eclipse.capella.diagram.customization.filters.ShowFunctionsDiagramFilter;
 import org.eclipse.capella.tests.graphql.RepresentationMetadataDiagramFiltersQueryRunner;
-import org.eclipse.capella.diagram.customization.filters.ShowActivitiesDiagramFilter;
 import org.eclipse.capella.tests.graphql.SetDiagramFilterStateMutationRunner;
 import org.eclipse.sirius.components.collaborative.diagrams.dto.DiagramEventInput;
 import org.eclipse.sirius.components.diagrams.ViewModifier;
@@ -45,6 +45,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
 import reactor.test.StepVerifier;
 
 /**
@@ -77,7 +79,7 @@ public class SetDiagramFilterStateIntegrationTest extends AbstractIntegrationTes
     }
 
     @Test
-    @DisplayName("GIVEN a LAB diagram containing a function, WHEN the Show Functions filter is deactivated, THEN the function is hidden")
+    @DisplayName("GIVEN a LAB diagram, WHEN the filter is deactivated, THEN the functions are hidden in all subscriptions")
     public void deactivateLABShowFunctionsDiagramFilter() {
         String representationId = CapellaProjectData.GraphicalIds.LAB_LOGICAL_ARCHITECTURE_BLANK_DIAGRAM_ID;
         String filterId = ShowFunctionsDiagramFilter.ID;
@@ -114,7 +116,6 @@ public class SetDiagramFilterStateIntegrationTest extends AbstractIntegrationTes
         });
 
         Runnable deactivateFilter = () -> {
-            assertThat(this.getDiagramFilterState(representationId, filterId)).isTrue();
             var input = new SetDiagramFilterStateInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, representationId, filterId, false);
             var result = this.setDiagramFilterStateMutationRunner.run(input).data();
 
@@ -129,14 +130,23 @@ public class SetDiagramFilterStateIntegrationTest extends AbstractIntegrationTes
             assertThat(functionNode.getState()).isEqualTo(ViewModifier.Hidden);
         });
 
-        StepVerifier.create(diagramEvents)
+        var secondSubscriptionReady = Sinks.<Void>empty();
+        var secondDiagramEventInput = new DiagramEventInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, representationId);
+        var secondDiagramEvents = Flux.defer(() -> this.diagramEventSubscriptionRunner.run(secondDiagramEventInput).flux())
+                .delaySubscription(secondSubscriptionReady.asMono());
+
+        StepVerifier.create(Flux.merge(diagramEvents, secondDiagramEvents))
                 .consumeNextWith(initialDiagramConsumer)
+                .then(() -> assertThat(this.getDiagramFilterState(representationId, filterId)).isTrue())
                 .then(createComponent)
                 .consumeNextWith(componentCreationConsumer)
                 .then(createFunction)
                 .consumeNextWith(functionCreationConsumer)
                 .then(deactivateFilter)
                 .consumeNextWith(hiddenFunctionConsumer)
+                .then(secondSubscriptionReady::tryEmitEmpty)
+                .consumeNextWith(hiddenFunctionConsumer)
+                .then(() -> assertThat(this.getDiagramFilterState(representationId, filterId)).isFalse())
                 .thenCancel()
                 .verify(Duration.ofSeconds(10));
     }

@@ -31,8 +31,6 @@ public interface IDiagramFilterService {
 
     void setDiagramFilterState(IEditingContext editingContext, DiagramContext diagramContext, String diagramFilterId, boolean state);
 
-    void initializeFilterStates(IEditingContext editingContext, String representationId);
-
     void cleanDiagramFilters(String representationId);
 
     /**
@@ -56,9 +54,6 @@ public interface IDiagramFilterService {
         public void setDiagramFilterState(IEditingContext editingContext, DiagramContext diagramContext, String diagramFilterId, boolean state) {
 
         }
-
-        @Override
-        public void initializeFilterStates(IEditingContext editingContext, String representationId) { }
 
         @Override
         public void cleanDiagramFilters(String representationId) { }

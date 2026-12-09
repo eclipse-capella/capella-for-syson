@@ -50,6 +50,7 @@ Requirements use native SysML `RequirementUsage` elements; `CommonQueryService#i
 - https://github.com/eclipse-capella/capella-for-syson/issues/251[#251] [fix] Disable the `isActor` checkbox in the Details view for System Analysis actors.
 - https://github.com/eclipse-capella/capella-for-syson/issues/250[#250] [sab] Remove component creation features from the SA perspective.
 This includes the _New Component_ tool from the SAB diagram as well as the corresponding node description, and the _Component_ entry from the contextual menu in the explorer.
+- https://github.com/eclipse-capella/capella-for-syson/issues/487[#487] [fix] Avoid reloading the editing context when opening a diagram.
 
 === New Features
 
