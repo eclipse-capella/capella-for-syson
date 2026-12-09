@@ -45,6 +45,12 @@
             <version>2026.11.6</version>
         </dependency>
         <dependency>
+            <groupId>org.eclipse.capella</groupId>
+            <artifactId>capella-tests</artifactId>
+            <version>2026.11.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.eclipse.sirius</groupId>
             <artifactId>sirius-components-tests</artifactId>
             <version>${sirius.web.version}</version>
