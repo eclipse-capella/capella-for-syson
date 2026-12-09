@@ -132,6 +132,21 @@ public class CreateCapellaRepresentationIntegrationTest extends AbstractIntegrat
                 .verify(Duration.ofSeconds(10));
     }
 
+    @Test
+    public void createPABRepresentationShouldOpenAnEmptyDiagramOnPhysicalArchitectureStructure() {
+        var representationId = this.assertRepresentationCreation("PAB", "PAB - Physical Architecture Blank");
+        var input = new DiagramEventInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, representationId);
+
+        StepVerifier.create(this.diagramEventSubscriptionRunner.run(input).flux())
+                .consumeNextWith(assertRefreshedDiagramThat(diagram -> {
+                    assertThat(diagram.getTargetObjectId()).isEqualTo(CapellaProjectData.SemanticIds.STRUCTURE_PAC_ID_4);
+                    assertThat(diagram.getNodes()).isEmpty();
+                    assertThat(diagram.getEdges()).isEmpty();
+                }))
+                .thenCancel()
+                .verify(Duration.ofSeconds(10));
+    }
+
     private String assertRepresentationCreation(String descriptionId, String expectedLabel) {
         var input = new CreateCapellaRepresentationInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, descriptionId);
         var result = this.createCapellaRepresentationMutationRunner.run(input).data();

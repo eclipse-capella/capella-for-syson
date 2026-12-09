@@ -80,7 +80,11 @@ const perspectives = [
     label: 'Logical Architecture',
     diagrams: [{ id: 'LAB', label: 'Logical Architecture Blank' }],
   },
-  { id: 'PA', label: 'Physical Architecture', diagrams: [] },
+  {
+    id: 'PA',
+    label: 'Physical Architecture',
+    diagrams: [{ id: 'PAB', label: 'Physical Architecture Blank' }],
+  },
 ];
 
 const createCapellaRepresentationMutation = gql`
