@@ -182,6 +182,64 @@ public class ElementCreationTests extends AbstractSemanticTests {
     }
 
     @Test
+    public void createFunctionalChainInvolvementShouldCreateDistinctPerformancesOfExistingChain() {
+        for (var perspective : List.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective())) {
+            var root = perspective.getFunctionsPackage().getRootFunction().getElement();
+            var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+            var referencedChain = this.commonCreationService.createFunctionalChain(root, List.of());
+
+            var performance = this.commonCreationService.createFunctionalChainInvolvement(chain, referencedChain);
+
+            assertThat(performance).isNotNull();
+            assertThat(performance.getOwner()).isSameAs(chain);
+            assertThat(performance.getOwnedReferenceSubsetting().getReferencedFeature()).isSameAs(referencedChain);
+            assertThat(this.commonQueryService.getPerformedAction(performance)).contains(referencedChain);
+            assertThat(performance.getOwnedRelationship().stream()
+                    .filter(Subsetting.class::isInstance)
+                    .map(Subsetting.class::cast)
+                    .map(Subsetting::getSubsettedFeature))
+                    .anySatisfy(role -> assertThat(role.getQualifiedName()).isEqualTo("Arcadia::FunctionalChain::referencedFunctionalChains"));
+            var secondPerformance = this.commonCreationService.createFunctionalChainInvolvement(chain, referencedChain);
+            assertThat(secondPerformance).isNotNull().isNotSameAs(performance);
+            assertThat(this.commonQueryService.getPerformedAction(secondPerformance)).contains(referencedChain);
+            assertThat(chain.getOwnedFeature()).containsExactly(performance, secondPerformance);
+            assertThat(referencedChain.getOwner()).isSameAs(root);
+            assertThat(this.commonQueryService.getInvolvedFunctions(chain)).isEmpty();
+            assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
+        }
+    }
+
+    @Test
+    public void createFunctionalChainInvolvementShouldRejectInvalidEndpoints() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var originalRelationships = List.copyOf(chain.getOwnedRelationship());
+
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(chain, root)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(root, chain)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(null, chain)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(chain, null)).isNull();
+        assertThat(chain.getOwnedRelationship()).containsExactlyElementsOf(originalRelationships);
+    }
+
+    @Test
+    public void createFunctionalChainInvolvementShouldRejectDirectAndIndirectCycles() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var first = this.commonCreationService.createFunctionalChain(root, List.of());
+        var second = this.commonCreationService.createFunctionalChain(root, List.of());
+        var third = this.commonCreationService.createFunctionalChain(root, List.of());
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(first, second)).isNotNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(second, third)).isNotNull();
+        var originalRelationships = List.copyOf(third.getOwnedRelationship());
+
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(third, third)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(second, first)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainInvolvement(third, first)).isNull();
+        assertThat(third.getOwnedRelationship()).containsExactlyElementsOf(originalRelationships);
+    }
+
+    @Test
     public void createCapabilityInvolvementShouldSupportMissionsAndCapabilitiesWithoutDuplicates() {
         var context = this.capellaModel.getSystemAnalysisPerspective().getElement();
         var mission = this.commonCreationService.createMission(context);
