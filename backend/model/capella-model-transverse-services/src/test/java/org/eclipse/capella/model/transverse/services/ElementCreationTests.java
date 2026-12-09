@@ -670,4 +670,34 @@ public class ElementCreationTests extends AbstractSemanticTests {
         assertThat(generalization.getSubsettedFeature()).isSameAs(targetCapability);
     }
 
+    @Test
+    public void createFunctionalChainInvolvementShouldCreateDistinctPerformancesOfExistingChain() {
+        for (var perspective : List.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective())) {
+            var root = perspective.getFunctionsPackage().getRootFunction().getElement();
+            var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+            var referencedChain = this.commonCreationService.createFunctionalChain(root, List.of());
+
+            var performance = this.commonCreationService.createFunctionalChainInvolvement(chain, referencedChain);
+
+            assertThat(performance).isNotNull();
+            assertThat(performance.getOwner()).isSameAs(chain);
+            assertThat(performance.getOwnedReferenceSubsetting().getReferencedFeature()).isSameAs(referencedChain);
+            assertThat(this.commonQueryService.getPerformedAction(performance)).contains(referencedChain);
+            assertThat(performance.getOwnedRelationship().stream()
+                    .filter(Subsetting.class::isInstance)
+                    .map(Subsetting.class::cast)
+                    .map(Subsetting::getSubsettedFeature))
+                            .anySatisfy(role -> assertThat(role.getQualifiedName())
+                                    .isEqualTo(CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN + CommonQueryService.PATH_SEPARATOR
+                                            + CommonQueryService.ARCADIA_REFERENCED_FUNCTIONAL_CHAINS));
+            var secondPerformance = this.commonCreationService.createFunctionalChainInvolvement(chain, referencedChain);
+            assertThat(secondPerformance).isNotNull().isNotSameAs(performance);
+            assertThat(this.commonQueryService.getPerformedAction(secondPerformance)).contains(referencedChain);
+            assertThat(chain.getOwnedFeature()).containsExactly(performance, secondPerformance);
+            assertThat(referencedChain.getOwner()).isSameAs(root);
+            assertThat(this.commonQueryService.getInvolvedFunctions(chain)).isEmpty();
+            assertThat(this.commonQueryService.getInvolvedFunctionalExchanges(chain)).isEmpty();
+        }
+    }
 }
