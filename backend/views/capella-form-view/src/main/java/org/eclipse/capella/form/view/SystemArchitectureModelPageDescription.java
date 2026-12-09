@@ -12,11 +12,17 @@
  *******************************************************************************/
 package org.eclipse.capella.form.view;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+
 import org.eclipse.capella.form.view.util.CapellaViewFormService;
 import org.eclipse.capella.form.view.util.WidgetDescriptionBuilderHelper;
 import org.eclipse.sirius.components.core.api.IIdentityService;
-import org.eclipse.sirius.components.forms.ContainerBorderStyle;
 import org.eclipse.sirius.components.forms.ContainerBorderLineStyle;
+import org.eclipse.sirius.components.forms.ContainerBorderStyle;
 import org.eclipse.sirius.components.forms.FlexDirection;
 import org.eclipse.sirius.components.forms.GroupDisplayMode;
 import org.eclipse.sirius.components.forms.WidgetIdProvider;
@@ -27,12 +33,6 @@ import org.eclipse.sirius.components.forms.description.LabelDescription;
 import org.eclipse.sirius.components.forms.description.PageDescription;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.springframework.stereotype.Service;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.function.Function;
 
 /**
  * Used to provide the page description for the information displayed in the form.
@@ -85,7 +85,7 @@ public class SystemArchitectureModelPageDescription {
                 .orElse(null);
     }
 
-    PageDescription getSystemArchitectureModelPageDescription() {
+    public PageDescription getSystemArchitectureModelPageDescription() {
 
         GroupDescription getModelSystemArchitectureLabelGroup = GroupDescription.newGroupDescription(MODEL_SYSTEM_ARCHITECTURE_LABEL_ID)
                 .idProvider(variableManager -> MODEL_SYSTEM_ARCHITECTURE_LABEL_ID)

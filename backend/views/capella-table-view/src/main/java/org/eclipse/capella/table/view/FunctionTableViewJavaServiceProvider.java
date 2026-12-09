@@ -18,7 +18,6 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
-import org.eclipse.syson.services.DeleteService;
 import org.eclipse.syson.services.LabelService;
 import org.springframework.stereotype.Service;
 
@@ -38,8 +37,7 @@ public class FunctionTableViewJavaServiceProvider implements IJavaServiceProvide
                         FunctionTableRepresentationDescriptionProvider.DESCRIPTION_NAME.equals(desc.getName()))
                 .findFirst();
         if (optDescription.isPresent()) {
-            return List.of(DeleteService.class,
-                    LabelService.class,
+            return List.of(LabelService.class,
                     CommonQueryService.class,
                     CommonUpdateService.class);
         }

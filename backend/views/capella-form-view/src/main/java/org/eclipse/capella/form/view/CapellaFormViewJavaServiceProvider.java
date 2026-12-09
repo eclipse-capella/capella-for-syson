@@ -24,7 +24,6 @@ import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
 import org.eclipse.syson.diagram.services.aql.DiagramMutationAQLService;
 import org.eclipse.syson.diagram.services.aql.DiagramQueryAQLService;
-import org.eclipse.syson.services.DeleteService;
 import org.eclipse.syson.services.LabelService;
 import org.eclipse.syson.tree.services.aql.TreeQueryAQLService;
 import org.springframework.stereotype.Service;
@@ -53,8 +52,7 @@ public class CapellaFormViewJavaServiceProvider implements IJavaServiceProvider 
                         CapellaFormRepresentationDescriptionProvider.DESCRIPTION_NAME.equals(desc.getName()))
                 .findFirst();
         if (optDescription.isPresent()) {
-            return List.of(DeleteService.class,
-                    LabelService.class,
+            return List.of(LabelService.class,
                     LAQueryService.class,
                     LAMutationService.class,
                     LARepresentationQueryService.class,
