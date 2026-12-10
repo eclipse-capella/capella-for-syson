@@ -34,6 +34,8 @@ public class OARepresentationQueryService {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
+    private final OAQueryService oaQueryService = new OAQueryService();
+
     private final IIdentityService identityService;
 
     public OARepresentationQueryService(IIdentityService identityService) {
@@ -51,7 +53,7 @@ public class OARepresentationQueryService {
             component = this.commonQueryService.getAllocatingComponent(activity);
         }
         return component.map(part -> this.commonQueryService.getAllocatedFunctions(part).stream()
-                .filter(this.commonQueryService::isOperationalActivity)
+                .filter(this.oaQueryService::isOperationalActivity)
                 .filter(activity -> this.getActivityParent(activity, part, diagramContext) == container)
                 .distinct().toList()).orElse(List.of());
     }

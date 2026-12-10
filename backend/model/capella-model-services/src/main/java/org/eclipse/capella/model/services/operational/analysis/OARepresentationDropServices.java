@@ -62,6 +62,8 @@ public class OARepresentationDropServices {
 
     private final CommonQueryService commonQueryService;
 
+    private final OAQueryService oaQueryService;
+
     private final IIdentityService identityService;
 
     private final IObjectSearchService objectSearchService;
@@ -79,6 +81,7 @@ public class OARepresentationDropServices {
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.moveService = Objects.requireNonNull(moveService);
         this.commonQueryService = new CommonQueryService();
+        this.oaQueryService = new OAQueryService();
         this.identityService = Objects.requireNonNull(identityService);
         this.representationQueryService = new OARepresentationQueryService(identityService);
         this.objectSearchService = Objects.requireNonNull(objectSearchService);
@@ -93,7 +96,7 @@ public class OARepresentationDropServices {
             if (this.commonQueryService.isComponent(droppedElement)) {
                 this.droppedComponentIntoComponentCase(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
             } else if (droppedElement instanceof ActionUsage activity && targetElement instanceof PartUsage targetComponent
-                    && this.commonQueryService.isOperationalActivity(activity) && this.isOperationalComponent(targetComponent)) {
+                    && this.oaQueryService.isOperationalActivity(activity) && this.isOperationalComponent(targetComponent)) {
                 this.dropActivityIntoComponent(activity, droppedNode, targetComponent, targetNode, editingContext, diagramContext, convertedNodes);
             }
         }
@@ -102,7 +105,7 @@ public class OARepresentationDropServices {
 
     public Element dropIntoActivityFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (droppedElement != targetElement && this.commonQueryService.isOperationalActivity(droppedElement) && this.commonQueryService.isOperationalActivity(targetElement)) {
+        if (droppedElement != targetElement && this.oaQueryService.isOperationalActivity(droppedElement) && this.oaQueryService.isOperationalActivity(targetElement)) {
             this.commonQueryService.getAllocatingComponent((ActionUsage) targetElement)
                     .filter(this::isOperationalComponent).ifPresent(targetComponent -> {
                         var previousOwner = droppedElement.getOwner();
@@ -135,10 +138,10 @@ public class OARepresentationDropServices {
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (droppedElement instanceof RequirementUsage requirement && !this.commonQueryService.isInPerspective(requirement, ArcadiaEngineeringPerspective.OperationalAnalysis)) {
             LOGGER.atWarn().log("Ignoring drop of requirement {} outside Operational Analysis perspective", requirement.getElementId());
-        } else if (droppedElement instanceof ActionUsage activity && this.commonQueryService.isOperationalActivity(activity)) {
+        } else if (droppedElement instanceof ActionUsage activity && this.oaQueryService.isOperationalActivity(activity)) {
             if (this.objectSearchService.getObject(editingContext, diagramContext.diagram().getTargetObjectId())
                     .filter(ActionUsage.class::isInstance)
-                    .filter(object -> this.commonQueryService.isOperationalActivity((ActionUsage) object))
+                    .filter(object -> this.oaQueryService.isOperationalActivity((ActionUsage) object))
                     .isPresent()) {
                 this.createActivityViewUnderDisplayedParent(activity, selectedNode, editingContext, diagramContext, convertedNodes);
                 return droppedElement;
@@ -192,7 +195,7 @@ public class OARepresentationDropServices {
     private boolean dropActivityIntoComponent(ActionUsage activity, Node droppedNode, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var hierarchy = new ArrayList<>(List.of(activity));
-        hierarchy.addAll(this.commonQueryService.getDescendants(activity, this.commonQueryService::isOperationalActivity).stream()
+        hierarchy.addAll(this.commonQueryService.getDescendants(activity, this.oaQueryService::isOperationalActivity).stream()
                 .map(ActionUsage.class::cast).toList());
         var components = new ArrayList<>(this.commonQueryService.getComponents(activity));
         if (!components.contains(targetComponent)) {

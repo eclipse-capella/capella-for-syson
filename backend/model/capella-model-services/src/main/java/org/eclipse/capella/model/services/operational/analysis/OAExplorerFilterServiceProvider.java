@@ -29,10 +29,12 @@ public class OAExplorerFilterServiceProvider implements IExplorerFilterServicePr
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
+    private final OAQueryService oaQueryService = new OAQueryService();
+
     @Override
     public Predicate<Object> getFilter() {
         return object -> !(object instanceof Usage usage
                 && this.commonQueryService.isFunctionPort(usage)
-                && this.commonQueryService.isOperationalActivity(usage.getOwningUsage()));
+                && this.oaQueryService.isOperationalActivity(usage.getOwningUsage()));
     }
 }
