@@ -20,6 +20,7 @@ import {
 } from '@eclipse-capella/capella-for-syson-components';
 import {
   ExtensionRegistry,
+  representationFactoryExtensionPoint,
   workbenchMainAreaExtensionPoint,
   WorkbenchViewContribution,
   workbenchViewContributionExtensionPoint,
@@ -37,10 +38,14 @@ import {
 } from '@eclipse-sirius/sirius-components-omnibox';
 import {
   GQLTool,
+  paletteToolExtensionPoint,
   PaletteToolOverriddenContributionProps,
   paletteToolOverrideExtensionPoint,
 } from '@eclipse-sirius/sirius-components-palette';
-import { TREE_REPRESENTATION_KIND } from '@eclipse-sirius/sirius-components-trees';
+import {
+  TREE_REPRESENTATION_KIND,
+  treeItemContextMenuEntryOverrideExtensionPoint,
+} from '@eclipse-sirius/sirius-components-trees';
 import {
   ApolloClientOptionsConfigurer,
   apolloClientOptionsConfigurersExtensionPoint,
@@ -54,6 +59,7 @@ import {
   SiriusWebApplication,
 } from '@eclipse-sirius/sirius-web-application';
 import {
+  cleanupTextualDrafts,
   ExpressionPropertySection,
   InsertTextualSysMLv2ExplorerToolOverriddenContribution,
   PublishProjectSysMLContentsAsLibraryCommand,
@@ -78,6 +84,12 @@ import { createRoot } from 'react-dom/client';
 import { httpOrigin, wsOrigin } from './core/URL';
 import { CapellaFooter } from './extensions/CapellaFooter';
 import { CapellaNavigationBarIcon } from './extensions/CapellaNavigationBarIcon';
+import {
+  textualEditorContextMenuOverrides,
+  textualEditorPaletteOverrides,
+  textualEditorPaletteTools,
+  textualEditorRepresentationFactories,
+} from './extensions/TextualEditorContributions';
 import './fonts.css';
 import './ReactFlow.css';
 import { capellaTheme } from './theme/capellaTheme';
@@ -89,6 +101,21 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 const extensionRegistry: ExtensionRegistry = new ExtensionRegistry();
+
+extensionRegistry.putData(representationFactoryExtensionPoint, {
+  identifier: 'syson_textualViewRepresentation',
+  data: textualEditorRepresentationFactories,
+});
+
+extensionRegistry.putData(paletteToolExtensionPoint, {
+  identifier: `syson_${paletteToolExtensionPoint.identifier}`,
+  data: textualEditorPaletteTools,
+});
+
+extensionRegistry.putData(treeItemContextMenuEntryOverrideExtensionPoint, {
+  identifier: `syson_${treeItemContextMenuEntryOverrideExtensionPoint.identifier}`,
+  data: textualEditorContextMenuOverrides,
+});
 
 extensionRegistry.addComponent(footerExtensionPoint, {
   identifier: `capella_${footerExtensionPoint.identifier}`,
@@ -151,6 +178,7 @@ extensionRegistry.addComponent(navigationBarMenuIconExtensionPoint, {
 });
 
 const paletteToolOverriddenContributions: PaletteToolOverriddenContributionProps[] = [
+  ...textualEditorPaletteOverrides,
   {
     canHandle: (representationDescriptionId: string, tool: GQLTool) => {
       return representationDescriptionId === TREE_REPRESENTATION_KIND && tool.id === 'newObjectsFromText';
@@ -236,6 +264,10 @@ const nodeTypeRegistry: NodeTypeRegistry = {
     <NodeTypeContribution component={SysMLViewFrameNode} type={'sysMLViewFrameNode'} />,
   ],
 };
+
+void cleanupTextualDrafts().catch(() => {
+  // The application can start even when browser storage is unavailable.
+});
 
 const container = document.getElementById('root');
 const root = createRoot(container!);

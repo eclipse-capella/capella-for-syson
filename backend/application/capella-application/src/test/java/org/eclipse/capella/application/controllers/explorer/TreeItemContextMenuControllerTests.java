@@ -23,16 +23,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import org.eclipse.capella.AbstractIntegrationTests;
+import org.eclipse.capella.CapellaProjectData;
 import org.eclipse.capella.GivenCapellaServer;
 import org.eclipse.capella.application.configuration.explorer.CapellaExplorerTreeItemContextMenuEntryProvider;
 import org.eclipse.capella.application.configuration.explorer.CapellaTreeViewDescriptionProvider;
-import org.eclipse.capella.CapellaProjectData;
 import org.eclipse.sirius.components.trees.tests.graphql.TreeItemPaletteExecutor;
 import org.eclipse.sirius.web.application.views.explorer.ExplorerEventInput;
 import org.eclipse.sirius.web.application.views.explorer.services.ExplorerTreeItemContextMenuEntryProvider;
 import org.eclipse.sirius.web.tests.services.api.IGivenInitialServerState;
 import org.eclipse.sirius.web.tests.services.explorer.ExplorerEventSubscriptionRunner;
 import org.eclipse.sirius.web.tests.services.representation.RepresentationIdBuilder;
+import org.eclipse.syson.tree.explorer.view.menu.context.SysONExplorerTreeItemContextMenuEntryProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -88,6 +89,7 @@ public class TreeItemContextMenuControllerTests extends AbstractIntegrationTests
                     .hasPaletteEntriesIds(entries -> assertThat(entries)
                             .contains(
                                     ExplorerTreeItemContextMenuEntryProvider.NEW_ROOT_OBJECT,
+                                    SysONExplorerTreeItemContextMenuEntryProvider.OPEN_TEXTUAL_EDITOR_MENU_ENTRY_CONTRIBUTION_ID,
                                     ExplorerTreeItemContextMenuEntryProvider.DOWNLOAD_DOCUMENT,
                                     ExplorerTreeItemContextMenuEntryProvider.EXPAND_ALL
                             ));

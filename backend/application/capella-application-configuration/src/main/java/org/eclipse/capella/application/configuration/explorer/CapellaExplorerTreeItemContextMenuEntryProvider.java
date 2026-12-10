@@ -40,6 +40,8 @@ import org.eclipse.sirius.web.domain.boundedcontexts.semanticdata.services.api.I
 import org.eclipse.sirius.web.library.domain.Library;
 import org.eclipse.sirius.web.library.domain.LibraryId;
 import org.eclipse.sirius.web.library.domain.services.api.ILibrarySearchService;
+import org.eclipse.syson.tree.explorer.view.menu.context.SysONExplorerTreeItemContextMenuEntryProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 
@@ -64,13 +66,17 @@ public class CapellaExplorerTreeItemContextMenuEntryProvider implements ITreeIte
 
     private final ISiriusWebApplicationMessageService messageService;
 
+    private final boolean textualEditorEnabled;
+
     public CapellaExplorerTreeItemContextMenuEntryProvider(IObjectSearchService objectSearchService, ILibrarySearchService librarySearchService, ISemanticDataSearchService semanticDataSearchService,
-            CapellaTreeViewDescriptionProvider capellaTreeViewDescriptionProvider, ISiriusWebApplicationMessageService messageService) {
+            CapellaTreeViewDescriptionProvider capellaTreeViewDescriptionProvider, ISiriusWebApplicationMessageService messageService,
+            @Value("${org.eclipse.syson.textual.representation.enabled:true}") boolean textualEditorEnabled) {
         this.objectSearchService = Objects.requireNonNull(objectSearchService);
         this.librarySearchService = Objects.requireNonNull(librarySearchService);
         this.semanticDataSearchService = Objects.requireNonNull(semanticDataSearchService);
         this.capellaTreeViewDescriptionProvider = Objects.requireNonNull(capellaTreeViewDescriptionProvider);
         this.messageService = Objects.requireNonNull(messageService);
+        this.textualEditorEnabled = textualEditorEnabled;
     }
 
     @Override
@@ -101,6 +107,10 @@ public class CapellaExplorerTreeItemContextMenuEntryProvider implements ITreeIte
             List<IPaletteEntry> entries = new ArrayList<>();
             entries.add(new SingleClickTreeItemTool(ExplorerTreeItemContextMenuEntryProvider.NEW_ROOT_OBJECT, this.messageService.treeToolNewObject(), List.of(), false, List.of()));
             entries.add(new SingleClickTreeItemTool(ExplorerTreeItemContextMenuEntryProvider.DOWNLOAD_DOCUMENT, this.messageService.treeToolDownload(), List.of(), false, List.of()));
+            if (this.textualEditorEnabled) {
+                entries.add(new SingleClickTreeItemTool(SysONExplorerTreeItemContextMenuEntryProvider.OPEN_TEXTUAL_EDITOR_MENU_ENTRY_CONTRIBUTION_ID, "Open in Textual Editor", List.of(), false,
+                        List.of()));
+            }
             return entries;
         }
         return List.of();

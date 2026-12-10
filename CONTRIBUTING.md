@@ -85,6 +85,16 @@ To build Capella for SysON locally, you need a GitHub access token so that Maven
             <username>$GITHUB_USERNAME</username>
             <password>$GITHUB_ACCESS_TOKEN</password>
         </server>
+        <server>
+            <id>github-sysmlv2-pilot-implementation-obeonetwork</id>
+            <username>$GITHUB_USERNAME</username>
+            <password>$GITHUB_ACCESS_TOKEN</password>
+        </server>
+        <server>
+            <id>github-emf-compare</id>
+            <username>$GITHUB_USERNAME</username>
+            <password>$GITHUB_ACCESS_TOKEN</password>
+        </server>
     </servers>
 </settings>
 ```
