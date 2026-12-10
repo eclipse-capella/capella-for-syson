@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.sfbd.view;
 import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
+import org.eclipse.capella.diagram.sfbd.view.services.SFBDDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.sfbd.view.services.SFBDDiagramService;
 import org.eclipse.capella.model.services.system.analysis.SAMutationService;
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
@@ -56,6 +57,7 @@ public class SFBDViewJavaServiceProvider implements IJavaServiceProvider {
                     ViewLabelService.class,
                     SAQueryService.class,
                     SFBDDiagramService.class,
+                    SFBDDiagramSemanticCandidatesService.class,
                     ShowRelatedElementsService.class);
         }
         return List.of();

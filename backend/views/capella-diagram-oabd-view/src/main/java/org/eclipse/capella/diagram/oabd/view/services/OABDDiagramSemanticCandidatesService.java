@@ -19,6 +19,7 @@ import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
 
 /**
  * Semantic candidate services of the OABD diagram.
@@ -40,5 +41,10 @@ public class OABDDiagramSemanticCandidatesService {
         return this.commonQueryService.getDescendants(self, this.oaQueryService::isOperationalActivity).stream()
                 .map(ActionUsage.class::cast)
                 .toList();
+    }
+
+    public ActionUsage getContainedInTarget(ActionUsage self) {
+        return EMFUtils.getFirstAncestor(ActionUsage.class, self, parent -> parent != self && this.oaQueryService.isOperationalActivity(parent))
+                .orElse(null);
     }
 }
