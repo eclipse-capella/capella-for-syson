@@ -31,6 +31,7 @@ import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.RequirementUsage;
+import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
 
 /**
@@ -143,7 +144,9 @@ public class TransverseRepresentationReconnectToolServices {
     }
 
     public ActionUsage reconnectContainedIn(ActionUsage edgeSemanticElement, ActionUsage newReconnectionTarget, Diagram diagram, IEditingContext editingContext) {
-        var previousParent = this.commonQueryService.getParentFunction(edgeSemanticElement).orElse(null);
+        // Get the first parent function: it may not be the owner if the element is contained in a package not visible on the diagram.
+        var previousParent = EMFUtils.getFirstAncestor(ActionUsage.class, edgeSemanticElement, parent -> parent != edgeSemanticElement && this.commonQueryService.isFunction(parent))
+                .orElse(null);
         if (previousParent != newReconnectionTarget) {
             var diagramRoot = this.objectSearchService.getObject(editingContext, diagram.getTargetObjectId())
                     .filter(ActionUsage.class::isInstance)
