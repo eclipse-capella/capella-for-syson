@@ -1,0 +1,58 @@
+# Notices for Capella for SysON
+
+This content is produced and maintained by the Eclipse Capella project.
+
+- Project home: https://projects.eclipse.org/projects/modeling.capella
+- Capella for SysON: https://mbse-capella.org/capella-for-syson.html
+
+## Trademarks
+
+Capella® is a registered trademark of the Eclipse Foundation.
+
+## Copyright
+
+All content is the property of the respective authors or their employers. For
+more information regarding authorship of content, please consult the source
+code repository logs.
+
+## Declared Project Licenses
+
+This program and the accompanying materials are made available under the terms
+of the Eclipse Public License v. 2.0 which is available at
+https://www.eclipse.org/legal/epl-2.0/.
+
+SPDX-License-Identifier: EPL-2.0
+
+The license text is provided in the LICENSE file at the root of this repository.
+
+## Third-Party Content
+
+The complete Capella for SysON application and Docker image include the KerML
+and SysML v2 standard libraries supplied by Eclipse SysON. These libraries are
+licensed under the GNU Lesser General Public License v. 3.0 only.
+
+SPDX-License-Identifier: LGPL-3.0-only
+
+The libraries are packaged in the kerml.libraries and sysml.libraries resource
+directories of the syson-application-configuration dependency. They are not
+included in the standalone capella-extension JAR, which relies on a separately
+provided SysON installation.
+
+The upstream sources and license information are available at:
+
+- https://github.com/eclipse-syson/syson
+- https://github.com/eclipse-syson/syson/blob/main/NOTICE
+- https://github.com/eclipse-syson/syson/blob/main/LICENSE-LGPL
+
+## Source Code
+
+- https://github.com/eclipse-capella/capella-for-syson
+
+## Cryptography
+
+Content may contain encryption software. The country in which you are currently
+may have restrictions on the import, possession, and use, and/or re-export to
+another country, of encryption software. BEFORE using any encryption software,
+please check the country's laws, regulations and policies concerning the import,
+possession, or use, and re-export of encryption software, to see if this is
+permitted.
