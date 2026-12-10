@@ -121,7 +121,7 @@ public class OAMutationService {
 
     public ActionUsage createOperationalActivityOA(Element parent) {
         ActionUsage activity = null;
-        if (this.commonQueryService.isOperationalActivity(parent)
+        if (this.oaQueryService.isOperationalActivity(parent)
                 || this.commonQueryService.isComponent(parent) && this.commonQueryService.isInPerspective(parent, ArcadiaEngineeringPerspective.OperationalAnalysis)) {
             activity = this.commonCreationService.createFunction(parent);
             if (activity != null) {
@@ -145,7 +145,7 @@ public class OAMutationService {
      * @return The element passed as input
      */
     public Element moveOAToRootActivity(Element self) {
-        if (this.commonQueryService.isOperationalActivity(self)) {
+        if (this.oaQueryService.isOperationalActivity(self)) {
             var targetParentFunctionsPackage = this.commonQueryService.getFunctionsPackage(self);
             if (targetParentFunctionsPackage.isPresent()) {
                 Optional<ActionUsage> rootActivity = this.commonQueryService.getRootFunction(targetParentFunctionsPackage.get());

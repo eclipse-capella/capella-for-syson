@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.eclipse.capella.application.configuration.explorer.filters.CapellaTreeFilterProvider;
 import org.eclipse.capella.model.services.operational.analysis.OAExplorerFilterServiceProvider;
+import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
@@ -39,6 +40,8 @@ public class CapellaExplorerFilterServiceTests extends AbstractSemanticTests {
     private final CommonCreationService creationService = new CommonCreationService();
 
     private final CommonQueryService queryService = new CommonQueryService();
+
+    private final OAQueryService oaQueryService = new OAQueryService();
 
     private final CapellaExplorerFilterService filterService = new CapellaExplorerFilterService(mock(ISysONResourceService.class), List.of(new OAExplorerFilterServiceProvider()));
 
@@ -93,7 +96,7 @@ public class CapellaExplorerFilterServiceTests extends AbstractSemanticTests {
             List<Object> expectedElements = elements;
             if (hidePorts) {
                 expectedElements = List.of(component, actor, function);
-            } else if (this.queryService.isOperationalActivity(function)) {
+            } else if (this.oaQueryService.isOperationalActivity(function)) {
                 expectedElements = List.of(component, componentPort, actor, actorPort, function);
             }
 
