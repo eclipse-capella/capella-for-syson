@@ -14,8 +14,8 @@ package org.eclipse.capella.diagram.sfbd.view.edges.containedin;
 
 import org.eclipse.capella.common.view.diagram.edges.AbstractEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sfbd.view.nodes.function.SystemFunctionNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sfbd.view.services.SFBDDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -47,7 +47,7 @@ public class ContainedInEdgeDescriptionProvider extends AbstractEdgeDescriptionP
                 .centerLabelExpression("")
                 .semanticCandidatesExpression(ServiceMethod.of0(SAQueryService::getSystemFunctions).aqlSelf())
                 .sourceExpression("aql:self")
-                .targetExpression(ServiceMethod.of0(CommonQueryService::getParentFunctionElement).aqlSelf())
+                .targetExpression(ServiceMethod.of0(SFBDDiagramSemanticCandidatesService::getContainedInTarget).aqlSelf())
                 .style(new ContainedInEdgeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .palette(new ContainedInPaletteProvider(this.diagramBuilderHelper, this.viewBuilderHelper).createEdgePalette())
