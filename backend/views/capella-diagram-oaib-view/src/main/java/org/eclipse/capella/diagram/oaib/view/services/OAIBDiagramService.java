@@ -56,7 +56,7 @@ public class OAIBDiagramService {
      * @return {@code true} if the diagram can be created, {@code false} otherwise
      */
     public boolean canCreateOAIBDiagram(Element self) {
-        return this.commonQueryService.isOperationalActivity(self);
+        return this.oaQueryService.isOperationalActivity(self);
     }
 
     public Object getOperationalActivityGraphicalParent(ActionUsage activity, Object selectedNode, DiagramContext diagramContext) {
@@ -73,7 +73,7 @@ public class OAIBDiagramService {
         if (receiver instanceof Node node) {
             source = this.objectSearchService.getObject(editingContext, node.getTargetObjectId()).orElse(null);
         }
-        if (source instanceof Feature activity && this.commonQueryService.isOperationalActivity(activity)) {
+        if (source instanceof Feature activity && this.oaQueryService.isOperationalActivity(activity)) {
             return target == null || (target instanceof Feature feature && this.oaQueryService.canCreateInteractionOA(activity, feature));
         }
         return false;
