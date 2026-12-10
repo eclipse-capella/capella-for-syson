@@ -45,8 +45,8 @@ public class OAQueryService {
      * Specializes the common Functional Exchange validation for Operational Activities and their ports.
      */
     public boolean canCreateInteractionOA(Feature source, Feature target) {
-        var sourceActivity = EMFUtils.getFirstAncestor(ActionUsage.class, source, this.commonQueryService::isOperationalActivity);
-        var targetActivity = EMFUtils.getFirstAncestor(ActionUsage.class, target, this.commonQueryService::isOperationalActivity);
+        var sourceActivity = EMFUtils.getFirstAncestor(ActionUsage.class, source, this::isOperationalActivity);
+        var targetActivity = EMFUtils.getFirstAncestor(ActionUsage.class, target, this::isOperationalActivity);
         boolean valid = sourceActivity.isPresent() && targetActivity.isPresent();
         if (valid) {
             valid = !EcoreUtil.isAncestor(targetActivity.get(), sourceActivity.get()) && !EcoreUtil.isAncestor(sourceActivity.get(), targetActivity.get());
@@ -100,5 +100,11 @@ public class OAQueryService {
         return this.commonQueryService.getFunctionalExchanges(eObject).stream()
                 .filter(functionalExchange -> this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.OperationalAnalysis))
                 .toList();
+    }
+
+    public boolean isOperationalActivity(EObject eObject) {
+        return eObject instanceof Element element
+                && this.commonQueryService.isFunction(element)
+                && this.commonQueryService.isInPerspective(element, ArcadiaEngineeringPerspective.OperationalAnalysis);
     }
 }
