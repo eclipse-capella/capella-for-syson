@@ -15,6 +15,11 @@ import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  optimizeDeps: {
+    // Let Vite's worker plugin process only SysON's Monaco worker import.
+    // This shouldn't be necessary once SysON #2779 is fixed.
+    exclude: ['monaco-editor/esm/vs/editor/editor.worker.js?worker&inline'],
+  },
   build: {
     minify: mode !== 'development',
   },

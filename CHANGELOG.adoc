@@ -35,7 +35,7 @@ Requirements use native SysML `RequirementUsage` elements; `CommonQueryService#i
 
 === Dependency update
 
-- [releng] Update Sirius Web to `2026.11.2`, SysON to `2026.11.2`, React to `19.2.8`, and Spring Boot to `4.1.3`
+- [releng] Update Sirius Web to `2026.11.4`, SysON to `2026.11.4`, React to `19.2.8`, and Spring Boot to `4.1.3`
 - [releng] Bump to `2026.11.4`
 
 
@@ -67,7 +67,6 @@ There is a non-recursive version that only shows direct children, and a recursiv
 - https://github.com/eclipse-capella/capella-for-syson/issues/186[#186] [enh] Add System Function nodes to SDFB.
 Create and rename functions and sub-functions, delete them from the model, or remove their nodes from the diagram.
 - https://github.com/eclipse-capella/capella-for-syson/issues/239[#239] [diagrams] Add show all connected elements tool in diagrams.
-
 
 === Improvements
 
