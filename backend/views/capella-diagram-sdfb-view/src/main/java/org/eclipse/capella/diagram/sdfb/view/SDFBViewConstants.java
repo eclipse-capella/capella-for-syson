@@ -29,4 +29,10 @@ public class SDFBViewConstants {
     public static final String FUNCTION_PORT_BACKGROUND_COLOR = "FUNCTION_PORT_BACKGROUND_COLOR";
 
     public static final String FUNCTION_PORT_BORDER_COLOR = "FUNCTION_PORT_BORDER_COLOR";
+
+    public static final String REQUIREMENT_BACKGROUND_COLOR = "REQUIREMENT_BACKGROUND_COLOR";
+
+    public static final String REQUIREMENT_BORDER_COLOR = "REQUIREMENT_BORDER_COLOR";
+
+    public static final String REQUIREMENT_LABEL_COLOR = "REQUIREMENT_LABEL_COLOR";
 }
