@@ -14,6 +14,7 @@ package org.eclipse.capella.application.configuration.details.view;
 
 import java.util.List;
 
+import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
 import org.eclipse.capella.model.transverse.services.ArcadiaReferenceLabelService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
@@ -42,6 +43,7 @@ public class CapellaDetailsViewJavaServiceProvider implements IJavaServiceProvid
                     ArcadiaReferenceLabelService.class,
                     FormQueryAQLService.class,
                     FormMutationAQLService.class,
+                    PAQueryService.class,
                     SAQueryService.class);
         }
         return List.of();

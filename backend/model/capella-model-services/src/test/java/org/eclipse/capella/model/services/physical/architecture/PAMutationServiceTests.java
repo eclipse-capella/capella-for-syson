@@ -12,12 +12,16 @@
  *******************************************************************************/
 package org.eclipse.capella.model.services.physical.architecture;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import java.util.List;
 
+import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
+import org.eclipse.syson.sysml.SysmlPackage;
 import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests the parent selection for Physical Architecture component creation.
@@ -60,5 +64,35 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
 
         assertThat(component.getOwner()).isSameAs(parent);
         assertThat(new PAQueryService().isNodePhysicalComponent(component)).isTrue();
+    }
+    @Test
+    public void createNodePhysicalActorPAInStructureShouldCreateNodeActorInStructure() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var actor = this.paMutationService.createNodePhysicalActorPA(structure);
+        assertThat(actor.getOwner()).isSameAs(structure);
+        assertThat(actor.getName()).startsWith("PA ");
+        assertThat(new PAQueryService().isNodePhysicalComponent(actor)).isTrue();
+        assertThat(new CommonQueryService().isComponentActor(actor)).isTrue();
+        assertThat(new CommonQueryService().isComponentHumanActor(actor)).isFalse();
+    }
+
+    @Test
+    public void createNodePhysicalActorPAUnderBehaviorShouldFallBackToStructure() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var parent = new CommonCreationService().createComponent(structure);
+        new ArcadiaLibraryServices().typeWithLibrary(parent,
+                CommonQueryService.ARCADIA_PREFIX + "BehaviorComponent", SysmlPackage.eINSTANCE.getPartDefinition());
+        var actor = this.paMutationService.createNodePhysicalActorPA(parent);
+        assertThat(actor.getOwner()).isSameAs(structure);
+        assertThat(new PAQueryService().isNodePhysicalActor(actor)).isTrue();
+    }
+
+    @Test
+    public void createNodePhysicalActorPAWhenContextIsRootOrNodeShouldUseAppropriateContainer() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var system = new CommonQueryService().getRootSystem(structure).orElseThrow();
+        assertThat(this.paMutationService.createNodePhysicalActorPA(system).getOwner()).isSameAs(system);
+        var node = this.paMutationService.createNodePhysicalComponentPA(structure);
+        assertThat(this.paMutationService.createNodePhysicalActorPA(node).getOwner()).isSameAs(node);
     }
 }

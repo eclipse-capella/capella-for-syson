@@ -39,8 +39,7 @@ public class PABDiagramSemanticCandidatesService {
                         .filter(PartUsage.class::isInstance)
                         .map(PartUsage.class::cast)
                         .filter(component -> EcoreUtil.isAncestor(structure, component))
-                        .filter(this.paQueryService::isPhysicalComponent)
-                        .filter(component -> !this.commonQueryService.isComponentActor(component))
+                        .filter(this.paQueryService::isNodePhysicalComponent)
                         .toList())
                 .orElse(List.of());
     }
