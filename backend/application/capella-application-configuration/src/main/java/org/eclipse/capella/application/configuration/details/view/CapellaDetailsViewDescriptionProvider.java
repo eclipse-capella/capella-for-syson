@@ -60,7 +60,6 @@ import org.eclipse.sirius.components.view.form.PageDescription;
 import org.eclipse.sirius.components.view.form.RadioDescription;
 import org.eclipse.sirius.components.view.form.RichTextDescription;
 import org.eclipse.sirius.components.view.form.TextfieldDescription;
-import org.eclipse.sirius.components.view.form.WidgetDescription;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceFactory;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.sirius.components.widget.reference.ReferenceWidgetComponent;
@@ -129,6 +128,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
 
         group.getChildren().addAll(this.createArcadiaElementWidgets());
         group.getChildren().add(this.createComponentWidget());
+        group.getChildren().add(this.createNodeComponentWidget());
         group.getChildren().add(this.createFunctionalChainWidget());
         group.getChildren().add(this.createFunctionalExchangeWidget());
         group.getChildren().add(this.createComponentExchangeWidget());
@@ -245,8 +245,25 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         FormElementIf componentWidgetIf = FormFactory.eINSTANCE.createFormElementIf();
         componentWidgetIf.setName("ComponentWidgetIf");
         componentWidgetIf.setPredicateExpression(ServiceMethod.of0(CommonQueryService::isComponent).aqlSelf());
-        componentWidgetIf.getChildren().addAll(this.createComponentWidgets());
+        componentWidgetIf.getChildren().add(this.createAllocatedFunctionsWidget());
+        componentWidgetIf.getChildren().add(this.createHumanCheckbox());
+        componentWidgetIf.getChildren().add(this.createComponentActorCheckbox());
         return componentWidgetIf;
+    }
+
+    private FormElementIf createNodeComponentWidget() {
+        var nodeComponentWidgetIf = FormFactory.eINSTANCE.createFormElementIf();
+        nodeComponentWidgetIf.setName("NodeComponentWidgetIf");
+        nodeComponentWidgetIf.setPredicateExpression(ServiceMethod.of0(CommonQueryService::isNodeComponent).aqlSelf());
+
+        var actorWidgetIf = FormFactory.eINSTANCE.createFormElementIf();
+        actorWidgetIf.setName("NodeActorAllocatedFunctionsWidgetIf");
+        actorWidgetIf.setPredicateExpression(ServiceMethod.of0(CommonQueryService::isComponentActor).aqlSelf());
+        actorWidgetIf.getChildren().add(this.createAllocatedFunctionsWidget());
+        nodeComponentWidgetIf.getChildren().add(actorWidgetIf);
+        nodeComponentWidgetIf.getChildren().add(this.createHumanCheckbox());
+        nodeComponentWidgetIf.getChildren().add(this.createNodeComponentActorCheckbox());
+        return nodeComponentWidgetIf;
     }
 
     private FormElementIf createFunctionalChainWidget() {
@@ -367,12 +384,38 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         return List.of(sourceWidget, targetWidget, allocatedExchangeWidget, allocatedFunctionalExchangesWidget);
     }
 
-    private List<WidgetDescription> createComponentWidgets() {
-        CheckboxDescription checkboxIsActor = FormFactory.eINSTANCE.createCheckboxDescription();
+    private ReferenceWidgetDescription createAllocatedFunctionsWidget() {
+        // Virtual Arcadia references require custom property conversion and action handlers.
+        ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
+        refWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + AllocatedFunctionReferenceWidgetProvider.NAME);
+        refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
+        refWidget.setReferenceNameExpression("allocatedFunctions");
+        refWidget.setLabelExpression("Allocated Functions");
+
+        refWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
+        refWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
+        refWidget.setClearButton(ReferenceFactory.eINSTANCE.createReferenceWidgetClearButtonDescription());
+
+        return refWidget;
+    }
+
+    private CheckboxDescription createComponentActorCheckbox() {
+        var checkboxIsActor = this.createActorCheckbox();
+        checkboxIsActor.setIsEnabledExpression(ServiceMethod.of0(SAQueryService::isSystemActor).aqlSelf() + " = false");
+        return checkboxIsActor;
+    }
+
+    private CheckboxDescription createNodeComponentActorCheckbox() {
+        var checkboxIsActor = this.createActorCheckbox();
+        checkboxIsActor.setIsEnabledExpression(AQLConstants.AQL_FALSE);
+        return checkboxIsActor;
+    }
+
+    private CheckboxDescription createActorCheckbox() {
+        var checkboxIsActor = FormFactory.eINSTANCE.createCheckboxDescription();
         checkboxIsActor.setName("CheckboxIsActorWidget");
         checkboxIsActor.setLabelExpression("Is Actor");
         checkboxIsActor.setValueExpression(ServiceMethod.of0(CommonQueryService::isComponentActor).aqlSelf());
-        checkboxIsActor.setIsEnabledExpression(ServiceMethod.of0(SAQueryService::isSystemActor).aqlSelf() + " = false");
         ChangeContext setIsActorChangeContext = ViewFactory.eINSTANCE.createChangeContext();
         setIsActorChangeContext.setExpression(ServiceMethod.of3(CommonUpdateService::setBooleanAttribute)
                 .aqlSelf(
@@ -382,7 +425,10 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
 
                 ));
         checkboxIsActor.getBody().add(setIsActorChangeContext);
+        return checkboxIsActor;
+    }
 
+    private CheckboxDescription createHumanCheckbox() {
         CheckboxDescription checkboxIsHuman = FormFactory.eINSTANCE.createCheckboxDescription();
         checkboxIsHuman.setName("CheckboxIsHumanWidget");
         checkboxIsHuman.setLabelExpression("Is Human");
@@ -398,18 +444,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
 
         checkboxIsHuman.getBody().add(setIsHumanChangeContext);
 
-        // Virtual Arcadia references require custom property conversion and action handlers.
-        ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
-        refWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + AllocatedFunctionReferenceWidgetProvider.NAME);
-        refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
-        refWidget.setReferenceNameExpression("allocatedFunctions");
-        refWidget.setLabelExpression("Allocated Functions");
-
-        refWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
-        refWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
-        refWidget.setClearButton(ReferenceFactory.eINSTANCE.createReferenceWidgetClearButtonDescription());
-
-        return List.of(checkboxIsActor, checkboxIsHuman, refWidget);
+        return checkboxIsHuman;
     }
 
     private FormElementDescription createExchangeItemWidget() {

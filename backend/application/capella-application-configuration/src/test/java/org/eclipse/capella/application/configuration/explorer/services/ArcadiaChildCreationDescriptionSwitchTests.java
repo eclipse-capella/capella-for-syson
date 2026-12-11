@@ -122,8 +122,8 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
     }
 
     @Test
-    public void doSwitchWhenContainerIsPhysicalStructurePackageShouldOfferOnlyPackages() {
-        this.assertStructurePackageTypes(this.capellaModel.getPhysicalArchitecturePerspective(), PACKAGE);
+    public void doSwitchWhenContainerIsPhysicalStructurePackageShouldOfferActorsAndPackages() {
+        this.assertStructurePackageTypes(this.capellaModel.getPhysicalArchitecturePerspective(), ARCADIA_ACTOR, PACKAGE);
     }
 
     @Test
@@ -151,16 +151,27 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
     }
 
     @Test
-    public void doSwitchWhenContainerIsPhysicalSystemOrNodeComponentShouldOfferOnlyNodeComponents() {
+    public void doSwitchWhenContainerIsPhysicalSystemOrNodeComponentShouldOfferNodeComponentsAndActors() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var system = structure.getOwnedElement().stream().filter(new CommonQueryService()::isComponent).findFirst().orElseThrow();
         var component = this.creationService.createComponent(structure);
         var nodeComponent = this.creationService.createComponent(structure);
         new ArcadiaLibraryServices().typeWithArcadiaNodeComponent(nodeComponent);
 
-        assertThat(this.allowedTypes(system)).containsExactly(ARCADIA_NODE_COMPONENT);
+        assertThat(this.allowedTypes(system)).containsExactly(ARCADIA_NODE_COMPONENT, ARCADIA_ACTOR);
         assertThat(this.allowedTypes(component)).isEmpty();
-        assertThat(this.allowedTypes(nodeComponent)).containsExactly(ARCADIA_NODE_COMPONENT);
+        assertThat(this.allowedTypes(nodeComponent)).containsExactly(ARCADIA_NODE_COMPONENT, ARCADIA_ACTOR);
+    }
+
+    @Test
+    public void doSwitchWhenContainerIsPhysicalActorShouldOfferChildrenOnlyForNonHumanActors() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var actor = new CapellaChildCreationService().createCapellaChild(structure, ARCADIA_ACTOR);
+        assertThat(new org.eclipse.capella.model.services.physical.architecture.PAQueryService().isNodePhysicalActor(actor)).isTrue();
+        assertThat(actor.getOwner()).isSameAs(structure);
+        assertThat(this.allowedTypes(actor)).containsExactly(ARCADIA_NODE_COMPONENT, ARCADIA_ACTOR);
+        new CommonUpdateService().setBooleanAttribute((org.eclipse.syson.sysml.PartUsage) actor, CommonQueryService.ARCADIA_PREFIX + ARCADIA_COMPONENT, CommonQueryService.ARCADIA_IS_HUMAN, true);
+        assertThat(this.allowedTypes(actor)).isEmpty();
     }
 
     @Test

@@ -14,6 +14,7 @@
 package org.eclipse.capella.diagram.pab.view.nodes.component;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
@@ -63,6 +64,8 @@ public class PhysicalComponentNodeDescriptionProvider extends AbstractNodeDescri
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             nodeDescription.getReusedChildNodeDescriptions().add(nodeDescription);
+            cache.getNodeDescription(PhysicalActorNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
+                    .ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             nodeDescription.setPalette(new PhysicalComponentPaletteProvider().createNodePalette(cache));
         });
     }

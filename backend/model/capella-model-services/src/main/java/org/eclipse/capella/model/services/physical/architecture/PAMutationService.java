@@ -15,6 +15,7 @@ package org.eclipse.capella.model.services.physical.architecture;
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonNamingService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
@@ -61,6 +62,29 @@ public class PAMutationService {
         this.arcadiaLibraryServices.typeWithArcadiaNodeComponent(component);
         this.commonNamingService.setElementDefaultDeclaredName(component, "PC");
         return component;
+    }
+
+    /**
+     * Creates a non-human Node Physical Actor in the selected valid component, or in the physical Structure package.
+     *
+     * @param parent the diagram context or selected component
+     * @return the new Node Physical Actor
+     * @throws IllegalStateException if the physical Structure package is missing
+     */
+    public PartUsage createNodePhysicalActorPA(Element parent) {
+        Element targetContainer = parent;
+        if (!this.paQueryService.canCreateNodePhysicalActor(parent)) {
+            targetContainer = this.paQueryService.getPhysicalStructurePackage(parent)
+                    .orElseThrow(() -> new IllegalStateException("The physical architecture Structure package is missing"));
+        }
+        var actor = SysmlFactory.eINSTANCE.createPartUsage();
+        this.metamodelMutationElementService.addChildInParent(targetContainer, actor);
+        this.metamodelMutationElementService.initialize(actor);
+        this.arcadiaLibraryServices.typeWithArcadiaNodeComponent(actor);
+        new CommonUpdateService().setBooleanAttribute(actor, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_COMPONENT,
+                CommonQueryService.ARCADIA_IS_ACTOR, true);
+        this.commonNamingService.setElementDefaultDeclaredName(actor, "PA");
+        return actor;
     }
 
 }

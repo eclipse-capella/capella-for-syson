@@ -40,7 +40,17 @@ public class PABDiagramSemanticCandidatesService {
                         .map(PartUsage.class::cast)
                         .filter(component -> EcoreUtil.isAncestor(structure, component))
                         .filter(this.paQueryService::isPhysicalComponent)
-                        .filter(component -> !this.commonQueryService.isComponentActor(component))
+                        .toList())
+                .orElse(List.of());
+    }
+
+    public List<PartUsage> getPhysicalActorCandidates(Element self) {
+        return this.paQueryService.getPhysicalStructurePackage(self)
+                .map(structure -> this.commonQueryService.getAllReachableInResource(structure, SysmlPackage.eINSTANCE.getPartUsage()).stream()
+                        .filter(PartUsage.class::isInstance)
+                        .map(PartUsage.class::cast)
+                        .filter(component -> EcoreUtil.isAncestor(structure, component))
+                        .filter(this.paQueryService::isNodePhysicalActor)
                         .toList())
                 .orElse(List.of());
     }

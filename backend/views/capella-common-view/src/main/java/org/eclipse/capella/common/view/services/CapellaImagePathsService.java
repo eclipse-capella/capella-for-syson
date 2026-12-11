@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.capella.common.view.services;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ACTOR;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_CAPABILITY;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT_EXCHANGE;
@@ -128,10 +129,20 @@ public class CapellaImagePathsService implements ICapellaImagePathsService {
         @Override
         protected String caseNodeComponent(Element element) {
             var perspective = this.commonQueryService.getArcadiaPerspective(element).orElse(null);
-            return switch (perspective) {
-                case PhysicalArchitecture -> PHYSICAL + ARCADIA_NODE_COMPONENT;
-                case null, default -> ARCADIA_NODE_COMPONENT;
-            };
+            String imageName;
+
+            if (commonQueryService.isComponentHumanActor(element)) {
+                imageName = "ActorHuman";
+            } else if (commonQueryService.isComponentActor(element)) {
+                imageName = PHYSICAL + ARCADIA_ACTOR;
+            } else {
+                imageName = switch (perspective) {
+                    case PhysicalArchitecture -> PHYSICAL + ARCADIA_NODE_COMPONENT;
+                    case null, default -> ARCADIA_NODE_COMPONENT;
+                };
+            }
+
+            return imageName;
         }
 
         @Override

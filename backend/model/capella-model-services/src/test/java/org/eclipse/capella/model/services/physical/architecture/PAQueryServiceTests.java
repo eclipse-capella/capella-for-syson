@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.junit.jupiter.api.Test;
@@ -75,4 +76,26 @@ public class PAQueryServiceTests extends AbstractSemanticTests {
         assertThat(this.paQueryService.canCreatePhysicalNodeComponent(otherStructure)).isFalse();
         assertThat(this.paQueryService.canCreatePhysicalNodeComponent(node)).isFalse();
     }
+    @Test
+    public void isNodePhysicalActorWhenElementIsNodeActorShouldReturnTrueForHumanAndNonHuman() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var actor = new PAMutationService().createNodePhysicalActorPA(structure);
+        assertThat(this.paQueryService.isNodePhysicalActor(actor)).isTrue();
+        new CommonUpdateService().setBooleanAttribute(actor,
+                CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_COMPONENT, CommonQueryService.ARCADIA_IS_HUMAN, true);
+        assertThat(this.paQueryService.isNodePhysicalActor(actor)).isTrue();
+    }
+
+    @Test
+    public void isNodePhysicalActorWhenElementIsNotNodeActorShouldReturnFalse() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var node = new PAMutationService().createNodePhysicalComponentPA(structure);
+        var actor = new PAMutationService().createNodePhysicalActorPA(structure);
+        new ArcadiaLibraryServices().typeWithLibrary(actor, CommonQueryService.ARCADIA_PREFIX + "BehaviorComponent", SysmlPackage.eINSTANCE.getPartDefinition());
+        assertThat(this.paQueryService.isNodePhysicalActor(node)).isFalse();
+        assertThat(this.paQueryService.isNodePhysicalActor(actor)).isFalse();
+        assertThat(this.paQueryService.isNodePhysicalActor(structure)).isFalse();
+        assertThat(this.paQueryService.isNodePhysicalActor(null)).isFalse();
+    }
+
 }

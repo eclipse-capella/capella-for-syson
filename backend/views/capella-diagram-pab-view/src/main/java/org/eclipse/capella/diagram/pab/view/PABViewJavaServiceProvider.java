@@ -19,8 +19,13 @@ import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidate
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
+import org.eclipse.capella.model.transverse.services.CommonDeletionService;
+import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
+import org.eclipse.syson.diagram.services.DiagramMutationExposeService;
+import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
+import org.eclipse.syson.diagram.services.DiagramQueryLabelService;
 import org.springframework.stereotype.Service;
 
 /**
@@ -33,7 +38,11 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
     @Override
     public List<Class<?>> getServiceClasses(View view) {
         if (view.getDescriptions().stream().anyMatch(description -> PABViewDiagramDescriptionProvider.DESCRIPTION_NAME.equals(description.getName()))) {
-            return List.of(PABDiagramService.class, PABDiagramSemanticCandidatesService.class, PAMutationService.class, PAQueryService.class);
+            return List.of(CommonQueryService.class,
+                    CommonDeletionService.class,
+                    DiagramMutationExposeService.class,
+                    DiagramMutationLabelService.class,
+                    DiagramQueryLabelService.class, PABDiagramService.class, PABDiagramSemanticCandidatesService.class, PAMutationService.class, PAQueryService.class);
         }
         return List.of();
     }

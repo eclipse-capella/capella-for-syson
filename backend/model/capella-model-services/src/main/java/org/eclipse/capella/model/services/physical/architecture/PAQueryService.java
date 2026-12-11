@@ -45,15 +45,22 @@ public class PAQueryService {
     }
 
     /**
-     * Checks whether a part can directly contain a Node Physical Component: the root Physical System or a non-actor NodeComponent.
-     * Packages, actors, BehaviorComponents, non-root plain Components, and contexts outside physical Structure are excluded.
+     * Checks whether a part can directly contain a Node Physical Component: the root Physical System or a non-human NodeComponent.
+     * Packages, human actors, BehaviorComponents, non-root plain Components, and contexts outside physical Structure are excluded.
      */
     public boolean canCreatePhysicalNodeComponent(Element parent) {
         return this.getPhysicalStructurePackage(parent)
                 .filter(structure -> EcoreUtil.isAncestor(structure, parent))
-                .filter(structure -> this.isPhysicalComponent(parent)
+                .filter(structure -> (this.isNodePhysicalComponent(parent) && !this.commonQueryService.isComponentHumanActor(parent))
                         || this.commonQueryService.isRootSystem(parent))
                 .isPresent();
+    }
+
+    /**
+     * Checks whether the root system or a non-human Node component can contain a Node Physical Actor.
+     */
+    public boolean canCreateNodePhysicalActor(Element parent) {
+        return this.canCreatePhysicalNodeComponent(parent);
     }
 
     /**
@@ -64,6 +71,13 @@ public class PAQueryService {
             return this.commonQueryService.checkType(part, CommonQueryService.ARCADIA_PREFIX + "NodeComponent");
         }
         return false;
+    }
+
+    /**
+     * Checks for a Node Physical Actor, whether human or non-human.
+     */
+    public boolean isNodePhysicalActor(EObject eObject) {
+        return this.isNodePhysicalComponent(eObject) && this.commonQueryService.isComponentActor(eObject);
     }
 
     /**
