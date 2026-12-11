@@ -13,13 +13,19 @@
 
 package org.eclipse.capella.diagram.sdfb.view;
 
+import java.util.List;
+
 import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionPortNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.node.requirement.RequirementNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.node.requirement.compartment.SDFBCompartmentItemNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.node.requirement.compartment.SDFBCompartmentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
 import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
+import org.eclipse.sirius.components.view.builder.providers.IDiagramElementDescriptionProvider;
 import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescriptionProvider;
 import org.eclipse.sirius.components.view.diagram.ArrangeLayoutDirection;
 import org.eclipse.sirius.components.view.diagram.DiagramLayoutOption;
@@ -56,12 +62,17 @@ public class SDFBViewDiagramDescriptionProvider implements IRepresentationDescri
                 .build();
 
         var cache = new DefaultViewDiagramElementFinder();
-        var functionProvider = new FunctionNodeDescriptionProvider(colorProvider);
-        var portProvider = new FunctionPortNodeDescriptionProvider(colorProvider);
-        cache.put(functionProvider.create());
-        cache.put(portProvider.create());
-        functionProvider.link(diagramDescription, cache);
-        portProvider.link(diagramDescription, cache);
+        List<IDiagramElementDescriptionProvider> diagramElementDescriptionProviders = List.of(
+                new FunctionNodeDescriptionProvider(colorProvider),
+                new FunctionPortNodeDescriptionProvider(colorProvider),
+                new SDFBCompartmentItemNodeDescriptionProvider(SysmlPackage.eINSTANCE.getRequirementUsage(),
+                        SysmlPackage.eINSTANCE.getElement_Documentation(), colorProvider),
+                new SDFBCompartmentNodeDescriptionProvider(SysmlPackage.eINSTANCE.getRequirementUsage(),
+                        SysmlPackage.eINSTANCE.getElement_Documentation(), colorProvider),
+                new RequirementNodeDescriptionProvider(colorProvider)
+        );
+        diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
+        diagramElementDescriptionProviders.forEach(provider -> provider.link(diagramDescription, cache));
         diagramDescription.setPalette(new SDFBDiagramPaletteProvider(this.diagramBuilderHelper).createDiagramPalette(cache));
 
         return diagramDescription;
