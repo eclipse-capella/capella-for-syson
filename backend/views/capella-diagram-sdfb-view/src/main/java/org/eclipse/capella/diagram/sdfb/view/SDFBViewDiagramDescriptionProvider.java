@@ -15,11 +15,12 @@ package org.eclipse.capella.diagram.sdfb.view;
 
 import java.util.List;
 
-import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionPortNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sdfb.view.node.requirement.RequirementNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sdfb.view.node.requirement.compartment.SDFBCompartmentItemNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sdfb.view.node.requirement.compartment.SDFBCompartmentNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPortNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.compartment.SDFBCompartmentItemNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.compartment.SDFBCompartmentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
 import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
@@ -63,6 +64,7 @@ public class SDFBViewDiagramDescriptionProvider implements IRepresentationDescri
 
         var cache = new DefaultViewDiagramElementFinder();
         List<IDiagramElementDescriptionProvider> diagramElementDescriptionProviders = List.of(
+                new FunctionalExchangeEdgeDescriptionProvider(colorProvider),
                 new FunctionNodeDescriptionProvider(colorProvider),
                 new FunctionPortNodeDescriptionProvider(colorProvider),
                 new SDFBCompartmentItemNodeDescriptionProvider(SysmlPackage.eINSTANCE.getRequirementUsage(),

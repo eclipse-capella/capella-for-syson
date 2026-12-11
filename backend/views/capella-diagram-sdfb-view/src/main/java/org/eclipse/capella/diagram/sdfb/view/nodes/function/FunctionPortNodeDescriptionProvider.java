@@ -11,7 +11,7 @@
  *     Obeo - initial API and implementation
  *******************************************************************************/
 
-package org.eclipse.capella.diagram.sdfb.view.node.function;
+package org.eclipse.capella.diagram.sdfb.view.nodes.function;
 
 import java.util.List;
 
@@ -64,14 +64,16 @@ public class FunctionPortNodeDescriptionProvider extends AbstractNodeDescription
                 .userResizable(UserResizableDirection.NONE)
                 .style(this.createPortUnsetNodeStyle())
                 .conditionalStyles(this.createPortUsageConditionalNodeStyles().toArray(ConditionalNodeStyle[]::new))
-                .palette(new FunctionPortPaletteProvider().createNodePalette())
                 .build();
     }
 
     @Override
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
-        cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(function ->
-                cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(function.getBorderNodesDescriptions()::add));
+        cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
+            var paletteProvider = new FunctionPortPaletteProvider();
+            nodeDescription.setPalette(paletteProvider.createNodePalette());
+            nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(paletteProvider.createEdgeTools(cache)));
+        });
     }
 
     private NodeStyleDescription createPortUnsetNodeStyle() {

@@ -11,7 +11,7 @@
  *     Obeo - initial API and implementation
  *******************************************************************************/
 
-package org.eclipse.capella.diagram.sdfb.view.node.function;
+package org.eclipse.capella.diagram.sdfb.view.nodes.function;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;

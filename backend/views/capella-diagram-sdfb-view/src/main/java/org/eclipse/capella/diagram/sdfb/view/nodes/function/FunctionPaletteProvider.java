@@ -11,18 +11,22 @@
  *     Obeo - initial API and implementation
  *******************************************************************************/
 
-package org.eclipse.capella.diagram.sdfb.view.node.function;
+package org.eclipse.capella.diagram.sdfb.view.nodes.function;
+
+import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
+import org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange.FunctionalExchangeToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.DeleteTool;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.sirius.components.view.diagram.LabelEditTool;
 import org.eclipse.sirius.components.view.diagram.NodeContainmentKind;
 import org.eclipse.sirius.components.view.diagram.NodePalette;
@@ -115,5 +119,9 @@ public class FunctionPaletteProvider {
         section.getNodeTools().add(tools.createRecursiveContainedElementsTool());
         section.getNodeTools().add(new AllConnectedElementsToolProvider().createConnectedElementsTool());
         return section;
+    }
+
+    public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
+        return List.of(new FunctionalExchangeToolProvider().createNewFunctionalExchangeTool(cache));
     }
 }

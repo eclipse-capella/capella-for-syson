@@ -10,67 +10,50 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.eclipse.capella.diagram.sdfb.view.node.requirement;
 
-import java.util.Objects;
+package org.eclipse.capella.diagram.sdfb.view.nodes.function;
+
+import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
-import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
+import org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange.FunctionalExchangeToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
-import org.eclipse.sirius.components.view.diagram.NodeDescription;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.sirius.components.view.diagram.NodePalette;
 import org.eclipse.sirius.components.view.diagram.NodeToolSection;
 import org.eclipse.syson.diagram.common.view.DiagramDefaultToolsFactory;
-import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
-import org.eclipse.syson.diagram.services.DiagramQueryLabelService;
-import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.util.ServiceMethod;
 
 /**
- * Provide Palette for Requirement nodes.
+ * Composes the palette of a synchronized Function Port.
  *
  * @author vblainobeo
  */
-public class RequirementPaletteProvider {
+public class FunctionPortPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
     private final ViewBuilders viewBuilderHelper;
 
-    private final NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider;
-
-    private final DiagramDefaultToolsFactory diagramDefaultToolsFactory;
-
-    public RequirementPaletteProvider(NodeDeleteFromDiagramToolProvider nodeDeleteFromDiagramToolProvider) {
+    public FunctionPortPaletteProvider() {
         this.diagramBuilderHelper = new DiagramBuilders();
         this.viewBuilderHelper = new ViewBuilders();
-        this.nodeDeleteFromDiagramToolProvider = Objects.requireNonNull(nodeDeleteFromDiagramToolProvider);
-        this.diagramDefaultToolsFactory = new DiagramDefaultToolsFactory();
     }
 
-    public NodePalette createNodePalette(NodeDescription nodeDescription, IViewDiagramElementFinder cache) {
-        var deleteTool = this.diagramBuilderHelper.newDeleteTool()
+    public NodePalette createNodePalette() {
+        var delete = this.diagramBuilderHelper.newDeleteTool()
                 .name("Delete from Model")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of0(CommonDeletionService::delete).aqlSelf())
-                        .build());
-
-        var labelEditTool = this.diagramBuilderHelper.newLabelEditTool()
-                .name("Edit")
-                .initialDirectEditLabelExpression(ServiceMethod.<DiagramQueryLabelService, Element> of0(DiagramQueryLabelService::getDefaultInitialDirectEditLabel).aqlSelf())
-                .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel"))
-                        .build());
-
+                        .build())
+                .build();
         return this.diagramBuilderHelper.newNodePalette()
-                .deleteTool(deleteTool.build())
-                .labelEditTool(labelEditTool.build())
-                .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
-                .toolSections(this.createRelatedElementsToolSection(), this.diagramDefaultToolsFactory.createDefaultHideRevealNodeToolSection())
+                .deleteTool(delete)
+                .toolSections(this.createRelatedElementsToolSection(), new DiagramDefaultToolsFactory().createDefaultHideRevealNodeToolSection())
                 .build();
     }
 
@@ -78,5 +61,9 @@ public class RequirementPaletteProvider {
         NodeToolSection nodeToolSection = new RelatedElementsToolSectionProvider().createNodeToolSection();
         nodeToolSection.getNodeTools().add(new AllConnectedElementsToolProvider().createConnectedElementsTool());
         return nodeToolSection;
+    }
+
+    public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
+        return List.of(new FunctionalExchangeToolProvider().createNewFunctionalExchangeTool(cache));
     }
 }

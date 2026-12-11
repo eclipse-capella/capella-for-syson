@@ -10,57 +10,52 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.eclipse.capella.diagram.sdfb.view.node.requirement;
+
+package org.eclipse.capella.diagram.sdfb.view.nodes.function;
 
 import java.util.Objects;
 
 import org.eclipse.capella.diagram.sdfb.view.SDFBViewConstants;
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.HeaderSeparatorDisplayMode;
 import org.eclipse.sirius.components.view.diagram.InsideLabelDescription;
 import org.eclipse.sirius.components.view.diagram.InsideLabelPosition;
-import org.eclipse.sirius.components.view.diagram.InsideLabelStyle;
 import org.eclipse.sirius.components.view.diagram.LabelOverflowStrategy;
 import org.eclipse.sirius.components.view.diagram.LabelTextAlign;
-import org.eclipse.syson.util.ServiceMethod;
 
 /**
- * Provide Label for Requirements nodes.
+ * Provides the SDFB Function label.
  *
  * @author vblainobeo
  */
-public class RequirementLabelProvider {
+public class FunctionLabelProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
     private final IColorProvider colorProvider;
 
-    public RequirementLabelProvider(IColorProvider colorProvider) {
+    public FunctionLabelProvider(IColorProvider colorProvider) {
         this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
     public InsideLabelDescription createInsideLabelDescription() {
-        return this.diagramBuilderHelper.newInsideLabelDescription()
-                .overflowStrategy(LabelOverflowStrategy.WRAP)
-                .labelExpression(ServiceMethod.of0(CommonQueryService::getRequirementLabel).aqlSelf())
-                .position(InsideLabelPosition.TOP_CENTER)
-                .style(this.createInsideLabelStyle())
-                .textAlign(LabelTextAlign.CENTER)
-                .build();
-    }
-
-    private InsideLabelStyle createInsideLabelStyle() {
-        return this.diagramBuilderHelper.newInsideLabelStyle()
+        var style = this.diagramBuilderHelper.newInsideLabelStyle()
                 .borderSize(0)
-                .headerSeparatorDisplayMode(HeaderSeparatorDisplayMode.IF_CHILDREN)
+                .headerSeparatorDisplayMode(HeaderSeparatorDisplayMode.NEVER)
                 .fontSize(12)
-                .labelColor(this.colorProvider.getColor(SDFBViewConstants.REQUIREMENT_LABEL_COLOR))
+                .labelColor(this.colorProvider.getColor(SDFBViewConstants.FUNCTION_LABEL_COLOR))
                 .showIconExpression("aql:true")
-                .labelIcon("/icons/full/obj16/Requirement.svg")
+                .labelIcon(FunctionNodeDescriptionProvider.ICON)
                 .withHeader(true)
+                .build();
+        return this.diagramBuilderHelper.newInsideLabelDescription()
+                .labelExpression("aql:self.name")
+                .position(InsideLabelPosition.TOP_CENTER)
+                .overflowStrategy(LabelOverflowStrategy.WRAP)
+                .textAlign(LabelTextAlign.CENTER)
+                .style(style)
                 .build();
     }
 }
