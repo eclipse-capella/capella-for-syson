@@ -1550,4 +1550,59 @@ public class CommonQueryService {
         }
         return false;
     }
+
+    /**
+     * Check whether an exchange context can be added to a functional chain.
+     *
+     * @param involvementLink
+     *            The functional chain involvement link being contextualized
+     * @param name
+     *            The name of the context
+     * @param expression
+     *            The functional chain involvement link being contextualized
+     * @return true if the involvementLink is owned by a functional chain and if the name and expression are not null
+     */
+    public boolean canCreateFunctionalChainExchangeContext(FlowUsage involvementLink, String name, Expression expression) {
+        return involvementLink != null && this.isFunctionalChain(involvementLink.getOwner()) && expression != null;
+    }
+
+    /**
+     * Check if a binding can be created between two involvements of the same function in the supplied functional chain.
+     * <p>
+     * Each chain reference must belong to the supplied owner and reference the corresponding involvement's chain. A
+     * reference may be {@code null} only for an involvement directly owned by the supplied chain.
+     *
+     * @param owningFunctionalChain
+     *            The chain that would own the binding.
+     * @param sourceInvolvement
+     *            The function involvement inside the source chain
+     * @param targetInvolvement
+     *            The function involvement inside the target chain
+     * @param sourceChainReference
+     *            The performance owned by owningFunctionalChain that references the source chain. Can be null
+     * @param targetChainReference
+     *            The performance owned by owningFunctionalChain that references the target chain. Can be null
+     *
+     * @return The new binding or {@code null} for invalid inputs.
+     */
+    public boolean canCreateFunctionalChainBinding(ActionUsage owningFunctionalChain, PerformActionUsage sourceInvolvement, PerformActionUsage targetInvolvement,
+            PerformActionUsage sourceChainReference, PerformActionUsage targetChainReference) {
+        if (sourceInvolvement != null && targetInvolvement != null && this.isFunctionalChain(owningFunctionalChain)) {
+            var optFunction = this.getPerformedAction(sourceInvolvement)
+                    .filter(this::isFunction);
+
+            return optFunction.isPresent() && optFunction.equals(this.getPerformedAction(targetInvolvement))
+                    && this.isFunctionalChainBindingReference(owningFunctionalChain, sourceInvolvement.getOwner(), sourceChainReference)
+                    && this.isFunctionalChainBindingReference(owningFunctionalChain, targetInvolvement.getOwner(), targetChainReference);
+        }
+        return false;
+    }
+
+    private boolean isFunctionalChainBindingReference(ActionUsage owningFunctionalChain, Element involvedChain, PerformActionUsage chainReference) {
+        if (chainReference == null) {
+            return involvedChain == owningFunctionalChain;
+        }
+        return this.isFunctionalChain(involvedChain) && chainReference.getOwner() == owningFunctionalChain
+                && this.getPerformedAction(chainReference).orElse(null) == involvedChain;
+    }
 }
