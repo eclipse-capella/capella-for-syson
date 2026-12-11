@@ -164,7 +164,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a880e428804
         with:
-          images: eclipsecapella/capella-for-syson
+          images: gdaniel/temp
           tags: |
             type=raw,value=dev,enable=${{ github.ref == 'refs/heads/master' }}
             type=raw,value=ci,enable=${{ github.event_name == 'pull_request' || (github.ref != 'refs/heads/master' && !startsWith(github.ref, 'refs/tags/')) }}
@@ -196,7 +196,7 @@ jobs:
       - name: Run Playwright tests
         working-directory: integration-tests-playwright
         env:
-          IMAGE_TAG: eclipsecapella/capella-for-syson:${{ steps.meta.outputs.version }}
+          IMAGE_TAG: gdaniel/temp:${{ steps.meta.outputs.version }}
         run: |
           docker compose --project-name capella-for-syson-ci --file ../docker-compose.yml up --detach
           trap 'docker compose --project-name capella-for-syson-ci --file ../docker-compose.yml logs; docker compose --project-name capella-for-syson-ci --file ../docker-compose.yml down --volumes' EXIT
