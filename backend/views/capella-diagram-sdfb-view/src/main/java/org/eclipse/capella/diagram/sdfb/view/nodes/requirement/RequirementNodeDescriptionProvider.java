@@ -13,6 +13,7 @@
 package org.eclipse.capella.diagram.sdfb.view.nodes.requirement;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.edges.describes.DescribesToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
@@ -60,6 +61,7 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             nodeDescription
                     .setPalette(new RequirementPaletteProvider(this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
+            nodeDescription.getEdgeTools().add(new DescribesToolProvider().createNewDescribesTool(cache));
             String documentationCompartmentName = this.nameGenerator.getCompartmentName(SysmlPackage.eINSTANCE.getRequirementUsage(),
                     SysmlPackage.eINSTANCE.getElement_Documentation());
             cache.getNodeDescription(documentationCompartmentName)

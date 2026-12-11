@@ -52,6 +52,7 @@ public class SDFBViewDescriptionProvider implements IDiagramViewDescriptionProvi
         colorPalette.getColors().add(this.createColor(SDFBViewConstants.REQUIREMENT_BACKGROUND_COLOR, "#D8C3D6"));
         colorPalette.getColors().add(this.createColor(SDFBViewConstants.REQUIREMENT_BORDER_COLOR, "#72496E"));
         colorPalette.getColors().add(this.createColor(SDFBViewConstants.REQUIREMENT_LABEL_COLOR, "#72496E"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.DESCRIBES_BACKGROUND_COLOR, "#72496E"));
         view.getColorPalettes().add(colorPalette);
         return new ColorProvider(view);
     }
