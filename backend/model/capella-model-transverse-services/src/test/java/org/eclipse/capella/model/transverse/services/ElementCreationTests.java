@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.ActionUsage;
+import org.eclipse.syson.sysml.FeatureChaining;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
@@ -827,6 +828,162 @@ public class ElementCreationTests extends AbstractSemanticTests {
         assertThat(targetResult).isSameAs(targetCapability);
         assertThat(generalization.getSubsettingFeature()).isSameAs(sourceCapability);
         assertThat(generalization.getSubsettedFeature()).isSameAs(targetCapability);
+    }
+
+    @Test
+    public void createFunctionalChainExchangeContextShouldOwnTheExpressionAndPreserveReferencesInEveryPerspective() {
+        Stream.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective())
+                .forEach(perspective -> {
+                    var root = perspective.getFunctionsPackage().getRootFunction().getElement();
+                    var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+                    var link = SysmlFactory.eINSTANCE.createFlowUsage();
+                    new MetamodelMutationElementService().addChildInParent(chain, link);
+                    var condition = SysmlFactory.eINSTANCE.createAttributeUsage();
+                    new MetamodelMutationElementService().addChildInParent(chain, condition);
+                    var expression = SysmlFactory.eINSTANCE.createFeatureReferenceExpression();
+                    var reference = SysmlFactory.eINSTANCE.createMembership();
+                    reference.setMemberElement(condition);
+                    expression.getOwnedRelationship().add(reference);
+
+                    var context = this.commonCreationService.createFunctionalChainExchangeContext(link, "exchange context", expression);
+                    var secondContext = this.commonCreationService.createFunctionalChainExchangeContext(link, "other context", SysmlFactory.eINSTANCE.createLiteralBoolean());
+
+                    assertThat(context.getOwner()).isSameAs(link);
+                    assertThat(context.getDeclaredName()).isEqualTo("exchange context");
+                    assertThat(context.getElementId()).isNotBlank().isNotEqualTo(secondContext.getElementId());
+                    assertThat(new MetamodelQueryElementService().getResultExpressionMembership(context).getOwnedResultExpression()).isSameAs(expression);
+                    assertThat(expression.getOwner()).isSameAs(context);
+                    assertThat(reference.getMemberElement()).isSameAs(condition);
+                    assertThat(condition.getOwner()).isSameAs(chain);
+                    assertThat(link.getOwnedFeature()).containsExactly(context, secondContext);
+                });
+    }
+
+    @Test
+    public void createFunctionalChainBindingShouldBindTwoFunctionInvolvementsInEveryPerspective() {
+        Stream.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective())
+                .forEach(perspective -> {
+                    var root = perspective.getFunctionsPackage().getRootFunction().getElement();
+                    var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+                    var function = this.commonCreationService.createFunction(root);
+                    var source = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function);
+                    var target = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function);
+
+                    var binding = this.commonCreationService.createFunctionalChainBinding(chain, source, target, null, null);
+
+                    assertThat(binding.getOwner()).isSameAs(chain);
+                    assertThat(binding.getElementId()).isNotBlank();
+                    assertThat(binding.getConnectorEnd()).hasSize(2);
+                    assertThat(binding.getConnectorEnd().getFirst().getOwnedReferenceSubsetting().getReferencedFeature()).isSameAs(source);
+                    assertThat(binding.getConnectorEnd().getLast().getOwnedReferenceSubsetting().getReferencedFeature()).isSameAs(target);
+                    assertThat(chain.getOwnedFeature()).containsExactly(source, target, binding);
+                    assertThat(source.getOwner()).isSameAs(chain);
+                    assertThat(target.getOwner()).isSameAs(chain);
+                    assertThat(function.getOwner()).isSameAs(root);
+                });
+    }
+
+    @Test
+    public void createFunctionalChainBindingWhenInvolvementsBelongToDifferentChainsShouldUseTheReferencingChainInEveryPerspective() {
+        Stream.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective())
+                .forEach(perspective -> {
+                    var root = perspective.getFunctionsPackage().getRootFunction().getElement();
+                    var sourceChain = this.commonCreationService.createFunctionalChain(root, List.of());
+                    var targetChain = this.commonCreationService.createFunctionalChain(root, List.of());
+                    var function = this.commonCreationService.createFunction(root);
+                    var source = this.commonCreationService.createFunctionalChainInvolvementFunction(sourceChain, function);
+                    var target = this.commonCreationService.createFunctionalChainInvolvementFunction(targetChain, function);
+                    var compositeChain = this.commonCreationService.createFunctionalChain(root, List.of());
+                    var sourceReference = this.commonCreationService.createFunctionalChainInvolvement(compositeChain, sourceChain);
+                    var targetReference = this.commonCreationService.createFunctionalChainInvolvement(compositeChain, targetChain);
+
+                    assertThat(this.commonCreationService.createFunctionalChainBinding(compositeChain, source, target, null, targetReference)).isNull();
+                    assertThat(this.commonCreationService.createFunctionalChainBinding(compositeChain, source, target, sourceReference, null)).isNull();
+                    assertThat(this.commonCreationService.createFunctionalChainBinding(compositeChain, source, target, targetReference, sourceReference)).isNull();
+
+                    var binding = this.commonCreationService.createFunctionalChainBinding(compositeChain, source, target, sourceReference, targetReference);
+
+                    assertThat(binding.getOwner()).isSameAs(compositeChain);
+                    assertThat(binding.getElementId()).isNotBlank();
+                    assertThat(binding.getConnectorEnd()).hasSize(2);
+                    var sourcePath = binding.getConnectorEnd().getFirst().getOwnedReferenceSubsetting().getReferencedFeature();
+                    var targetPath = binding.getConnectorEnd().getLast().getOwnedReferenceSubsetting().getReferencedFeature();
+                    assertThat(sourcePath.getOwnedFeatureChaining()).extracting(FeatureChaining::getChainingFeature).containsExactly(sourceReference, source);
+                    assertThat(targetPath.getOwnedFeatureChaining()).extracting(FeatureChaining::getChainingFeature).containsExactly(targetReference, target);
+                    assertThat(compositeChain.getOwnedFeature()).containsExactly(sourceReference, targetReference, binding);
+                    assertThat(root.getOwnedFeature()).doesNotContain(binding);
+                    assertThat(sourceChain.getOwnedFeature()).containsExactly(source);
+                    assertThat(targetChain.getOwnedFeature()).containsExactly(target);
+                    assertThat(function.getOwner()).isSameAs(root);
+                });
+    }
+
+    @Test
+    public void createFunctionalChainBindingWhenChainsAreReferencedSeveralTimesShouldUseTheSuppliedReferences() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var sourceChain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var targetChain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var function = this.commonCreationService.createFunction(root);
+        var source = this.commonCreationService.createFunctionalChainInvolvementFunction(sourceChain, function);
+        var target = this.commonCreationService.createFunctionalChainInvolvementFunction(targetChain, function);
+        var firstComposite = this.commonCreationService.createFunctionalChain(root, List.of());
+        var firstSource = this.commonCreationService.createFunctionalChainInvolvement(firstComposite, sourceChain);
+        var firstTarget = this.commonCreationService.createFunctionalChainInvolvement(firstComposite, targetChain);
+        var secondComposite = this.commonCreationService.createFunctionalChain(root, List.of());
+        var unselectedSource = this.commonCreationService.createFunctionalChainInvolvement(secondComposite, sourceChain);
+        var unselectedTarget = this.commonCreationService.createFunctionalChainInvolvement(secondComposite, targetChain);
+        var secondSource = this.commonCreationService.createFunctionalChainInvolvement(secondComposite, sourceChain);
+        var secondTarget = this.commonCreationService.createFunctionalChainInvolvement(secondComposite, targetChain);
+
+        assertThat(this.commonCreationService.createFunctionalChainBinding(secondComposite, source, target, firstSource, firstTarget)).isNull();
+        var binding = this.commonCreationService.createFunctionalChainBinding(secondComposite, source, target, secondSource, secondTarget);
+
+        assertThat(binding.getOwner()).isSameAs(secondComposite);
+        assertThat(firstComposite.getOwnedFeature()).containsExactly(firstSource, firstTarget);
+        assertThat(secondComposite.getOwnedFeature()).containsExactly(unselectedSource, unselectedTarget, secondSource, secondTarget, binding);
+        var sourcePath = binding.getConnectorEnd().getFirst().getOwnedReferenceSubsetting().getReferencedFeature();
+        var targetPath = binding.getConnectorEnd().getLast().getOwnedReferenceSubsetting().getReferencedFeature();
+        assertThat(sourcePath.getOwnedFeatureChaining()).extracting(FeatureChaining::getChainingFeature).containsExactly(secondSource, source);
+        assertThat(targetPath.getOwnedFeatureChaining()).extracting(FeatureChaining::getChainingFeature).containsExactly(secondTarget, target);
+    }
+
+    @Test
+    public void createFunctionalChainExchangeContextWhenInputsAreInvalidShouldLeaveTheModelUnchanged() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var link = SysmlFactory.eINSTANCE.createFlowUsage();
+        new MetamodelMutationElementService().addChildInParent(chain, link);
+        var expression = SysmlFactory.eINSTANCE.createLiteralBoolean();
+
+        assertThat(this.commonCreationService.createFunctionalChainExchangeContext(null, "context", expression)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainExchangeContext(SysmlFactory.eINSTANCE.createFlowUsage(), "context", expression)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainExchangeContext(link, "context", null)).isNull();
+        assertThat(chain.getOwnedFeature()).containsExactly(link);
+        assertThat(link.getOwnedFeature()).isEmpty();
+        assertThat(expression.getOwner()).isNull();
+    }
+
+    @Test
+    public void createFunctionalChainBindingWhenInputsAreInvalidShouldLeaveTheModelUnchanged() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var function = this.commonCreationService.createFunction(root);
+        var source = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function);
+        var differentFunction = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, this.commonCreationService.createFunction(root));
+        var unrelatedChain = this.commonCreationService.createFunctionalChain(root, List.of());
+
+        assertThat(this.commonCreationService.createFunctionalChainBinding(null, source, source, null, null)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainBinding(root, source, source, null, null)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainBinding(unrelatedChain, source, source, null, null)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainBinding(chain, source, differentFunction, null, null)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainBinding(chain, null, source, null, null)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainBinding(chain, source, null, null, null)).isNull();
+        assertThat(this.commonCreationService.createFunctionalChainBinding(chain, SysmlFactory.eINSTANCE.createPerformActionUsage(), source, null, null)).isNull();
+        assertThat(chain.getOwnedFeature()).containsExactly(source, differentFunction);
+        assertThat(unrelatedChain.getOwnedFeature()).isEmpty();
     }
 
 }
