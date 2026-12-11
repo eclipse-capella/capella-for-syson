@@ -391,4 +391,17 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
         assertFalse(this.commonQueryService.canCreateFunctionalChainInvolvement(second, first));
         assertFalse(this.commonQueryService.canCreateFunctionalChainInvolvement(third, first));
     }
+
+    @Test
+    public void canCreateFunctionalChainBindingShouldRequireInvolvementsOfTheSameFunction() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.creationService.createFunctionalChain(root, List.of());
+        var function = this.creationService.createFunction(root);
+        var source = this.creationService.createFunctionalChainInvolvementFunction(chain, function);
+        var sameFunction = this.creationService.createFunctionalChainInvolvementFunction(chain, function);
+        var otherFunction = this.creationService.createFunctionalChainInvolvementFunction(chain, this.creationService.createFunction(root));
+
+        assertThat(this.commonQueryService.canCreateFunctionalChainBinding(chain, source, sameFunction, null, null)).isTrue();
+        assertThat(this.commonQueryService.canCreateFunctionalChainBinding(chain, source, otherFunction, null, null)).isFalse();
+    }
 }

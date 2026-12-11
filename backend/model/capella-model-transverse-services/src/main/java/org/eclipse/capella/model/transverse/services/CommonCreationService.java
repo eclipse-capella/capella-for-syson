@@ -43,7 +43,10 @@ import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
+import org.eclipse.syson.sysml.AssertConstraintUsage;
+import org.eclipse.syson.sysml.BindingConnectorAsUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.Expression;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FlowUsage;
@@ -477,6 +480,63 @@ public class CommonCreationService {
                     ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_REFERENCED_FUNCTIONAL_CHAINS, PerformActionUsage.class));
         }
         return performance;
+    }
+
+    /**
+     * Creates an asserted exchange context owned by an involvement flow.
+     * <p>
+     * The constraint takes ownership of the supplied expression.
+     *
+     * @param involvementLink
+     *            The functional chain involvement link being contextualized
+     * @param name
+     *            The name of the context
+     * @param expression
+     *            The functional chain involvement link being contextualized
+     * @return The new context constraint {@code null} if the flow is not owned by a functional chain or the expression
+     *         is absent.
+     */
+    public AssertConstraintUsage createFunctionalChainExchangeContext(FlowUsage involvementLink, String name, Expression expression) {
+        AssertConstraintUsage constraint = null;
+        if (this.commonQueryService.isFunctionalChain(involvementLink.getOwner())) {
+            constraint = SysmlFactory.eINSTANCE.createAssertConstraintUsage();
+            this.metamodelMutationElementService.addChildInParent(involvementLink, constraint);
+            this.metamodelMutationElementService.initialize(constraint);
+            constraint.setDeclaredName(name);
+            var resultMembership = SysmlFactory.eINSTANCE.createResultExpressionMembership();
+            resultMembership.getOwnedRelatedElement().add(expression);
+            constraint.getOwnedRelationship().add(resultMembership);
+        }
+        return constraint;
+    }
+
+    /**
+     * Binds two involvements of the same function in the supplied functional chain.
+     * <p>
+     * Each chain reference must belong to the supplied owner and reference the corresponding involvement's chain. A
+     * reference may be {@code null} only for an involvement directly owned by the supplied chain.
+     *
+     * @param owningFunctionalChain
+     *            The chain that will own the binding.
+     * @param sourceInvolvement
+     *            The function involvement inside the source chain
+     * @param targetInvolvement
+     *            The function involvement inside the target chain
+     * @param sourceChainReference
+     *            The performance owned by owningFunctionalChain that references the source chain. Can be null
+     * @param targetChainReference
+     *            The performance owned by owningFunctionalChain that references the target chain. Can be null
+     *
+     * @return The new binding or {@code null} for invalid inputs.
+     */
+    public BindingConnectorAsUsage createFunctionalChainBinding(ActionUsage owningFunctionalChain, PerformActionUsage sourceInvolvement, PerformActionUsage targetInvolvement,
+            PerformActionUsage sourceChainReference, PerformActionUsage targetChainReference) {
+        BindingConnectorAsUsage binding = null;
+        if (this.commonQueryService.canCreateFunctionalChainBinding(owningFunctionalChain, sourceInvolvement, targetInvolvement, sourceChainReference, targetChainReference)) {
+            binding = this.metamodelMutationElementService.createBindingConnectorAsUsage(sourceInvolvement, targetInvolvement, sourceChainReference, targetChainReference,
+                    owningFunctionalChain);
+        }
+        return binding;
     }
 
     private PerformActionUsage createActionPerformance(ActionUsage functionalChain, ActionUsage action, Feature subsetFeature) {
