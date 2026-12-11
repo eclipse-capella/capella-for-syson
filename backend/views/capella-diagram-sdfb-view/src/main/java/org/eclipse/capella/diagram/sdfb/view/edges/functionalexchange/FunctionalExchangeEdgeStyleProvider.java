@@ -10,38 +10,44 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.eclipse.capella.diagram.sdfb.view.node.requirement;
+package org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange;
 
 import java.util.Objects;
 
 import org.eclipse.capella.diagram.sdfb.view.SDFBViewConstants;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
-import org.eclipse.sirius.components.view.diagram.NodeStyleDescription;
+import org.eclipse.sirius.components.view.diagram.ArrowStyle;
+import org.eclipse.sirius.components.view.diagram.EdgeStyle;
+import org.eclipse.sirius.components.view.diagram.LineStyle;
 
 /**
- * Provide Style for Requirement nodes.
+ * Style provider for SDFB functional exchange edges.
  *
  * @author vblainobeo
  */
-public class RequirementNodeStyleProvider {
+public class FunctionalExchangeEdgeStyleProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
     private final IColorProvider colorProvider;
 
-    public RequirementNodeStyleProvider(IColorProvider colorProvider) {
+    public FunctionalExchangeEdgeStyleProvider(IColorProvider colorProvider) {
         this.diagramBuilderHelper = new DiagramBuilders();
         this.colorProvider = Objects.requireNonNull(colorProvider);
     }
 
-    public NodeStyleDescription createRequirementNodeStyle() {
-        return this.diagramBuilderHelper.newRectangularNodeStyleDescription()
-                .background(this.colorProvider.getColor(SDFBViewConstants.REQUIREMENT_BACKGROUND_COLOR))
-                .borderColor(this.colorProvider.getColor(SDFBViewConstants.REQUIREMENT_BORDER_COLOR))
-                .borderRadius(0)
-                .borderSize(2)
-                .childrenLayoutStrategy(this.diagramBuilderHelper.newListLayoutStrategyDescription().build())
+    public EdgeStyle createEdgeStyle() {
+        return this.diagramBuilderHelper.newEdgeStyle()
+                .fontSize(8)
+                .borderSize(0)
+                .color(this.colorProvider.getColor(SDFBViewConstants.FUNCTIONAL_EXCHANGE_BACKGROUND_COLOR))
+                .edgeWidth(2)
+                .lineStyle(LineStyle.SOLID)
+                .sourceArrowStyle(ArrowStyle.NONE)
+                .targetArrowStyle(ArrowStyle.INPUT_ARROW)
+                .showIcon(true)
+                .labelIcon("/icons/full/obj16/FunctionalExchange.svg")
                 .build();
     }
 }

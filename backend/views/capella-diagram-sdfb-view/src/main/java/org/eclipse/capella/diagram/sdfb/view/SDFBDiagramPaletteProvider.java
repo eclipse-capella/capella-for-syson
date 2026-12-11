@@ -15,8 +15,8 @@ package org.eclipse.capella.diagram.sdfb.view;
 
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
-import org.eclipse.capella.diagram.sdfb.view.node.function.FunctionPaletteProvider;
-import org.eclipse.capella.diagram.sdfb.view.node.requirement.RequirementToolProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPaletteProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.diagram.DiagramPalette;

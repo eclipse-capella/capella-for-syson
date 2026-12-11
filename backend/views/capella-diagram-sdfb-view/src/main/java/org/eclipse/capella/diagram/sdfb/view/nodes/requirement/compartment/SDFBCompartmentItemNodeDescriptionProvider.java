@@ -11,7 +11,7 @@
  *     Obeo - initial API and implementation
  *******************************************************************************/
 
-package org.eclipse.capella.diagram.sdfb.view.node.requirement.compartment;
+package org.eclipse.capella.diagram.sdfb.view.nodes.requirement.compartment;
 
 import java.util.Objects;
 
