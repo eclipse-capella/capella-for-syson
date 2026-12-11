@@ -75,6 +75,7 @@ public class CapellaChildCreationService {
         return switch (perspective) {
             case OperationalAnalysis -> this.oaMutationService.createComponentOA(container, true);
             case SystemAnalysis -> this.saMutationService.createActorSA(container);
+            case PhysicalArchitecture -> this.paMutationService.createNodePhysicalActorPA(container);
             default -> this.commonCreationService.createActor(container);
         };
     }
