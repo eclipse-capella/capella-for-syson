@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.sdfb.view;
 
 import java.util.List;
 
+import org.eclipse.capella.diagram.sdfb.view.edges.describes.DescribesEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPortNodeDescriptionProvider;
@@ -71,7 +72,8 @@ public class SDFBViewDiagramDescriptionProvider implements IRepresentationDescri
                         SysmlPackage.eINSTANCE.getElement_Documentation(), colorProvider),
                 new SDFBCompartmentNodeDescriptionProvider(SysmlPackage.eINSTANCE.getRequirementUsage(),
                         SysmlPackage.eINSTANCE.getElement_Documentation(), colorProvider),
-                new RequirementNodeDescriptionProvider(colorProvider)
+                new RequirementNodeDescriptionProvider(colorProvider),
+                new DescribesEdgeDescriptionProvider(colorProvider)
         );
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
         diagramElementDescriptionProviders.forEach(provider -> provider.link(diagramDescription, cache));
