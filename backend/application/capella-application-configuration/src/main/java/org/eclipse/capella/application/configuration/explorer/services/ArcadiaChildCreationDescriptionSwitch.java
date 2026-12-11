@@ -79,7 +79,7 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
     @Override
     protected List<ChildCreationDescription> caseNodeComponent(Element element) {
         return switch (element) {
-            case Element e when this.paQueryService.canCreatePhysicalNodeComponent(e) -> List.of(this.createNodeComponentChildCreationDescription(e));
+            case Element e when this.paQueryService.canCreatePhysicalNodeComponent(e) -> List.of(this.createNodeComponentChildCreationDescription(e), this.createActorChildCreationDescription(e));
             default -> List.of();
         };
     }
@@ -134,7 +134,7 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
             case OperationalAnalysis, LogicalArchitecture ->
                 List.of(this.createComponentChildCreationDescription(pkg), this.createActorChildCreationDescription(pkg), this.createStructurePackageChildCreationDescription(pkg));
             case SystemAnalysis -> List.of(this.createActorChildCreationDescription(pkg), this.createStructurePackageChildCreationDescription(pkg));
-            case PhysicalArchitecture -> List.of(this.createStructurePackageChildCreationDescription(pkg));
+            case PhysicalArchitecture -> List.of(this.createActorChildCreationDescription(pkg), this.createStructurePackageChildCreationDescription(pkg));
             case null, default -> List.of();
         };
     }
@@ -143,7 +143,8 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
         return switch (this.commonQueryService.getArcadiaPerspective(pkg).orElse(null)) {
             case OperationalAnalysis, LogicalArchitecture ->
                 List.of(this.createComponentChildCreationDescription(pkg), this.createActorChildCreationDescription(pkg), this.createStructurePackageChildCreationDescription(pkg));
-            case SystemAnalysis, PhysicalArchitecture -> List.of(this.createStructurePackageChildCreationDescription(pkg));
+            case SystemAnalysis -> List.of(this.createStructurePackageChildCreationDescription(pkg));
+            case PhysicalArchitecture -> List.of(this.createActorChildCreationDescription(pkg), this.createStructurePackageChildCreationDescription(pkg));
             case null, default -> List.of();
         };
     }
@@ -193,7 +194,7 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
             case OperationalAnalysis -> this.createChildCreationDescription(ARCADIA_ACTOR, "Human Actor", "ActorHuman");
             case SystemAnalysis -> this.createChildCreationDescription(ARCADIA_ACTOR, ARCADIA_ACTOR, "SystemActor");
             case LogicalArchitecture -> this.createChildCreationDescription(ARCADIA_ACTOR, ARCADIA_ACTOR, "LogicalActor");
-            case PhysicalArchitecture -> this.createChildCreationDescription(ARCADIA_ACTOR, ARCADIA_ACTOR, "PhysicalActor");
+            case PhysicalArchitecture -> this.createChildCreationDescription(ARCADIA_ACTOR, "Physical Actor", "PhysicalActor");
             case null, default -> this.createChildCreationDescription(ARCADIA_ACTOR, ARCADIA_ACTOR, "Actor");
         };
     }

@@ -30,6 +30,10 @@ public final class PABViewConstants {
 
     public static final String COMPONENT_LABEL_COLOR = "COMPONENT_LABEL_COLOR";
 
+    public static final String ACTOR_BACKGROUND_COLOR = "ACTOR_BACKGROUND_COLOR";
+
+    public static final String ACTOR_BORDER_COLOR = "ACTOR_BORDER_COLOR";
+
     private PABViewConstants() {
         // Prevent instantiation.
     }

@@ -55,6 +55,7 @@ public class PhysicalComponentNodeDescriptionProvider extends AbstractNodeDescri
                 .userResizable(UserResizableDirection.BOTH)
                 .insideLabel(new PhysicalComponentLabelProvider(this.diagramBuilderHelper, this.colorProvider).createInsideLabelDescription())
                 .style(new PhysicalComponentNodeStyleProvider(this.diagramBuilderHelper, this.colorProvider).createNodeStyle())
+                .conditionalStyles(new PhysicalComponentConditionalStyleProvider(this.diagramBuilderHelper, this.colorProvider).createActorConditionalStyle())
                 .build();
     }
 
