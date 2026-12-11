@@ -35,14 +35,21 @@ env:
   GITHUB_REF: ${{ github.ref }}
 
 jobs:
+  # Builds the frontend and the backend, checks coverage, and runs the playwright tests against the locally built image.
+  # On tag builds, this job uploads frontend-application-dist, frontend-component-dist, and capella-extension.
+  # All three publication jobs depend only on this job succeeding.
   build:
     name: Build
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
-      packages: write
+      packages: read
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+    outputs:
+      syson-image: ${{ steps.image-build-arguments.outputs.syson-image }}
+      extension-jar: ${{ steps.image-build-arguments.outputs.extension-jar }}
+      docker-tags: ${{ steps.meta.outputs.tags }}
+      docker-labels: ${{ steps.meta.outputs.labels }}
 
     steps:
       - name: Checkout
@@ -135,16 +142,19 @@ jobs:
           path: backend/releng/capella-test-coverage/target/site/jacoco-aggregate/
           retention-days: 5
 
+      - name: Set up Docker Build
+        uses: docker/setup-buildx-action@v3
+
       - name: Prepare the SysON plugin image build arguments
+        id: image-build-arguments
         run: |
           EXTENSION_POM=backend/application/capella-extension/pom.xml
           SYSON_VERSION="$(mvn --quiet --file "$EXTENSION_POM" help:evaluate -Dexpression=syson.version -DforceStdout)"
           EXTENSION_VERSION="$(mvn --quiet --file "$EXTENSION_POM" help:evaluate -Dexpression=project.version -DforceStdout)"
-          echo "SYSON_IMAGE=eclipsesyson/syson:v${SYSON_VERSION}" >> $GITHUB_ENV
-          echo "EXTENSION_JAR=backend/application/capella-extension/target/capella-extension-${EXTENSION_VERSION}.jar" >> $GITHUB_ENV
-
-      - name: Set up Docker Build
-        uses: docker/setup-buildx-action@v3
+          SYSON_IMAGE="eclipsesyson/syson:v${SYSON_VERSION}"
+          SYSON_DIGEST="$(docker buildx imagetools inspect "$SYSON_IMAGE" --format '{{.Manifest.Digest}}')"
+          echo "syson-image=${SYSON_IMAGE}@${SYSON_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "extension-jar=backend/application/capella-extension/target/capella-extension-${EXTENSION_VERSION}.jar" >> "$GITHUB_OUTPUT"
 
       - name: Extract metadata (tags, labels) for Docker
         id: meta
@@ -163,8 +173,8 @@ jobs:
           file: backend/application/capella-extension/Dockerfile
           load: true
           build-args: |
-            SYSON_IMAGE=${{ env.SYSON_IMAGE }}
-            EXTENSION_JAR=${{ env.EXTENSION_JAR }}
+            SYSON_IMAGE=${{ steps.image-build-arguments.outputs.syson-image }}
+            EXTENSION_JAR=${{ steps.image-build-arguments.outputs.extension-jar }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
@@ -200,53 +210,177 @@ jobs:
             integration-tests-playwright/test-results/
           retention-days: 5
 
-      - name: Publish the backend
-        if: github.event_name == 'push' && (env.GITHUB_REF == 'refs/heads/master' || startsWith(env.GITHUB_REF, 'refs/tags/v'))
+      - name: Upload web application for backend publication
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-application-dist
+          path: frontend/capella-for-syson/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload components for frontend publication
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-components-dist
+          path: frontend/capella-for-syson-components/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload extension for Docker publication
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: capella-extension
+          path: ${{ steps.image-build-arguments.outputs.extension-jar }}
+          if-no-files-found: error
+          retention-days: 30
+
+  # Rebuilds and deploys the backend.
+  # This job is only triggered on tag builds.
+  # Uses frontent-application-dist to copy the frontend artifacts into the appropriate backend module.
+  publish-backend:
+    name: Publish backend
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Java SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-m2
+
+      - name: Configure package registries
         run: |
-          VERSION="$(mvn --quiet help:evaluate -Dexpression=project.version -DforceStdout)"
-          if [ "$GITHUB_REF" = "refs/heads/master" ]; then
-            case "$VERSION" in
-              *-SNAPSHOT) ;;
-              *) echo "Skipping publication: $VERSION is not a SNAPSHOT version."; exit 0 ;;
-            esac
-          else
-            case "$VERSION" in
-              *-SNAPSHOT) echo "Refusing release publication: $VERSION is a SNAPSHOT version."; exit 1 ;;
-            esac
-          fi
-          mvn -B deploy
+          cat > ~/.m2/settings.xml <<EOF
+          <settings>
+            <servers>
+              <server><id>github</id><username>${{ github.actor }}</username><password>${{ github.token }}</password></server>
+              <server><id>github-sirius-emfjson</id><username>x-access-token</username><password>${{ github.token }}</password></server>
+              <server><id>github-sirius-web</id><username>x-access-token</username><password>${{ github.token }}</password></server>
+              <server><id>github-syson</id><username>x-access-token</username><password>${{ github.token }}</password></server>
+              <server><id>github-arcadia</id><username>x-access-token</username><password>${{ github.token }}</password></server>
+              <server><id>github-sysmlv2-pilot-implementation-obeonetwork</id><username>x-access-token</username><password>${{ github.token }}</password></server>
+              <server><id>github-emf-compare</id><username>x-access-token</username><password>${{ github.token }}</password></server>
+            </servers>
+          </settings>
+          EOF
+
+      - name: Download web application built by build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-application-dist
+          path: frontend/capella-for-syson/dist/
+
+      - name: Copy frontend artifacts
+        run: |
+          EXTENSION_ROOT=backend/application/capella-extension
+          mkdir -p "$EXTENSION_ROOT/src/main/resources/static/capella-for-syson"
+          cp -R frontend/capella-for-syson/dist/. "$EXTENSION_ROOT/src/main/resources/static/capella-for-syson"
+
+      - name: Publish the backend
+        # Skip tests when deploying: they have been run in the build job from the same sources.
+        run: mvn -B deploy -DskipTests
+
+
+  # Deploys the frontend.
+  # This job is only triggered on tag builds.
+  # Uses the frontent-component-dist artifact produced in the build job to publish it without rebuilding it.
+  publish-frontend:
+    name: Publish frontend
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node SDK
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.20"
+          registry-url: https://npm.pkg.github.com/
+
+      - name: Download components built by build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-components-dist
+          path: frontend/capella-for-syson-components/dist/
 
       - name: Publish frontend package
-        if: github.event_name == 'push' && (env.GITHUB_REF == 'refs/heads/master' || startsWith(env.GITHUB_REF, 'refs/tags/v'))
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
         run: |
           PACKAGE_SCOPE="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
           npm pkg set --workspace=frontend/capella-for-syson-components "name=@${PACKAGE_SCOPE}/capella-for-syson-components" "repository.url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-          if [ "$GITHUB_REF" = "refs/heads/master" ]; then
-            BASE_VERSION="$(node -p "require('./package.json').version")"
-            npm pkg set --workspace=frontend/capella-for-syson-components "version=${BASE_VERSION}-snapshot.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
-            npm publish --workspaces --tag snapshot --provenance --access public
-          else
-            npm publish --workspaces --tag latest --provenance --access public
-          fi
+          npm publish --workspaces --tag latest --provenance --access public
+
+  # Deploys the docker image.
+  # This job is only triggered on tag builds.
+  # Uses the capella-extension artifact produced in the build job to build and publish the image.
+  publish-docker:
+    name: Publish Docker
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download extension built by build
+        uses: actions/download-artifact@v4
+        with:
+          name: capella-extension
+          path: backend/application/capella-extension/target/
+
+      - name: Set up Docker Build
+        uses: docker/setup-buildx-action@v3
 
       - name: Log in to Docker Hub
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
         uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
         with:
           username: ${{ secrets.ORG_DOCKER_HUB_USER }}
           password: ${{ secrets.ORG_DOCKER_HUB_TOKEN }}
 
       - name: Push Docker image
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
         uses: docker/build-push-action@v6
         with:
           context: .
           file: backend/application/capella-extension/Dockerfile
           push: true
           build-args: |
-            SYSON_IMAGE=${{ env.SYSON_IMAGE }}
-            EXTENSION_JAR=${{ env.EXTENSION_JAR }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+            SYSON_IMAGE=${{ needs.build.outputs.syson-image }}
+            EXTENSION_JAR=${{ needs.build.outputs.extension-jar }}
+          tags: ${{ needs.build.outputs.docker-tags }}
+          labels: ${{ needs.build.outputs.docker-labels }}

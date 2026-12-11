@@ -68,6 +68,8 @@ There is a non-recursive version that only shows direct children, and a recursiv
 Create and rename functions and sub-functions, delete them from the model, or remove their nodes from the diagram.
 - https://github.com/eclipse-capella/capella-for-syson/issues/239[#239] [diagrams] Add show all connected elements tool in diagrams.
 - https://github.com/eclipse-capella/capella-for-syson/issues/186[#186] [enh] Add input and output Function Ports to SDFB.
+- [releng] Split CI betwen build and publication jobs.
+This allows to re-run publication jobs independently when they fail (e.g the maven publication succeeds but the npm one fails).
 
 === Improvements
 
