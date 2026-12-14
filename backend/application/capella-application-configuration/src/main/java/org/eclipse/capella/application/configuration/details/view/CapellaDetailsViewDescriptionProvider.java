@@ -36,7 +36,7 @@ import org.eclipse.capella.application.configuration.details.view.referencewidge
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionPortsReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionalExchangesReferenceWidgetProvider;
-import org.eclipse.capella.application.configuration.details.view.referencewidget.ComponentExchangePortReferenceWidgetProvider;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.ComponentExchangeComponentsReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ExchangedItemPayloadReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.FunctionalExchangeFunctionsReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ICapellaReferenceWidgetProvider;
@@ -359,7 +359,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
 
         // Source Widget
         ReferenceWidgetDescription sourceWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
-        sourceWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ComponentExchangePortReferenceWidgetProvider.WIDGET_NAME);
+        sourceWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ComponentExchangeComponentsReferenceWidgetProvider.WIDGET_NAME);
         sourceWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         sourceWidget.setReferenceNameExpression(ARCADIA_SOURCE);
         sourceWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_SOURCE)));
@@ -367,7 +367,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
 
         // Target Widget
         ReferenceWidgetDescription targetWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
-        targetWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ComponentExchangePortReferenceWidgetProvider.WIDGET_NAME);
+        targetWidget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ComponentExchangeComponentsReferenceWidgetProvider.WIDGET_NAME);
         targetWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         targetWidget.setReferenceNameExpression(ARCADIA_TARGET);
         targetWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_TARGET)));

@@ -14,6 +14,8 @@ package org.eclipse.capella.application.configuration.details.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ALLOCATED_FUNCTION_PORTS;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_SOURCE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_TARGET;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -29,10 +31,13 @@ import org.eclipse.capella.application.configuration.details.view.referencewidge
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetBehaviorConverter;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetHandler;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetPropertiesConverter;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.ComponentExchangeComponentsReferenceWidgetProvider;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.FunctionalExchangeFunctionsReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ICapellaReferenceWidgetProvider;
-import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizingReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizedReferenceWidgetProvider;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.RealizingReferenceWidgetProvider;
 import org.eclipse.capella.common.view.services.CapellaImagePathsService;
+import org.eclipse.capella.model.transverse.services.ArcadiaReferenceLabelService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
@@ -58,6 +63,7 @@ import org.eclipse.sirius.components.forms.description.FormDescription;
 import org.eclipse.sirius.components.forms.description.IfDescription;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.Failure;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.View;
@@ -86,6 +92,8 @@ import org.eclipse.sirius.components.widget.reference.ReferenceWidgetComponentPr
 import org.eclipse.sirius.components.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.sirius.web.application.editingcontext.EditingContext;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
+import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -119,7 +127,8 @@ public class CapellaReferenceWidgetTests {
 
     private ViewFormDescriptionConverter formConverter;
 
-    private final AQLInterpreter interpreter = new AQLInterpreter(List.of(CommonQueryService.class, CommonUpdateService.class), List.of(), List.of(SysmlPackage.eINSTANCE));
+    private final AQLInterpreter interpreter = new AQLInterpreter(List.of(CommonQueryService.class, CommonUpdateService.class, ArcadiaReferenceLabelService.class), List.of(),
+            List.of(SysmlPackage.eINSTANCE));
 
     @BeforeEach
     public void setUp() {
@@ -132,7 +141,8 @@ public class CapellaReferenceWidgetTests {
         IReadOnlyObjectPredicate readOnly = object -> false;
         var operations = new OperationExecutor(List.of(new ChangeContextOperationHandler()));
         List<ICapellaReferenceWidgetProvider> providers = List.of(new RealizedReferenceWidgetProvider(), new RealizingReferenceWidgetProvider(),
-                new AllocatedFunctionPortsReferenceWidgetProvider(), new AllocatedFunctionalExchangesReferenceWidgetProvider());
+                new AllocatedFunctionPortsReferenceWidgetProvider(), new AllocatedFunctionalExchangesReferenceWidgetProvider(),
+                new FunctionalExchangeFunctionsReferenceWidgetProvider(), new ComponentExchangeComponentsReferenceWidgetProvider());
         var properties = new CapellaReferenceWidgetPropertiesConverter(this.identityService, readOnly, labels, kinds, providers, new CapellaImagePathsService(labels));
         var behavior = new CapellaReferenceWidgetBehaviorConverter(feedback);
         this.handler = new CapellaReferenceWidgetHandler(this.objectSearchService, this.viewFormDescriptionSearchService, providers);
@@ -146,6 +156,93 @@ public class CapellaReferenceWidgetTests {
         var composed = new ComposedFormElementDescriptionConverter(this.identityService, readOnly, ids, widgets);
         var groups = new GroupDescriptionConverter(this.identityService, ids, widgets, composed);
         this.formConverter = new ViewFormDescriptionConverter(this.identityService, ids, new PageDescriptionConverter(groups, ids, this.identityService, widgets));
+    }
+
+    @Test
+    public void getReferenceValueWhenFunctionalExchangeShouldReturnFunctionsInEveryPerspective() {
+        var provider = new FunctionalExchangeFunctionsReferenceWidgetProvider();
+        var description = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
+        var creationService = new CommonCreationService();
+        var labelService = new ArcadiaReferenceLabelService();
+        var rootFunctions = List.of(
+                this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement(),
+                this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement(),
+                this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement(),
+                this.capellaModel.getPhysicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement());
+
+        assertThat(rootFunctions).allSatisfy(rootFunction -> {
+            var source = creationService.createFunction(rootFunction);
+            var target = creationService.createFunction(rootFunction);
+            var exchange = creationService.createFunctionalExchange(source, target);
+            var variables = new VariableManager();
+            variables.put(RepresentationVariables.SELF.name(), exchange);
+
+            description.setReferenceNameExpression(ARCADIA_SOURCE);
+            assertThat(provider.getReferenceValue(description, this.interpreter, variables)).isEqualTo(List.of(source));
+            assertThat(labelService.getReferenceLabel(exchange, ARCADIA_SOURCE)).isEqualTo("Source");
+            description.setReferenceNameExpression(ARCADIA_TARGET);
+            assertThat(provider.getReferenceValue(description, this.interpreter, variables)).isEqualTo(List.of(target));
+            assertThat(labelService.getReferenceLabel(exchange, ARCADIA_TARGET)).isEqualTo("Target");
+        });
+    }
+
+    @Test
+    public void getReferenceValueWhenComponentExchangeShouldReturnComponentsInEveryPerspective() {
+        var provider = new ComponentExchangeComponentsReferenceWidgetProvider();
+        var description = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
+        var creationService = new CommonCreationService();
+        var labelService = new ArcadiaReferenceLabelService();
+        var systemStructure = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
+        var structures = List.of(
+                this.capellaModel.getOperationalAnalysisPerspective().getStructurePackage().getElement(),
+                systemStructure,
+                this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement(),
+                this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement());
+
+        assertThat(structures).allSatisfy(structure -> {
+            PartUsage source;
+            PartUsage target;
+            if (structure == systemStructure) {
+                source = this.queryService.getRootSystem(structure).orElseThrow();
+                target = creationService.createActor(structure);
+            } else {
+                source = creationService.createComponent(structure);
+                target = creationService.createComponent(structure);
+            }
+            var exchange = creationService.createComponentExchange(source, target);
+            var variables = new VariableManager();
+            variables.put(RepresentationVariables.SELF.name(), exchange);
+
+            description.setReferenceNameExpression(ARCADIA_SOURCE);
+            assertThat(provider.handleRemove(description, exchange, source)).isInstanceOf(Failure.class);
+            assertThat(provider.handleClear(description, exchange)).isInstanceOf(Failure.class);
+            assertThat(provider.getReferenceValue(description, this.interpreter, variables)).isEqualTo(List.of(source));
+            assertThat(labelService.getReferenceLabel(exchange, ARCADIA_SOURCE)).isEqualTo("Source");
+            description.setReferenceNameExpression(ARCADIA_TARGET);
+            assertThat(provider.getReferenceValue(description, this.interpreter, variables)).isEqualTo(List.of(target));
+            assertThat(labelService.getReferenceLabel(exchange, ARCADIA_TARGET)).isEqualTo("Target");
+            assertThat(provider.getType()).isEqualTo(SysmlPackage.eINSTANCE.getPartUsage());
+            assertThat(provider.getReferenceOptions(description, this.interpreter, variables).containsAll(List.of(source, target))).isTrue();
+        });
+    }
+
+    @Test
+    public void getReferenceValueWhenExchangeHasNoEndpointsShouldReturnEmptyValues() {
+        var description = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
+        var variables = new VariableManager();
+        var functionalProvider = new FunctionalExchangeFunctionsReferenceWidgetProvider();
+        variables.put(RepresentationVariables.SELF.name(), SysmlFactory.eINSTANCE.createFlowUsage());
+        description.setReferenceNameExpression(ARCADIA_SOURCE);
+        assertThat(functionalProvider.getReferenceValue(description, this.interpreter, variables)).isEmpty();
+        description.setReferenceNameExpression(ARCADIA_TARGET);
+        assertThat(functionalProvider.getReferenceValue(description, this.interpreter, variables)).isEmpty();
+
+        var componentProvider = new ComponentExchangeComponentsReferenceWidgetProvider();
+        variables.put(RepresentationVariables.SELF.name(), SysmlFactory.eINSTANCE.createInterfaceUsage());
+        description.setReferenceNameExpression(ARCADIA_SOURCE);
+        assertThat(componentProvider.getReferenceValue(description, this.interpreter, variables)).isEmpty();
+        description.setReferenceNameExpression(ARCADIA_TARGET);
+        assertThat(componentProvider.getReferenceValue(description, this.interpreter, variables)).isEmpty();
     }
 
     @Test
@@ -165,6 +262,39 @@ public class CapellaReferenceWidgetTests {
             assertThat(reference.getReferenceNameProvider().apply(new VariableManager())).startsWith(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX);
             assertThat(reference.getSelectableProvider()).isNotNull();
             assertThat(reference.getRemovableProvider()).isNotNull();
+        });
+
+        var sourceWidgets = references.stream()
+                .filter(reference -> (ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ARCADIA_SOURCE).equals(reference.getReferenceNameProvider().apply(new VariableManager())))
+                .toList();
+        var targetWidgets = references.stream()
+                .filter(reference -> (ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + ARCADIA_TARGET).equals(reference.getReferenceNameProvider().apply(new VariableManager())))
+                .toList();
+        assertThat(sourceWidgets).hasSize(2);
+        assertThat(targetWidgets).hasSize(2);
+        var creationService = new CommonCreationService();
+        var perspective = this.capellaModel.getLogicalArchitecturePerspective();
+        var rootFunction = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var sourceFunction = creationService.createFunction(rootFunction);
+        var targetFunction = creationService.createFunction(rootFunction);
+        var sourceComponent = creationService.createComponent(perspective.getStructurePackage().getElement());
+        var targetComponent = creationService.createComponent(perspective.getStructurePackage().getElement());
+        var endpointsByExchange = Map.of(
+                creationService.createFunctionalExchange(sourceFunction, targetFunction), List.of(sourceFunction, targetFunction),
+                creationService.createComponentExchange(sourceComponent, targetComponent), List.of(sourceComponent, targetComponent));
+        assertThat(endpointsByExchange).allSatisfy((exchange, endpoints) -> {
+            var variables = new VariableManager();
+            variables.put(VariableManager.SELF, exchange);
+            assertThat(sourceWidgets).allSatisfy(widget -> {
+                assertThat(widget.getLabelProvider().apply(variables)).isEqualTo("Source");
+                assertThat(widget.getIsReadOnlyProvider().apply(variables)).isTrue();
+            });
+            assertThat(targetWidgets).allSatisfy(widget -> {
+                assertThat(widget.getLabelProvider().apply(variables)).isEqualTo("Target");
+                assertThat(widget.getIsReadOnlyProvider().apply(variables)).isTrue();
+            });
+            assertThat(sourceWidgets.stream().flatMap(widget -> widget.getItemsProvider().apply(variables).stream()).toList()).isEqualTo(List.of(endpoints.getFirst()));
+            assertThat(targetWidgets.stream().flatMap(widget -> widget.getItemsProvider().apply(variables).stream()).toList()).isEqualTo(List.of(endpoints.getLast()));
         });
     }
 

@@ -59,8 +59,8 @@ public class ArcadiaReferenceLabelService {
             result = switch (reference) {
                 case ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES -> this.getInvolvedFunctionalExchangesLabel(perspective);
                 case ARCADIA_INVOLVED_FUNCTIONS -> this.getInvolvedFunctionsLabel(perspective);
-                case ARCADIA_SOURCE -> this.getSourceFeatureLabel(owner, perspective);
-                case ARCADIA_TARGET -> this.getTargetFeatureLabel(owner, perspective);
+                case ARCADIA_SOURCE -> "Source";
+                case ARCADIA_TARGET -> "Target";
                 case ARCADIA_ALLOCATED_FUNCTIONS -> this.getAllocatedFunctionsLabel(perspective);
                 case ARCADIA_ALLOCATED_FUNCTION_PORTS -> "Allocated Function Ports";
                 case ARCADIA_ALLOCATED_EXCHANGE_ITEMS -> "Allocated Exchange Items";
@@ -102,34 +102,6 @@ public class ArcadiaReferenceLabelService {
         String result = "Involved Functions";
         if (perspective == ArcadiaEngineeringPerspective.OperationalAnalysis) {
             result = "Involved Operational Activities";
-        }
-        return result;
-    }
-
-    private String getSourceFeatureLabel(Element owner, ArcadiaEngineeringPerspective perspective) {
-        // Source Feature should never be returned: this method should cover every exchange.
-        String result = "Source Feature";
-        if (this.commonQueryService.isFunctionalExchange(owner)) {
-            result = "Source Function";
-            if (perspective == ArcadiaEngineeringPerspective.OperationalAnalysis) {
-                result = "Source Operational Activity";
-            }
-        } else if (this.commonQueryService.isComponentExchange(owner)) {
-            result = "Source Port";
-        }
-        return result;
-    }
-
-    private String getTargetFeatureLabel(Element owner, ArcadiaEngineeringPerspective perspective) {
-        // Target Feature should never be returned: this method should cover every exchange.
-        String result = "Target Feature";
-        if (this.commonQueryService.isFunctionalExchange(owner)) {
-            result = "Target Function";
-            if (perspective == ArcadiaEngineeringPerspective.OperationalAnalysis) {
-                result = "Target Operational Activity";
-            }
-        } else if (this.commonQueryService.isComponentExchange(owner)) {
-            result = "Target Port";
         }
         return result;
     }
