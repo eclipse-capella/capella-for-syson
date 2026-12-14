@@ -26,7 +26,6 @@ import org.eclipse.sirius.components.representations.Failure;
 import org.eclipse.sirius.components.representations.IStatus;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
-import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.springframework.stereotype.Service;
@@ -70,16 +69,13 @@ public class FunctionalExchangeFunctionsReferenceWidgetProvider implements ICape
 
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        var returnValue = List.of();
+        List<?> returnValue = List.of();
         Object object = variableManager.getVariables().get(VariableManager.SELF);
         if (object instanceof FlowUsage flowUsage) {
             if (ARCADIA_SOURCE.equals(referenceDescription.getReferenceNameExpression())) {
-                returnValue = List.of(flowUsage.getSourceFeature());
+                returnValue = Optional.ofNullable(this.commonQueryService.getFunctionalExchangeSourceFunction(flowUsage)).stream().toList();
             } else if (ARCADIA_TARGET.equals(referenceDescription.getReferenceNameExpression())) {
-                Optional<Feature> optionalTarget = flowUsage.getTargetFeature().stream().findFirst();
-                if (optionalTarget.isPresent()) {
-                    returnValue = List.of(optionalTarget.get());
-                }
+                returnValue = Optional.ofNullable(this.commonQueryService.getFunctionalExchangeTargetFunction(flowUsage)).stream().toList();
             }
         }
         return returnValue;

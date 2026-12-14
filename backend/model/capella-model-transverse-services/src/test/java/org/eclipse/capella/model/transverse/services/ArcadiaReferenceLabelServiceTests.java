@@ -59,10 +59,10 @@ public class ArcadiaReferenceLabelServiceTests extends AbstractSemanticTests {
 
         assertThat(this.service.getReferenceLabel(chain, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES)).isEqualTo("Involved Functional Exchanges");
         assertThat(this.service.getReferenceLabel(chain, ARCADIA_INVOLVED_FUNCTIONS)).isEqualTo("Involved Functions");
-        assertThat(this.service.getReferenceLabel(functionalExchange, ARCADIA_SOURCE)).isEqualTo("Source Function");
-        assertThat(this.service.getReferenceLabel(functionalExchange, ARCADIA_TARGET)).isEqualTo("Target Function");
-        assertThat(this.service.getReferenceLabel(componentExchange, ARCADIA_SOURCE)).isEqualTo("Source Port");
-        assertThat(this.service.getReferenceLabel(componentExchange, ARCADIA_TARGET)).isEqualTo("Target Port");
+        assertThat(this.service.getReferenceLabel(functionalExchange, ARCADIA_SOURCE)).isEqualTo("Source");
+        assertThat(this.service.getReferenceLabel(functionalExchange, ARCADIA_TARGET)).isEqualTo("Target");
+        assertThat(this.service.getReferenceLabel(componentExchange, ARCADIA_SOURCE)).isEqualTo("Source");
+        assertThat(this.service.getReferenceLabel(componentExchange, ARCADIA_TARGET)).isEqualTo("Target");
         assertThat(this.service.getReferenceLabel(sourceComponent, ARCADIA_ALLOCATED_FUNCTIONS)).isEqualTo("Allocated Functions");
         assertThat(this.service.getReferenceLabel(port, ARCADIA_ALLOCATED_FUNCTION_PORTS)).isEqualTo("Allocated Function Ports");
         assertThat(this.service.getReferenceLabel(componentExchange, ARCADIA_ALLOCATED_EXCHANGE_ITEMS)).isEqualTo("Allocated Exchange Items");
@@ -87,13 +87,12 @@ public class ArcadiaReferenceLabelServiceTests extends AbstractSemanticTests {
 
         assertThat(this.service.getReferenceLabel(process, ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES)).isEqualTo("Involved Interactions");
         assertThat(this.service.getReferenceLabel(process, ARCADIA_INVOLVED_FUNCTIONS)).isEqualTo("Involved Operational Activities");
-        assertThat(this.service.getReferenceLabel(interaction, ARCADIA_SOURCE)).isEqualTo("Source Operational Activity");
-        assertThat(this.service.getReferenceLabel(interaction, ARCADIA_TARGET)).isEqualTo("Target Operational Activity");
+        assertThat(this.service.getReferenceLabel(interaction, ARCADIA_SOURCE)).isEqualTo("Source");
+        assertThat(this.service.getReferenceLabel(interaction, ARCADIA_TARGET)).isEqualTo("Target");
         assertThat(this.service.getReferenceLabel(sourceEntity, ARCADIA_ALLOCATED_FUNCTIONS)).isEqualTo("Allocated Operational Activities");
         assertThat(this.service.getReferenceLabel(communicationMean, ARCADIA_ALLOCATED_FUNCTIONAL_EXCHANGES)).isEqualTo("Allocated Interactions");
-        // Source and target ports may be renamed or removed in the future, see #483
-        assertThat(this.service.getReferenceLabel(communicationMean, ARCADIA_SOURCE)).isEqualTo("Source Port");
-        assertThat(this.service.getReferenceLabel(communicationMean, ARCADIA_TARGET)).isEqualTo("Target Port");
+        assertThat(this.service.getReferenceLabel(communicationMean, ARCADIA_SOURCE)).isEqualTo("Source");
+        assertThat(this.service.getReferenceLabel(communicationMean, ARCADIA_TARGET)).isEqualTo("Target");
         assertThat(this.service.getReferenceLabel(activity, ARCADIA_REALIZED)).isEmpty();
         assertThat(this.service.getReferenceLabel(activity, ARCADIA_REALIZING)).isEqualTo("Realizing System Functions");
     }

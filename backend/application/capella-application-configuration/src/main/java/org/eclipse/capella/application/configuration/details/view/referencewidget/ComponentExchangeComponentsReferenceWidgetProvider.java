@@ -16,50 +16,37 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_TARGET;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-import org.eclipse.capella.model.transverse.services.CommonDeletionService;
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.sirius.components.collaborative.api.ChangeKind;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.Failure;
 import org.eclipse.sirius.components.representations.IStatus;
-import org.eclipse.sirius.components.representations.Success;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
-import org.eclipse.syson.sysml.Feature;
-import org.eclipse.syson.sysml.FlowUsage;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.springframework.stereotype.Service;
 
 /**
- * Provide the component exchange ports reference widget content.
+ * Provide the component exchange source and target reference widget content.
  *
  * @author fbarbin
+ * @author gdaniel
  */
 @Service
-public class ComponentExchangePortReferenceWidgetProvider implements ICapellaReferenceWidgetProvider {
+public class ComponentExchangeComponentsReferenceWidgetProvider implements ICapellaReferenceWidgetProvider {
 
-    public static final String WIDGET_NAME = "ComponentExchangePortWidget";
-
-    private static final String ERROR_MSG = "Something went wrong while deleting the exchange item payload";
+    public static final String WIDGET_NAME = "SourceAndTargetComponentWidget";
 
     private final CommonQueryService commonQueryService;
 
-    private final CommonUpdateService commonUpdateService;
-
-    private final CommonDeletionService commonDeletionService;
-
-    public ComponentExchangePortReferenceWidgetProvider() {
+    public ComponentExchangeComponentsReferenceWidgetProvider() {
         this.commonQueryService = new CommonQueryService();
-        this.commonUpdateService = new CommonUpdateService();
-        this.commonDeletionService = new CommonDeletionService();
-
     }
 
     @Override
@@ -74,9 +61,9 @@ public class ComponentExchangePortReferenceWidgetProvider implements ICapellaRef
 
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof EObject eObject) {
-            return this.commonQueryService.getComponentPorts(eObject);
+            return this.commonQueryService.getComponents(eObject);
         }
         return List.of();
     }
@@ -84,12 +71,20 @@ public class ComponentExchangePortReferenceWidgetProvider implements ICapellaRef
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         List<?> values = List.of();
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof InterfaceUsage interfaceUsage) {
             if (ARCADIA_SOURCE.equals(referenceDescription.getReferenceNameExpression())) {
-                values = List.of(this.commonQueryService.getSource(interfaceUsage));
+                values = Optional.ofNullable(this.commonQueryService.getComponentExchangeSource(interfaceUsage))
+                        .map(Element::getOwner)
+                        .filter(this.commonQueryService::isComponent)
+                        .stream()
+                        .toList();
             } else if (ARCADIA_TARGET.equals(referenceDescription.getReferenceNameExpression())) {
-                values = this.commonQueryService.getTarget(interfaceUsage);
+                values = Optional.ofNullable(this.commonQueryService.getComponentExchangeTarget(interfaceUsage))
+                        .map(Element::getOwner)
+                        .filter(this.commonQueryService::isComponent)
+                        .stream()
+                        .toList();
             }
         }
         return values;
@@ -107,25 +102,17 @@ public class ComponentExchangePortReferenceWidgetProvider implements ICapellaRef
 
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
-        if (owner instanceof InterfaceUsage interfaceUsage && value instanceof Feature feature) {
-            this.commonUpdateService.deleteFeaturesFromReference(interfaceUsage, "", referenceDescription.getReferenceNameExpression(), null, List.of(feature));
-            return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
-        }
-        return new Failure(ERROR_MSG);
+        return new Failure("Removing values from this reference is not supported.");
     }
 
     @Override
     public EClass getType() {
-        return SysmlPackage.eINSTANCE.getItemUsage();
+        return SysmlPackage.eINSTANCE.getPartUsage();
     }
 
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
-        if (owner instanceof FlowUsage flowUsage) {
-            Optional.ofNullable(flowUsage.getPayloadFeature()).ifPresent(this.commonDeletionService::delete);
-            return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
-        }
-        return new Failure(ERROR_MSG);
+        return new Failure("Clearing this reference is not supported.");
     }
 
 }
