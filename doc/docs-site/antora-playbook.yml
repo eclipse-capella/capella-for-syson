@@ -12,6 +12,7 @@
 #
 site:
   title: Capella for SysON Docs
+  url: https://doc.mbse-capella.org/capella-for-syson
   start_page: capella-for-syson::index.adoc
 output:
   clean: true
@@ -19,7 +20,7 @@ content:
   sources:
     - url: https://github.com/eclipse-capella/capella-for-syson.git
       start_path: doc/content
-      branches: [main]
+      branches: [master]
 ui:
   bundle:
     url: ../doc-ui/build/ui-bundle.zip

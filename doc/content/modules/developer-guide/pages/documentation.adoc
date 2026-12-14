@@ -20,7 +20,7 @@ Open `http://localhost:8000`.
 Regenerate the site and refresh the browser after editing a page.
 The local playbook reads the current working tree, including uncommitted documentation changes.
 
-To generate the documentation from the upstream `main` branch instead:
+To generate the documentation from the upstream `master` branch instead:
 
 [source,bash]
 ----
@@ -29,6 +29,41 @@ To generate the documentation from the upstream `main` branch instead:
 
 The first build requires network access to download the container image and npm dependencies.
 Docker builds the UI bundle from `doc/doc-ui/`, which reuses the SysON and Sirius Web theme.
+
+== Publish the documentation
+
+The `Deploy static documentation on Pages` GitHub Actions workflow builds the
+upstream `master` documentation with Docker and deploys `doc/docs-site/build/site/`
+to GitHub Pages, using the same mechanism as Sirius Web.
+It runs when documentation or the workflow changes on `master`, and can also be
+started manually on `master`.
+Publication is restricted to the upstream repository.
+
+The public site URL is configured in `doc/docs-site/antora-playbook.yml` as
+`https://doc.mbse-capella.org/capella-for-syson`.
+The shared documentation domain is attached to the organization Pages site,
+allowing Capella and other add-ons to publish independently under their repository
+names in the future.
+
+A repository or organization administrator must complete the initial setup:
+
+. Create the public organization site repository
+  `eclipse-capella/eclipse-capella.github.io` and enable its GitHub Pages site.
+. Set its Pages custom domain to `doc.mbse-capella.org`.
+. At the DNS provider for `mbse-capella.org`, create a `CNAME` record named `doc`
+  pointing to `eclipse-capella.github.io` (without a repository name or URL path).
+. Enable HTTPS after GitHub has provisioned the certificate.
+. In `eclipse-capella/capella-for-syson`, enable Pages with *GitHub Actions* as the
+  build source and allow deployment from `master` to the `github-pages` environment.
+  Leave the project's custom domain unset so it inherits the organization domain
+  and the `/capella-for-syson/` path.
+. Merge the documentation changes into `master` and check the Pages deployment.
+
+Setting the Antora URL alone does not configure DNS or GitHub Pages.
+See https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages[GitHub Pages custom domains]
+for domain inheritance, and
+https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site[custom domain configuration]
+for the DNS and repository settings.
 
 == Add a page
 
