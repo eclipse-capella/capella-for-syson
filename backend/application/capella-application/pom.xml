@@ -75,63 +75,15 @@
 
 		<dependency>
 			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-sysml-metamodel</artifactId>
+            <artifactId>syson-starter</artifactId>
 			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-sysml-metamodel-edit</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-application-configuration</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-sysml-rest-api-services</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-diagram-common-view</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-standard-diagrams-view</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-tree-explorer-view</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-sysml-import</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-sysml-export</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-sysml-validation</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-table-requirements-view</artifactId>
-			<version>${syson.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.syson</groupId>
-			<artifactId>syson-textual-view</artifactId>
-			<version>${syson.version}</version>
+            <exclusions>
+                <!-- Exclude configuration tables, we cannot support them in Capella for SysON for now (see SysON#2841) -->
+                <exclusion>
+                    <groupId>org.eclipse.syson</groupId>
+                    <artifactId>syson-table-configurations-view</artifactId>
+                </exclusion>
+            </exclusions>
 		</dependency>
 
 		<!-- Test Dependencies -->
