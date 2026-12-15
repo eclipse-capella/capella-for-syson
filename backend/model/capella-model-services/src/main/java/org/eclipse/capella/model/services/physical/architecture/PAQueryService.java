@@ -64,13 +64,24 @@ public class PAQueryService {
     }
 
     /**
+     * Checks whether the root or a Behavior component can contain a Behavior component.
+     */
+    public boolean canCreatePhysicalBehaviorComponent(Element parent) {
+        return this.getPhysicalStructurePackage(parent)
+                .filter(structure -> EcoreUtil.isAncestor(structure, parent))
+                .filter(structure -> this.commonQueryService.isBehaviorComponent(parent)
+                        || this.commonQueryService.isRootSystem(parent))
+                .isPresent();
+    }
+
+    /**
      * Checks whether a physical actor can become human without retaining physical children.
      */
     public boolean canSetPhysicalActorHuman(PartUsage actor) {
-        return (this.isNodePhysicalComponent(actor) || this.isBehaviorPhysicalComponent(actor))
+        return this.isNodePhysicalComponent(actor)
                 && this.commonQueryService.isComponentActor(actor)
                 && actor.getOwnedMember().stream()
-                        .noneMatch(child -> this.isNodePhysicalComponent(child) || this.isBehaviorPhysicalComponent(child));
+                        .noneMatch(child -> this.isNodePhysicalComponent(child) || this.commonQueryService.isBehaviorComponent(child));
     }
 
     /**
@@ -90,13 +101,4 @@ public class PAQueryService {
         return this.isNodePhysicalComponent(eObject) && this.commonQueryService.isComponentActor(eObject);
     }
 
-    /**
-     * Checks the behavior nature, including human and non-human actors.
-     */
-    public boolean isBehaviorPhysicalComponent(EObject eObject) {
-        if (eObject instanceof PartUsage part) {
-            return this.commonQueryService.checkType(part, CommonQueryService.ARCADIA_PREFIX + "BehaviorComponent");
-        }
-        return false;
-    }
 }

@@ -17,7 +17,6 @@ import java.util.List;
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.junit.jupiter.api.Test;
@@ -31,6 +30,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class PAMutationServiceTests extends AbstractSemanticTests {
 
     private final PAMutationService paMutationService = new PAMutationService();
+
+    @Test
+    public void createBehaviorPhysicalComponentPAWhenContextIsStructureShouldCreateNestedBehaviorComponents() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var parent = this.paMutationService.createBehaviorPhysicalComponentPA(structure);
+        var child = this.paMutationService.createBehaviorPhysicalComponentPA(parent);
+        assertThat(new CommonQueryService().isBehaviorComponent(parent)).isTrue();
+        assertThat(parent.getName()).startsWith("PC ");
+        assertThat(new CommonQueryService().isRootSystem(parent.getOwner())).isTrue();
+        assertThat(child.getOwner()).isSameAs(parent);
+    }
+
+    @Test
+    public void createBehaviorPhysicalComponentPAWhenParentIsNodeShouldRejectWithoutMutation() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var parent = this.paMutationService.createNodePhysicalComponentPA(structure);
+        var before = List.copyOf(parent.getOwnedRelationship());
+        assertThat(this.paMutationService.createBehaviorPhysicalComponentPA(parent)).isNull();
+        assertThat(parent.getOwnedRelationship()).containsExactlyElementsOf(before);
+    }
 
     @Test
     public void createNodePhysicalComponentPAWhenContextIsStructurePackageShouldUseRootSystem() {

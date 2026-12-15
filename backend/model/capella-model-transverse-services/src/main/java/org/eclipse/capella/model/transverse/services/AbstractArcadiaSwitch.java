@@ -37,6 +37,7 @@ public abstract class AbstractArcadiaSwitch<T> {
         T result = switch (element) {
             case Element e when this.queryService.isComponent(e) -> this.caseComponent(e);
             case Element e when this.queryService.isNodeComponent(e) -> this.caseNodeComponent(e);
+            case Element e when this.queryService.isBehaviorComponent(e) -> this.caseBehaviorComponent(e);
             case Element e when this.queryService.isFunction(e) -> this.caseFunction(e);
             case Element e when this.queryService.isCapability(e) -> this.caseCapability(e);
             case Element e when this.queryService.isMission(e) -> this.caseMission(e);
@@ -55,6 +56,10 @@ public abstract class AbstractArcadiaSwitch<T> {
     }
 
     protected T caseComponent(Element element) {
+        return null;
+    }
+
+    protected T caseBehaviorComponent(Element element) {
         return null;
     }
 

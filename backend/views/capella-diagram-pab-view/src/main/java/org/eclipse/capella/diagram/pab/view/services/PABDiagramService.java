@@ -35,7 +35,7 @@ public class PABDiagramService {
                 .filter(structure -> element instanceof Package
                         || commonQueryService.isComponent(element)
                         || paQueryService.isNodePhysicalComponent(element)
-                        || paQueryService.isBehaviorPhysicalComponent(element))
+                        || commonQueryService.isBehaviorComponent(element))
                 .isPresent();
     }
 }

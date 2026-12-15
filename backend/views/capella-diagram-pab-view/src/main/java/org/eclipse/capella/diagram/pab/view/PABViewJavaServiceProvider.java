@@ -18,6 +18,7 @@ import java.util.List;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
+import org.eclipse.capella.model.services.physical.architecture.PARepresentationQueryService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
@@ -42,7 +43,12 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
                     CommonDeletionService.class,
                     DiagramMutationExposeService.class,
                     DiagramMutationLabelService.class,
-                    DiagramQueryLabelService.class, PABDiagramService.class, PABDiagramSemanticCandidatesService.class, PAMutationService.class, PAQueryService.class);
+                    DiagramQueryLabelService.class,
+                    PABDiagramService.class,
+                    PABDiagramSemanticCandidatesService.class,
+                    PAMutationService.class,
+                    PARepresentationQueryService.class,
+                    PAQueryService.class);
         }
         return List.of();
     }

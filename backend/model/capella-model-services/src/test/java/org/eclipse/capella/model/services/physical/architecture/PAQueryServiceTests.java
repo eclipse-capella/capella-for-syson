@@ -34,6 +34,22 @@ public class PAQueryServiceTests extends AbstractSemanticTests {
     private final CommonCreationService creationService = new CommonCreationService();
 
     @Test
+    public void canCreatePhysicalBehaviorComponentWhenParentNatureVariesShouldAllowOnlyValidContainment() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var root = new CommonQueryService().getRootSystem(structure).orElseThrow();
+        var node = mutations.createNodePhysicalComponentPA(structure);
+        var behavior = mutations.createBehaviorPhysicalComponentPA(structure);
+        var actor = mutations.createNodePhysicalActorPA(structure);
+        assertThat(this.paQueryService.canCreatePhysicalBehaviorComponent(root)).isTrue();
+        assertThat(this.paQueryService.canCreatePhysicalBehaviorComponent(node)).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalBehaviorComponent(behavior)).isTrue();
+        assertThat(this.paQueryService.canCreatePhysicalBehaviorComponent(actor)).isFalse();
+        new CommonUpdateService().setBooleanAttribute(actor, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_COMPONENT, CommonQueryService.ARCADIA_IS_HUMAN, true);
+        assertThat(this.paQueryService.canCreatePhysicalBehaviorComponent(actor)).isFalse();
+    }
+
+    @Test
     public void canSetPhysicalActorHumanWhenActorIsEmptyShouldReturnTrue() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var actor = new PAMutationService().createNodePhysicalActorPA(structure);

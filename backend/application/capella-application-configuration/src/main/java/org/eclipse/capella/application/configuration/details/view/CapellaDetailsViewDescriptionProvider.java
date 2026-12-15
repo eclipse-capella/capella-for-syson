@@ -137,6 +137,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         group.getChildren().addAll(this.createArcadiaElementWidgets());
         group.getChildren().add(this.createComponentWidget());
         group.getChildren().add(this.createNodeComponentWidget());
+        group.getChildren().add(this.createBehaviorComponentWidget());
         group.getChildren().add(this.createFunctionalChainWidget());
         group.getChildren().add(this.createFunctionalExchangeWidget());
         group.getChildren().add(this.createComponentExchangeWidget());
@@ -275,6 +276,14 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         nodeComponentWidgetIf.getChildren().add(checkboxIsHuman);
         nodeComponentWidgetIf.getChildren().add(this.createComponentActorCheckbox());
         return nodeComponentWidgetIf;
+    }
+
+    private FormElementIf createBehaviorComponentWidget() {
+        var widget = FormFactory.eINSTANCE.createFormElementIf();
+        widget.setName("BehaviorComponentWidgetIf");
+        widget.setPredicateExpression(ServiceMethod.of0(CommonQueryService::isBehaviorComponent).aqlSelf());
+        widget.getChildren().add(this.createAllocatedFunctionsWidget());
+        return widget;
     }
 
     private FormElementIf createFunctionalChainWidget() {

@@ -13,6 +13,7 @@
 package org.eclipse.capella.common.view.services;
 
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ACTOR;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_CAPABILITY;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT_EXCHANGE;
@@ -143,6 +144,11 @@ public class CapellaImagePathsService implements ICapellaImagePathsService {
             }
 
             return imageName;
+        }
+
+        @Override
+        protected String caseBehaviorComponent(Element element) {
+            return ARCADIA_BEHAVIOR_COMPONENT;
         }
 
         @Override

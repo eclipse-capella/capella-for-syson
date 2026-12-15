@@ -14,6 +14,7 @@ package org.eclipse.capella.application.configuration.explorer.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ACTOR;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_CAPABILITY;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_EXCHANGE_ITEM;
@@ -48,6 +49,16 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
     private final ArcadiaChildCreationDescriptionSwitch childCreationDescriptionSwitch = new ArcadiaChildCreationDescriptionSwitch();
 
     private final CommonCreationService creationService = new CommonCreationService();
+
+    @Test
+    public void doSwitchWhenContainerIsBehaviorShouldOfferOnlyBehaviorComponents() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var behavior = new org.eclipse.capella.model.services.physical.architecture.PAMutationService().createBehaviorPhysicalComponentPA(structure);
+        assertThat(this.allowedTypes(behavior)).containsExactly(ARCADIA_BEHAVIOR_COMPONENT);
+        var child = new CapellaChildCreationService().createCapellaChild(behavior, ARCADIA_BEHAVIOR_COMPONENT);
+        assertThat(child.getOwner()).isSameAs(behavior);
+        assertThat(new CommonQueryService().isBehaviorComponent(child)).isTrue();
+    }
 
     @Test
     public void doSwitchWhenPackageHasCommonRoleShouldReturnAllowedChildren() {
@@ -158,7 +169,7 @@ public class ArcadiaChildCreationDescriptionSwitchTests extends AbstractSemantic
         var nodeComponent = this.creationService.createComponent(structure);
         new ArcadiaLibraryServices().typeWithArcadiaNodeComponent(nodeComponent);
 
-        assertThat(this.allowedTypes(system)).containsExactly(ARCADIA_NODE_COMPONENT, ARCADIA_ACTOR);
+        assertThat(this.allowedTypes(system)).containsExactly(ARCADIA_NODE_COMPONENT, ARCADIA_BEHAVIOR_COMPONENT, ARCADIA_ACTOR);
         assertThat(this.allowedTypes(component)).isEmpty();
         assertThat(this.allowedTypes(nodeComponent)).containsExactly(ARCADIA_NODE_COMPONENT, ARCADIA_ACTOR);
     }

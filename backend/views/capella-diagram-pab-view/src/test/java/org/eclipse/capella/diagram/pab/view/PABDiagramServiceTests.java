@@ -73,7 +73,7 @@ public class PABDiagramServiceTests extends AbstractSemanticTests implements IDi
         var component = new CommonCreationService().createComponent(structure);
         new ArcadiaLibraryServices().typeWithLibrary(component, CommonQueryService.ARCADIA_PREFIX + "BehaviorComponent", SysmlPackage.eINSTANCE.getPartDefinition());
 
-        assertThat(new PAQueryService().isBehaviorPhysicalComponent(component)).isTrue();
+        assertThat(new CommonQueryService().isBehaviorComponent(component)).isTrue();
         assertThat(new CommonQueryService().isComponentActor(component)).isFalse();
         assertThat(this.pabDiagramService.canCreatePABDiagram(component)).isTrue();
     }
