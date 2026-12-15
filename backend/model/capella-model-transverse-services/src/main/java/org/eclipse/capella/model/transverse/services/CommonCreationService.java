@@ -32,8 +32,11 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_ACTOR;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REFERENCED_FUNCTIONAL_CHAINS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.PATH_SEPARATOR;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,7 +45,10 @@ import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
+import org.eclipse.syson.sysml.AssertConstraintUsage;
+import org.eclipse.syson.sysml.BindingConnectorAsUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.Expression;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FlowUsage;
@@ -454,15 +460,126 @@ public class CommonCreationService {
     public PerformActionUsage createFunctionalChainInvolvementFunction(ActionUsage functionalChain, ActionUsage function) {
         PerformActionUsage performance = null;
         if (this.commonQueryService.isFunctionalChain(functionalChain) && this.commonQueryService.isFunction(function)) {
-            performance = SysmlFactory.eINSTANCE.createPerformActionUsage();
-            this.metamodelMutationElementService.addChildInParent(functionalChain, performance);
-            var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
-            reference.setReferencedFeature(function);
-            performance.getOwnedRelationship().add(reference);
-
-            this.utilService.setSubsetting(performance, this.utilService.findByNameAndType(functionalChain,
+            performance = this.createActionPerformance(functionalChain, function, this.utilService.findByNameAndType(functionalChain,
                     ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_INVOLVED_FUNCTIONS, PerformActionUsage.class));
         }
+        return performance;
+    }
+
+    /**
+     * Creates a new performance of an existing functional chain.
+     *
+     * @param functionalChain
+     *            The owner of the involvement
+     * @param referencedFunctionalChain
+     *            The element involved in the functional chain
+     * @return The new perform link or {@code null} for invalid endpoints or indirect self-references.
+     */
+    public PerformActionUsage createFunctionalChainInvolvement(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        PerformActionUsage performance = null;
+        if (this.commonQueryService.isFunctionalChain(functionalChain) && this.commonQueryService.isFunctionalChain(referencedFunctionalChain)
+                && !this.wouldCreateFunctionalChainCycle(functionalChain, referencedFunctionalChain)) {
+            this.createActionPerformance(functionalChain, referencedFunctionalChain, this.utilService.findByNameAndType(functionalChain,
+                    ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_REFERENCED_FUNCTIONAL_CHAINS, PerformActionUsage.class));
+        }
+        return performance;
+    }
+
+    private boolean wouldCreateFunctionalChainCycle(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        var pending = new ArrayDeque<ActionUsage>();
+        var visited = new HashSet<ActionUsage>();
+        pending.add(referencedFunctionalChain);
+        while (!pending.isEmpty()) {
+            var chain = pending.removeFirst();
+            if (chain == functionalChain) {
+                return true;
+            }
+            if (visited.add(chain)) {
+                pending.addAll(this.commonQueryService.getPerformedActions(chain, this.commonQueryService::isFunctionalChain));
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Creates an asserted exchange context owned by an involvement flow.
+     * <p>
+     * The constraint takes ownership of the supplied expression.
+     *
+     * @param involvementLink
+     *            The functional chain involvement link being contextualized
+     * @param name
+     *            The name of the context
+     * @param expression
+     *            The expression of the context
+     * @return The new context constraint {@code null} if the flow is not owned by a functional chain or the expression
+     *         is absent.
+     */
+    public AssertConstraintUsage createFunctionalChainExchangeContext(FlowUsage involvementLink, String name, Expression expression) {
+        AssertConstraintUsage constraint = null;
+        if (involvementLink != null && this.commonQueryService.isFunctionalChain(involvementLink.getOwner()) && expression != null) {
+            constraint = SysmlFactory.eINSTANCE.createAssertConstraintUsage();
+            this.metamodelMutationElementService.addChildInParent(involvementLink, constraint);
+            this.metamodelMutationElementService.initialize(constraint);
+            constraint.setDeclaredName(name);
+            var resultMembership = SysmlFactory.eINSTANCE.createResultExpressionMembership();
+            resultMembership.getOwnedRelatedElement().add(expression);
+            constraint.getOwnedRelationship().add(resultMembership);
+        }
+        return constraint;
+    }
+
+    /**
+     * Binds two involvements of the same function in the supplied functional chain.
+     * <p>
+     * Each chain reference must belong to the supplied owner and reference the corresponding involvement's chain. A
+     * reference may be {@code null} only for an involvement directly owned by the supplied chain.
+     *
+     * @param owningFunctionalChain
+     *            The chain that will own the binding.
+     * @param sourceInvolvement
+     *            The function involvement inside the source chain
+     * @param targetInvolvement
+     *            The function involvement inside the target chain
+     * @param sourceChainReference
+     *            The performance owned by owningFunctionalChain that references the source chain. Can be null
+     * @param targetChainReference
+     *            The performance owned by owningFunctionalChain that references the target chain. Can be null
+     *
+     * @return The new binding or {@code null} for invalid inputs.
+     */
+    public BindingConnectorAsUsage createFunctionalChainBinding(ActionUsage owningFunctionalChain, PerformActionUsage sourceInvolvement, PerformActionUsage targetInvolvement,
+            PerformActionUsage sourceChainReference, PerformActionUsage targetChainReference) {
+        BindingConnectorAsUsage binding = null;
+        if (sourceInvolvement != null && targetInvolvement != null && this.commonQueryService.isFunctionalChain(owningFunctionalChain)) {
+            var optFunction = this.commonQueryService.getPerformedAction(sourceInvolvement)
+                    .filter(this.commonQueryService::isFunction);
+
+            if (optFunction.isPresent() && optFunction.equals(this.commonQueryService.getPerformedAction(targetInvolvement))
+                    && this.isFunctionalChainBindingReference(owningFunctionalChain, sourceInvolvement.getOwner(), sourceChainReference)
+                    && this.isFunctionalChainBindingReference(owningFunctionalChain, targetInvolvement.getOwner(), targetChainReference)) {
+                binding = this.metamodelMutationElementService.createBindingConnectorAsUsage(sourceInvolvement, targetInvolvement, sourceChainReference, targetChainReference,
+                        owningFunctionalChain);
+            }
+        }
+        return binding;
+    }
+
+    private boolean isFunctionalChainBindingReference(ActionUsage owningFunctionalChain, Element involvedChain, PerformActionUsage chainReference) {
+        if (chainReference == null) {
+            return involvedChain == owningFunctionalChain;
+        }
+        return chainReference.getOwner() == owningFunctionalChain && this.commonQueryService.getPerformedAction(chainReference).orElse(null) == involvedChain;
+    }
+
+    private PerformActionUsage createActionPerformance(ActionUsage functionalChain, ActionUsage action, Feature subsetFeature) {
+        var performance = SysmlFactory.eINSTANCE.createPerformActionUsage();
+        this.metamodelMutationElementService.addChildInParent(functionalChain, performance);
+        var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+        reference.setReferencedFeature(action);
+        performance.getOwnedRelationship().add(reference);
+
+        this.utilService.setSubsetting(performance, subsetFeature);
         return performance;
     }
 
