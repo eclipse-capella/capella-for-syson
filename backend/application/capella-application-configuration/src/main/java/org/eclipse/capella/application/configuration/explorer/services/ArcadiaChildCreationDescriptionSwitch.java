@@ -69,6 +69,8 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
         return switch (element) {
             case Element e when this.commonQueryService.isComponentHumanActor(e) -> List.of();
             case Element e when this.commonQueryService.isInPerspective(e, SystemAnalysis) -> List.of(this.createActorChildCreationDescription(e));
+            case Element e when this.commonQueryService.isInPerspective(e, PhysicalArchitecture) && this.commonQueryService.isRootSystem(e) ->
+                List.of(this.createNodeComponentChildCreationDescription(e), this.createBehaviorComponent(), this.createActorChildCreationDescription(e));
             case Element e when this.commonQueryService.isInPerspective(e, PhysicalArchitecture) -> this.caseNodeComponent(e);
             case Element e when this.commonQueryService.isInPerspective(e, OperationalAnalysis) || !this.commonQueryService.isComponentActor(e) ->
                 List.of(this.createComponentChildCreationDescription(e), this.createActorChildCreationDescription(e));
@@ -82,6 +84,14 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
             case Element e when this.paQueryService.canCreatePhysicalNodeComponent(e) -> List.of(this.createNodeComponentChildCreationDescription(e), this.createActorChildCreationDescription(e));
             default -> List.of();
         };
+    }
+
+    @Override
+    protected List<ChildCreationDescription> caseBehaviorComponent(Element element) {
+        if (this.paQueryService.canCreatePhysicalBehaviorComponent(element)) {
+            return List.of(this.createBehaviorComponent());
+        }
+        return List.of();
     }
 
     @Override
@@ -182,9 +192,13 @@ public class ArcadiaChildCreationDescriptionSwitch extends AbstractArcadiaSwitch
         };
     }
 
+    private ChildCreationDescription createBehaviorComponent() {
+        return this.createChildCreationDescription(CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT, "Behavior Physical Component", "BehaviorComponent");
+    }
+
     private ChildCreationDescription createNodeComponentChildCreationDescription(Element element) {
         return switch (this.commonQueryService.getArcadiaPerspective(element).orElse(null)) {
-            case PhysicalArchitecture -> this.createChildCreationDescription(ARCADIA_NODE_COMPONENT, "Physical Component", "PhysicalNodeComponent");
+            case PhysicalArchitecture -> this.createChildCreationDescription(ARCADIA_NODE_COMPONENT, "Node Physical Component", "PhysicalNodeComponent");
             case null, default -> this.createChildCreationDescription(ARCADIA_NODE_COMPONENT, ARCADIA_NODE_COMPONENT, ARCADIA_NODE_COMPONENT);
         };
     }

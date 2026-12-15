@@ -16,6 +16,7 @@ package org.eclipse.capella.diagram.pab.view.nodes.component;
 
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorToolProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolProvider;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -42,6 +43,8 @@ public class PhysicalComponentPaletteProvider {
         var actorTool = new PhysicalActorToolProvider().createNewPhysicalActorTool(cache);
         actorTool.setPreconditionExpression(ServiceMethod.of0(PAQueryService::canCreateNodePhysicalActor).aqlSelf());
         var viewBuilder = new ViewBuilders();
+        var behaviorTool = new BehaviorComponentToolProvider().createNewBehaviorComponentTool(cache);
+        behaviorTool.setPreconditionExpression(ServiceMethod.of0(PAQueryService::canCreatePhysicalBehaviorComponent).aqlSelf());
         return this.diagramBuilderHelper.newNodePalette()
                 .deleteTool(this.diagramBuilderHelper.newDeleteTool().name("Delete from Model")
                         .preconditionExpression("aql:not self.isRootSystem()")
@@ -50,7 +53,7 @@ public class PhysicalComponentPaletteProvider {
                         .initialDirectEditLabelExpression(ServiceMethod.<DiagramQueryLabelService, Element>of0(DiagramQueryLabelService::getDefaultInitialDirectEditLabel).aqlSelf())
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build()).build())
                 .quickAccessTools(new NodeDeleteFromDiagramToolProvider().getDeleteFromDiagramTool())
-                .nodeTools(creationTool, actorTool)
+                .nodeTools(creationTool, actorTool, behaviorTool)
                 .build();
     }
 }

@@ -95,6 +95,17 @@ public class ElementCreationTests extends AbstractSemanticTests {
     }
 
     @Test
+    public void isBehaviorComponentWhenComponentHasBehaviorTypeShouldRecognizeOnlyBehavior() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var behavior = this.commonCreationService.createComponent(structure);
+        var component = this.commonCreationService.createComponent(structure);
+        new ArcadiaLibraryServices().typeWithLibrary(behavior, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT,
+                org.eclipse.syson.sysml.SysmlPackage.eINSTANCE.getPartDefinition());
+        assertThat(this.commonQueryService.isBehaviorComponent(behavior)).isTrue();
+        assertThat(this.commonQueryService.isBehaviorComponent(component)).isFalse();
+    }
+
+    @Test
     public void createPackageShouldInitializeNamedPackagesUnderSelectedOwner() {
         var owner = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
         var first = this.commonCreationService.createPackage(owner);

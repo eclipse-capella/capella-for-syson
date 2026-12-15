@@ -101,6 +101,8 @@ public class CommonQueryService {
 
     public static final String ARCADIA_NODE_COMPONENT = "NodeComponent";
 
+    public static final String ARCADIA_BEHAVIOR_COMPONENT = "BehaviorComponent";
+
     public static final String ARCADIA_CAPABILITY = "Capability";
 
     public static final String ARCADIA_EXPLOITED_CAPABILITIES = "exploitedCapabilities";
@@ -500,6 +502,13 @@ public class CommonQueryService {
         return false;
     }
 
+
+    public boolean isBehaviorComponent(EObject eObject) {
+        if (eObject instanceof PartUsage partUsage) {
+            return this.checkType(partUsage, ARCADIA_PREFIX + ARCADIA_BEHAVIOR_COMPONENT);
+        }
+        return false;
+    }
 
     public boolean isNodeComponent(EObject eObject) {
         if (eObject instanceof PartUsage partUsage) {

@@ -13,6 +13,7 @@
 package org.eclipse.capella.application.configuration.explorer.services;
 
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_ACTOR;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_CAPABILITY;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_EXCHANGE_ITEM;
@@ -65,6 +66,7 @@ public class CapellaChildCreationService {
             case ARCADIA_EXCHANGE_ITEM -> this.commonCreationService.createNewExchangeItem(container);
             case ARCADIA_COMPONENT -> this.createComponent(container);
             case ARCADIA_NODE_COMPONENT -> this.createNodeComponent(container);
+            case ARCADIA_BEHAVIOR_COMPONENT -> this.createBehaviorComponent(container);
             case ARCADIA_ACTOR -> this.createActor(container);
             default -> null;
         };
@@ -94,6 +96,14 @@ public class CapellaChildCreationService {
         var perspective = this.commonQueryService.getArcadiaPerspective(container).orElseThrow();
         return switch (perspective) {
             case PhysicalArchitecture -> this.paMutationService.createNodePhysicalComponentPA(container);
+            default -> null;
+        };
+    }
+
+    private PartUsage createBehaviorComponent(Element container) {
+        var perspective = this.commonQueryService.getArcadiaPerspective(container).orElseThrow();
+        return switch (perspective) {
+            case PhysicalArchitecture -> this.paMutationService.createBehaviorPhysicalComponentPA(container);
             default -> null;
         };
     }
