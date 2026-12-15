@@ -17,11 +17,13 @@ import java.util.List;
 import java.util.Objects;
 
 import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
+import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.FlowUsage;
 
 /**
  * Semantic candidate services of the OAIB diagram.
@@ -53,5 +55,11 @@ public class OAIBDiagramSemanticCandidatesService {
                     .toList();
         }
         return result;
+    }
+
+    public List<FlowUsage> getOperationalProcessSelectionDialogCandidates(Element self) {
+        return this.commonQueryService.getFunctionalExchanges(self).stream()
+                .filter(functionalExchange -> this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.OperationalAnalysis))
+                .toList();
     }
 }

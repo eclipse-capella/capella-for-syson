@@ -13,8 +13,8 @@
 package org.eclipse.capella.diagram.oaib.view.nodes.process;
 
 import org.eclipse.capella.diagram.oaib.view.services.OAIBDiagramCreationService;
+import org.eclipse.capella.diagram.oaib.view.services.OAIBDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
-import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.variables.DiagramVariables;
 import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -115,7 +115,7 @@ public class OperationalProcessToolProvider {
 
     private SelectionDialogTreeDescription createDialogTreeDescription() {
         return this.diagramBuilders.newSelectionDialogTreeDescription()
-                .elementsExpression(ServiceMethod.of0(OAQueryService::getFunctionalExchangesOA).aqlSelf())
+                .elementsExpression(ServiceMethod.of0(OAIBDiagramSemanticCandidatesService::getOperationalProcessSelectionDialogCandidates).aqlSelf())
                 .isSelectableExpression(AQLConstants.AQL + "true")
                 .childrenExpression(null)
                 .build();
