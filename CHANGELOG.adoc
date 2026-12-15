@@ -59,6 +59,8 @@ The services have been removed from the common services.
 Since bumping the arcadia library to its v0.1.0, the involved functions of functional chains should be represented using performances.
 They were still inferred from the ends of the functional exchanges involved in the functional chain.
 Involvement functions and their owning memberships are deleted when deleting the function they reference.
+- https://github.com/eclipse-capella/capella-for-syson/issues/499[#499] [semantic browser] Display source and target functions under functional exchanges instead of ports and features.
+The _In Flow Ports_ and _Out Flow Ports_ categories are no longer displayed for Operational Activities.
 
 === New Features
 

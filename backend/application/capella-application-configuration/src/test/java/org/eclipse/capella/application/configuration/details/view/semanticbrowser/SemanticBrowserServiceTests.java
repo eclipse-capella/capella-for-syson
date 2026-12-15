@@ -25,19 +25,28 @@ import org.eclipse.capella.tests.fixtures.CapellaModel;
 import org.eclipse.capella.tests.fixtures.SemanticDataTestFixture;
 import org.eclipse.sirius.components.collaborative.api.IRepresentationSearchService;
 import org.eclipse.sirius.components.core.api.IIdentityService;
+import org.eclipse.sirius.components.core.api.ILabelService;
+import org.eclipse.sirius.components.forms.components.TreeComponent;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
+import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.services.api.IRepresentationMetadataSearchService;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
+import org.eclipse.syson.sysml.SysmlFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests traceability categories in the semantic browser.
+ * Tests categories in the semantic browser.
  *
  * @author Jerome Gout
  */
 public class SemanticBrowserServiceTests {
 
     private static final SemanticDataTestFixture FIXTURE = new SemanticDataTestFixture();
+
+    private static final String INCOMING_FUNCTIONAL_EXCHANGES = "Incoming Functional Exchanges";
+
+    private static final String OUTGOING_FUNCTIONAL_EXCHANGES = "Outgoing Functional Exchanges";
 
     private static final String REALIZED = "Realized System Functions";
 
@@ -53,6 +62,180 @@ public class SemanticBrowserServiceTests {
     @BeforeEach
     public void beforeEach() {
         this.capellaModel = FIXTURE.createCapellaModel();
+    }
+
+    @Test
+    public void functionalExchangeEndpointsShouldBeFunctionsInOperationalAnalysisPerspective() {
+        var rootFunction = this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getFunctionalExchangeCategoryReferencedBy(exchange)).isEqualTo(List.of(source));
+        assertThat(this.service.getFunctionalExchangeCategoryIsReferencing(exchange)).isEqualTo(List.of(target));
+    }
+
+    @Test
+    public void functionalExchangeEndpointsShouldBeFunctionsInSystemAnalysisPerspective() {
+        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getFunctionalExchangeCategoryReferencedBy(exchange)).isEqualTo(List.of(source));
+        assertThat(this.service.getFunctionalExchangeCategoryIsReferencing(exchange)).isEqualTo(List.of(target));
+    }
+
+    @Test
+    public void functionalExchangeEndpointsShouldBeFunctionsInLogicalArchitecturePerspective() {
+        var rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getFunctionalExchangeCategoryReferencedBy(exchange)).isEqualTo(List.of(source));
+        assertThat(this.service.getFunctionalExchangeCategoryIsReferencing(exchange)).isEqualTo(List.of(target));
+    }
+
+    @Test
+    public void functionalExchangeEndpointsShouldBeFunctionsInPhysicalArchitecturePerspective() {
+        var rootFunction = this.capellaModel.getPhysicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getFunctionalExchangeCategoryReferencedBy(exchange)).isEqualTo(List.of(source));
+        assertThat(this.service.getFunctionalExchangeCategoryIsReferencing(exchange)).isEqualTo(List.of(target));
+    }
+
+    @Test
+    public void flowPortCategoriesShouldBeHiddenForOperationalActivities() {
+        var rootActivity = this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootActivity);
+        var target = creationService.createFunction(rootActivity);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getReferencingCategoryElements(target, INCOMING_FUNCTIONAL_EXCHANGES)).isEqualTo(List.of(exchange));
+        assertThat(this.service.getReferencedCategoryElements(source, OUTGOING_FUNCTIONAL_EXCHANGES)).isEqualTo(List.of(exchange));
+    }
+
+    @Test
+    public void flowPortCategoriesShouldRemainForSystemFunctions() {
+        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, "In Flow Ports");
+        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, "Out Flow Ports");
+    }
+
+    @Test
+    public void flowPortCategoriesShouldRemainForLogicalFunctions() {
+        var rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, "In Flow Ports");
+        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, "Out Flow Ports");
+    }
+
+    @Test
+    public void flowPortCategoriesShouldRemainForPhysicalFunctions() {
+        var rootFunction = this.capellaModel.getPhysicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, "In Flow Ports");
+        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, "Out Flow Ports");
+    }
+
+    @Test
+    public void functionalExchangeWithoutEndpointsShouldHaveNoEndpointChildren() {
+        var exchange = SysmlFactory.eINSTANCE.createFlowUsage();
+
+        assertThat(this.service.getFunctionalExchangeCategoryReferencedBy(exchange)).isEmpty();
+        assertThat(this.service.getFunctionalExchangeCategoryIsReferencing(exchange)).isEmpty();
+    }
+
+    @Test
+    public void incomingExchangeTreeShouldDisplaySourceFunction() {
+        // @technical-debt this should be an integration test, see #534
+        var rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+        var tree = new ReferencingElementsTreeDescriptionProvider(mock(IIdentityService.class), mock(ILabelService.class),
+                mock(IRepresentationMetadataSearchService.class), mock(IRepresentationSearchService.class)).getTreeDescription();
+        var variableManager = new VariableManager();
+        String category = INCOMING_FUNCTIONAL_EXCHANGES;
+        variableManager.put(TreeComponent.ROOT_VARIABLE, target);
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of());
+        variableManager.put(RepresentationVariables.SELF.name(), target);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).anyMatch(category::equals);
+
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(target));
+        variableManager.put(RepresentationVariables.SELF.name(), category);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).isEqualTo(List.of(exchange));
+
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(target, category));
+        variableManager.put(RepresentationVariables.SELF.name(), exchange);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).isEqualTo(List.of(source));
+
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(target, category, exchange));
+        variableManager.put(RepresentationVariables.SELF.name(), source);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).isEmpty();
+    }
+
+    @Test
+    public void outgoingExchangeTreeShouldDisplayTargetFunction() {
+        // @technical-debt this should be an integration test, see #534
+        var rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+        var tree = new ReferencedElementsTreeDescriptionProvider(mock(IIdentityService.class), mock(ILabelService.class),
+                mock(IRepresentationMetadataSearchService.class), mock(IRepresentationSearchService.class)).getTreeDescription();
+        var variableManager = new VariableManager();
+        String category = OUTGOING_FUNCTIONAL_EXCHANGES;
+        variableManager.put(TreeComponent.ROOT_VARIABLE, source);
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of());
+        variableManager.put(RepresentationVariables.SELF.name(), source);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).anyMatch(category::equals);
+
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(source));
+        variableManager.put(RepresentationVariables.SELF.name(), category);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).isEqualTo(List.of(exchange));
+
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(source, category));
+        variableManager.put(RepresentationVariables.SELF.name(), exchange);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).isEqualTo(List.of(target));
+
+        variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(source, category, exchange));
+        variableManager.put(RepresentationVariables.SELF.name(), target);
+
+        assertThat(tree.getChildrenProvider().apply(variableManager)).isEmpty();
     }
 
     @Test
