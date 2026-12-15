@@ -21,7 +21,7 @@ import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.NodeStyleDescription;
 
 /**
- * Provides the style of Behavior Components.
+ * Provides the regular and deployed styles of Behavior Components.
  *
  * @author tbezierslafosse
  */
@@ -37,10 +37,18 @@ public class BehaviorComponentNodeStyleProvider {
     }
 
     public NodeStyleDescription createNodeStyle() {
+        return this.createStyle(0);
+    }
+
+    public NodeStyleDescription createDeployedNodeStyle() {
+        return this.createStyle(8);
+    }
+
+    private NodeStyleDescription createStyle(int radius) {
         return this.diagramBuilderHelper.newRectangularNodeStyleDescription()
                 .background(this.colorProvider.getColor(PABViewConstants.BEHAVIOR_BACKGROUND_COLOR))
                 .borderColor(this.colorProvider.getColor(PABViewConstants.BEHAVIOR_BORDER_COLOR))
-                .borderRadius(0)
+                .borderRadius(radius)
                 .borderSize(2)
                 .build();
     }

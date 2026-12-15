@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.pab.view;
 
 import java.util.List;
 
+import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
@@ -48,7 +49,8 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
                     PABDiagramSemanticCandidatesService.class,
                     PAMutationService.class,
                     PARepresentationQueryService.class,
-                    PAQueryService.class);
+                    PAQueryService.class,
+                    ShowRelatedElementsService.class);
         }
         return List.of();
     }

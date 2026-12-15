@@ -32,6 +32,30 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
     private final PAMutationService paMutationService = new PAMutationService();
 
     @Test
+    public void createDeployedBehaviorPhysicalComponentPAWhenHostIsNodeShouldCreateAllocationWithoutContainment() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var host = this.paMutationService.createNodePhysicalComponentPA(structure);
+        var component = this.paMutationService.createDeployedBehaviorPhysicalComponentPA(host);
+        assertThat(component.getOwner()).isSameAs(new CommonQueryService().getRootSystem(structure).orElseThrow());
+        assertThat(new CommonQueryService().isBehaviorComponent(component)).isTrue();
+        var allocation = host.getOwnedElement().stream().filter(org.eclipse.syson.sysml.AllocationUsage.class::isInstance)
+                .map(org.eclipse.syson.sysml.AllocationUsage.class::cast).findFirst().orElseThrow();
+        assertThat(allocation.getOwner()).isSameAs(host);
+        assertThat(new CommonQueryService().checkType(allocation, CommonQueryService.ARCADIA_PREFIX + "Deployment")).isTrue();
+        assertThat(new org.eclipse.syson.model.services.aql.ModelQueryAQLService().getTargetAllocateEdge(allocation)).isSameAs(host);
+        assertThat(new org.eclipse.syson.model.services.aql.ModelQueryAQLService().getSourceAllocateEdge(allocation)).isSameAs(component);
+    }
+
+    @Test
+    public void createDeployedBehaviorPhysicalComponentPAWhenHostIsRootShouldRejectWithoutMutation() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var root = new CommonQueryService().getRootSystem(structure).orElseThrow();
+        var before = List.copyOf(root.getOwnedRelationship());
+        assertThat(this.paMutationService.createDeployedBehaviorPhysicalComponentPA(root)).isNull();
+        assertThat(root.getOwnedRelationship()).containsExactlyElementsOf(before);
+    }
+
+    @Test
     public void createBehaviorPhysicalComponentPAWhenContextIsStructureShouldCreateNestedBehaviorComponents() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var parent = this.paMutationService.createBehaviorPhysicalComponentPA(structure);

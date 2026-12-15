@@ -33,12 +33,22 @@ public class PABDiagramSemanticCandidatesService {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
+    /**
+     * Returns the Behavior components deployed on the selected host.
+     */
+    public List<PartUsage> getDeployedBehaviorComponentCandidates(PartUsage host) {
+        return this.paQueryService.getDeployedComponents(host).stream()
+                .filter(this.commonQueryService::isBehaviorComponent)
+                .toList();
+    }
+
     public List<PartUsage> getBehaviorComponentCandidates(Element self) {
         return this.paQueryService.getPhysicalStructurePackage(self)
                 .map(structure -> this.commonQueryService.getAllReachableInResource(structure, SysmlPackage.eINSTANCE.getPartUsage()).stream()
                         .filter(this.commonQueryService::isBehaviorComponent)
                         .map(PartUsage.class::cast)
                         .filter(component -> EcoreUtil.isAncestor(structure, component))
+                        .filter(component -> this.paQueryService.getDeployingHost(component).isEmpty())
                         .toList())
                 .orElse(List.of());
     }

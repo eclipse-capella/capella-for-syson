@@ -47,6 +47,21 @@ public class PAQueryServiceTests extends AbstractSemanticTests {
         assertThat(this.paQueryService.canCreatePhysicalBehaviorComponent(actor)).isFalse();
         new CommonUpdateService().setBooleanAttribute(actor, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_COMPONENT, CommonQueryService.ARCADIA_IS_HUMAN, true);
         assertThat(this.paQueryService.canCreatePhysicalBehaviorComponent(actor)).isFalse();
+        assertThat(this.paQueryService.canCreateDeployedBehaviorComponent(actor)).isTrue();
+    }
+
+    @Test
+    public void canCreateDeployedBehaviorComponentWhenHostHasPhysicalNatureShouldAllowHumanActorsAndRejectRoot() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var node = mutations.createNodePhysicalComponentPA(structure);
+        var behavior = mutations.createBehaviorPhysicalComponentPA(structure);
+        var actor = mutations.createNodePhysicalActorPA(structure);
+        new CommonUpdateService().setBooleanAttribute(actor, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_COMPONENT, CommonQueryService.ARCADIA_IS_HUMAN, true);
+        assertThat(this.paQueryService.canCreateDeployedBehaviorComponent(node)).isTrue();
+        assertThat(this.paQueryService.canCreateDeployedBehaviorComponent(behavior)).isTrue();
+        assertThat(this.paQueryService.canCreateDeployedBehaviorComponent(actor)).isTrue();
+        assertThat(this.paQueryService.canCreateDeployedBehaviorComponent(new CommonQueryService().getRootSystem(structure).orElseThrow())).isFalse();
     }
 
     @Test

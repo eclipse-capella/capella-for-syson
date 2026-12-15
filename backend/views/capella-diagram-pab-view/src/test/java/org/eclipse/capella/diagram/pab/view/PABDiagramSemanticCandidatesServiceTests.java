@@ -21,9 +21,11 @@ import java.util.Map;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
+import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
+import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.ViewFactory;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
 import org.eclipse.sirius.components.view.diagram.NodeTool;
@@ -57,6 +59,39 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var createView = (org.eclipse.sirius.components.view.diagram.CreateView) newTool.getBody().getFirst().getChildren().getFirst();
         assertThat(createView.getElementDescription()).isSameAs(behavior);
         var interpreter = new AQLInterpreter(List.of(PABDiagramSemanticCandidatesService.class), List.of(), List.of(SysmlPackage.eINSTANCE));
-        assertThat(interpreter.evaluateExpression(Map.of("self", structure), behavior.getSemanticCandidatesExpression()).asObjects().orElseThrow()).containsExactly(component, child);
+        assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, structure), behavior.getSemanticCandidatesExpression()).asObjects().orElseThrow()).containsExactly(component, child);
     }
+    @Test
+    public void getDeployedBehaviorComponentCandidatesWhenComponentIsDeployedShouldUseDedicatedItalicNode() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var host = mutations.createNodePhysicalComponentPA(structure);
+        var otherHost = mutations.createNodePhysicalComponentPA(structure);
+        var deployed = mutations.createDeployedBehaviorPhysicalComponentPA(host);
+        mutations.createDeployedBehaviorPhysicalComponentPA(otherHost);
+        assertThat(new PABDiagramSemanticCandidatesService().getDeployedBehaviorComponentCandidates(host)).containsExactly(deployed);
+        assertThat(new PABDiagramSemanticCandidatesService().getDeployedBehaviorComponentCandidates(deployed)).isEmpty();
+        var provider = new PABViewDescriptionProvider();
+        var diagram = (DiagramDescription) provider.getRepresentationDescriptionProvider().create(provider.getColorProvider(ViewFactory.eINSTANCE.createView()));
+        var description = diagram.getNodeDescriptions().getFirst().getChildrenDescriptions().getFirst();
+        assertThat(description.getName()).isEqualTo("DeployedBehaviorComponentNodeDescription");
+        assertThat(description.getInsideLabel().getStyle().isItalic()).isTrue();
+        assertThat(((org.eclipse.sirius.components.view.diagram.RectangularNodeStyleDescription) description.getStyle()).getBorderRadius()).isEqualTo(8);
+        var interpreter = new AQLInterpreter(List.of(PABDiagramSemanticCandidatesService.class, PAQueryService.class), List.of(), List.of(SysmlPackage.eINSTANCE));
+        assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, host), description.getSemanticCandidatesExpression()).asObjects().orElseThrow()).containsExactly(deployed);
+        var section = description.getPalette().getToolSections().getFirst();
+        assertThat(section.getName()).isEqualTo("Behavior Component");
+        assertThat(section.getNodeTools()).extracting(NodeTool::getName).containsExactly("New Behavior Component", "Deploy Behavior Component");
+        for (var tool : section.getNodeTools()) {
+            assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, deployed), tool.getPreconditionExpression()).asBoolean()).contains(true);
+            assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, host), tool.getPreconditionExpression()).asBoolean()).contains(false);
+        }
+        var deployTool = description.getPalette().getNodeTools().stream().filter(tool -> "Deploy Behavior Component".equals(tool.getName())).findFirst().orElseThrow();
+        assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, host), deployTool.getPreconditionExpression()).asBoolean()).contains(true);
+        assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, deployed), deployTool.getPreconditionExpression()).asBoolean()).contains(false);
+        var createView = (org.eclipse.sirius.components.view.diagram.CreateView) deployTool.getBody().getFirst().getChildren().getFirst();
+        assertThat(createView.getElementDescription()).isSameAs(description);
+        assertThat(createView.getParentViewExpression()).isEqualTo("aql:selectedNode");
+    }
+
 }

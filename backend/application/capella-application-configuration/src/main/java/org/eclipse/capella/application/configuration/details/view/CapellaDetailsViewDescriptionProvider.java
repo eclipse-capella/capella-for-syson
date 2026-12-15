@@ -37,6 +37,7 @@ import org.eclipse.capella.application.configuration.details.view.referencewidge
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionalExchangesReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ComponentExchangeComponentsReferenceWidgetProvider;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.DeployedComponentsReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ExchangedItemPayloadReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.FunctionalExchangeFunctionsReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.ICapellaReferenceWidgetProvider;
@@ -270,6 +271,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         actorWidgetIf.setPredicateExpression(ServiceMethod.of0(CommonQueryService::isComponentActor).aqlSelf());
         actorWidgetIf.getChildren().add(this.createAllocatedFunctionsWidget());
         nodeComponentWidgetIf.getChildren().add(actorWidgetIf);
+        nodeComponentWidgetIf.getChildren().add(this.createDeployedComponentsWidget());
 
         var checkboxIsHuman = this.createHumanCheckbox();
         checkboxIsHuman.setIsEnabledExpression(ServiceMethod.of0(PAQueryService::canSetPhysicalActorHuman).aqlSelf());
@@ -282,6 +284,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         var widget = FormFactory.eINSTANCE.createFormElementIf();
         widget.setName("BehaviorComponentWidgetIf");
         widget.setPredicateExpression(ServiceMethod.of0(CommonQueryService::isBehaviorComponent).aqlSelf());
+        widget.getChildren().add(this.createDeployedComponentsWidget());
         widget.getChildren().add(this.createAllocatedFunctionsWidget());
         return widget;
     }
@@ -419,6 +422,18 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         refWidget.setClearButton(ReferenceFactory.eINSTANCE.createReferenceWidgetClearButtonDescription());
 
         return refWidget;
+    }
+
+    private ReferenceWidgetDescription createDeployedComponentsWidget() {
+        var widget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
+        widget.setName(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX + DeployedComponentsReferenceWidgetProvider.WIDGET_NAME);
+        widget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
+        widget.setReferenceNameExpression(DeployedComponentsReferenceWidgetProvider.REFERENCE_NAME);
+        widget.setLabelExpression("Deployed Components");
+        widget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
+        widget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
+        widget.setClearButton(ReferenceFactory.eINSTANCE.createReferenceWidgetClearButtonDescription());
+        return widget;
     }
 
     private CheckboxDescription createComponentActorCheckbox() {
