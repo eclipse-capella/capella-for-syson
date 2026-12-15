@@ -129,7 +129,7 @@ public class ArcadiaReferenceLabelService {
         if (owner instanceof Usage usage) {
             result = this.commonQueryService.getArcadiaPerspective(usage)
                     .flatMap(ArcadiaEngineeringPerspective::getPreviousPerspective)
-                    .flatMap(perspective -> this.arcadiaElementNameService.getElementName(usage, perspective))
+                    .flatMap(perspective -> this.arcadiaElementNameService.getElementTypeName(usage, perspective, true))
                     .map(name -> "Realized " + this.getTraceabilityElementName(usage, name))
                     .orElse("");
         }
@@ -143,7 +143,7 @@ public class ArcadiaReferenceLabelService {
         if (owner instanceof Usage usage) {
             result = this.commonQueryService.getArcadiaPerspective(usage)
                     .flatMap(ArcadiaEngineeringPerspective::getNextPerspective)
-                    .flatMap(perspective -> this.arcadiaElementNameService.getElementName(usage, perspective))
+                    .flatMap(perspective -> this.arcadiaElementNameService.getElementTypeName(usage, perspective, true))
                     .map(name -> "Realizing " + this.getTraceabilityElementName(usage, name))
                     .orElse("");
         }
@@ -151,8 +151,8 @@ public class ArcadiaReferenceLabelService {
     }
 
     private String getTraceabilityElementName(Usage usage, String name) {
-        String result = this.getPluralName(name);
-        if ("Function Port".equals(name)) {
+        String result = name;
+        if ("Function Ports".equals(name)) {
             if (FeatureDirectionKind.IN == usage.getDirection()) {
                 result = "Function Input Ports";
             } else if (FeatureDirectionKind.OUT == usage.getDirection()) {
@@ -162,13 +162,4 @@ public class ArcadiaReferenceLabelService {
         return result;
     }
 
-    private String getPluralName(String name) {
-        String result = name + "s";
-        if (name.endsWith("y")) {
-            result = name.substring(0, name.length() - 1) + "ies";
-        } else if (name.endsWith("s")) {
-            result = name + "es";
-        }
-        return result;
-    }
 }

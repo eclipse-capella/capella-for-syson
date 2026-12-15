@@ -43,17 +43,30 @@ public class ArcadiaElementNameService {
      *         the element whose name is requested
      * @param perspective
      *         the non-null perspective used to select the business name
+     * @param isPlural
+     *         whether the returned name should be plural
      * @return the element name, or an empty optional if the element has no name for the perspective
      */
-    public Optional<String> getElementName(Element element, ArcadiaEngineeringPerspective perspective) {
+    public Optional<String> getElementTypeName(Element element, ArcadiaEngineeringPerspective perspective, boolean isPlural) {
         if (element instanceof Usage usage) {
             return this.typeQueryService.getType(usage)
-                    .flatMap(type -> this.getElementName(type, perspective));
+                    .flatMap(type -> this.getNameForArcadiaType(type, perspective, isPlural));
         }
         return Optional.empty();
     }
 
-    private Optional<String> getElementName(String type, ArcadiaEngineeringPerspective perspective) {
+    /**
+     * Returns the business name of an element type for the given perspective.
+     *
+     * @param type
+     *         the qualified type name, such as {@code Arcadia::FunctionalExchange}
+     * @param perspective
+     *         the non-null perspective used to select the business name
+     * @param isPlural
+     *         whether the returned name should be plural
+     * @return the element name, or an empty optional if the type has no name for the perspective
+     */
+    public Optional<String> getNameForArcadiaType(String type, ArcadiaEngineeringPerspective perspective, boolean isPlural) {
         if (type == null) {
             return Optional.empty();
         }
@@ -67,7 +80,23 @@ public class ArcadiaElementNameService {
             case ARCADIA_PREFIX + ARCADIA_COMPONENT_EXCHANGE -> this.getComponentExchangeName(perspective);
             case ARCADIA_PREFIX + ARCADIA_COMPONENT_PORT -> this.getPortName("Component Port", perspective);
             default -> null;
+        }).map(name -> {
+            if (isPlural) {
+                return this.getPluralName(name);
+            } else {
+                return name;
+            }
         });
+    }
+
+    private String getPluralName(String name) {
+        String result = name + "s";
+        if (name.endsWith("y")) {
+            result = name.substring(0, name.length() - 1) + "ies";
+        } else if (name.endsWith("s")) {
+            result = name + "es";
+        }
+        return result;
     }
 
     private String getFunctionName(ArcadiaEngineeringPerspective perspective) {
