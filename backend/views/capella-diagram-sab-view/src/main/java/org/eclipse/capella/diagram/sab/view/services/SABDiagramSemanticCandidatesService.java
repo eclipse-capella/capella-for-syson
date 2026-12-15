@@ -16,9 +16,11 @@ package org.eclipse.capella.diagram.sab.view.services;
 import java.util.List;
 
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
+import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.PartUsage;
 
 /**
@@ -54,5 +56,11 @@ public class SABDiagramSemanticCandidatesService {
             result = this.commonQueryService.getSubFunctions(self);
         }
         return result;
+    }
+
+    public List<FlowUsage> getFunctionalChainSelectionDialogCandidates(Element self) {
+        return this.commonQueryService.getFunctionalExchanges(self).stream()
+                .filter(functionalExchange -> this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.SystemAnalysis))
+                .toList();
     }
 }

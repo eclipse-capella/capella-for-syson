@@ -22,7 +22,6 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Feature;
-import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
@@ -94,12 +93,6 @@ public class OAQueryService {
                 .filter(this.commonQueryService::isComponent)
                 .map(PartUsage.class::cast)
                 .orElse(null);
-    }
-
-    public List<FlowUsage> getFunctionalExchangesOA(EObject eObject) {
-        return this.commonQueryService.getFunctionalExchanges(eObject).stream()
-                .filter(functionalExchange -> this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.OperationalAnalysis))
-                .toList();
     }
 
     public List<ActionUsage> getOperationalActivities(Element self) {

@@ -16,9 +16,11 @@ package org.eclipse.capella.diagram.lab.view.services;
 import java.util.List;
 
 import org.eclipse.capella.model.services.logical.architecture.LAQueryService;
+import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
 
@@ -56,6 +58,12 @@ public class LABDiagramSemanticCandidatesService {
             result = this.commonQueryService.getSubComponents((PartUsage) self);
         }
         return result;
+    }
+
+    public List<FlowUsage> getFunctionalChainSelectionDialogCandidates(Element self) {
+        return this.commonQueryService.getFunctionalExchanges(self).stream()
+                .filter(functionalExchange -> this.commonQueryService.isInPerspective(functionalExchange, ArcadiaEngineeringPerspective.LogicalArchitecture))
+                .toList();
     }
 
 }

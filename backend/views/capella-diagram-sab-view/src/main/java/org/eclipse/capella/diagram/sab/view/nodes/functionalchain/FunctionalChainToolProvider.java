@@ -15,8 +15,8 @@ package org.eclipse.capella.diagram.sab.view.nodes.functionalchain;
 import java.util.List;
 
 import org.eclipse.capella.diagram.sab.view.services.SABDiagramCreationService;
+import org.eclipse.capella.diagram.sab.view.services.SABDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.variables.DiagramVariables;
 import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -118,7 +118,7 @@ public class FunctionalChainToolProvider {
 
     private SelectionDialogTreeDescription createDialogTreeDescription() {
         return this.diagramBuilders.newSelectionDialogTreeDescription()
-                .elementsExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchanges).aqlSelf())
+                .elementsExpression(ServiceMethod.of0(SABDiagramSemanticCandidatesService::getFunctionalChainSelectionDialogCandidates).aqlSelf())
                 .isSelectableExpression(AQLConstants.AQL + "true")
                 .childrenExpression(null)
                 .build();
