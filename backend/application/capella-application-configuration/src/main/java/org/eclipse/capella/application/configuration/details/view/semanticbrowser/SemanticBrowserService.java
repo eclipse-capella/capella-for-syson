@@ -12,6 +12,10 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.semanticbrowser;
 
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_CHAIN;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTIONAL_EXCHANGE;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZED;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REALIZING;
 
@@ -24,6 +28,7 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
+import org.eclipse.capella.model.transverse.services.ArcadiaElementNameService;
 import org.eclipse.capella.model.transverse.services.ArcadiaReferenceLabelService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
@@ -40,6 +45,7 @@ import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.Represen
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.services.api.IRepresentationMetadataSearchService;
 import org.eclipse.sirius.web.domain.boundedcontexts.semanticdata.SemanticData;
 import org.eclipse.syson.sysml.ActionUsage;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.Usage;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
@@ -80,6 +86,8 @@ public class SemanticBrowserService {
     private final OAQueryService oaQueryService;
 
     private final ArcadiaReferenceLabelService arcadiaReferenceLabelService = new ArcadiaReferenceLabelService();
+
+    private final ArcadiaElementNameService arcadiaElementNameService = new ArcadiaElementNameService();
 
     public SemanticBrowserService(IRepresentationMetadataSearchService representationMetadataSearchService, IIdentityService identityService,
             IRepresentationSearchService representationSearchService) {
@@ -182,6 +190,45 @@ public class SemanticBrowserService {
             }
         }
 
+        return result;
+    }
+
+    /**
+     * Returns the perspective-specific label of a semantic browser category.
+     *
+     * @param owner
+     *         the element whose relationships are displayed
+     * @param category
+     *         the category key
+     * @return the category label, or the category key when no specific label applies
+     */
+    public String getCategoryLabel(Element owner, String category) {
+        String result = category;
+        if (FUNCTION_CATEGORY_IN_FLOW.equals(category)) {
+            result = "Function Input Ports";
+        } else if (FUNCTION_CATEGORY_OUT_FLOW.equals(category)) {
+            result = "Function Output Ports";
+        } else {
+            result = this.commonQueryService.getArcadiaPerspective(owner)
+                    .flatMap(perspective -> switch (category) {
+                        case FUNCTION_CATEGORY_INCOMING_FUNC_EXCHANGES -> this.arcadiaElementNameService.getNameForArcadiaType(ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_EXCHANGE, perspective, true)
+                                .map(name -> "Incoming " + name);
+                        case FUNCTION_CATEGORY_OUTGOING_FUNC_EXCHANGES -> this.arcadiaElementNameService.getNameForArcadiaType(ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_EXCHANGE, perspective, true)
+                                .map(name -> "Outgoing " + name);
+                        case FUNCTION_CATEGORY_FUNCTIONAL_CHAINS -> this.arcadiaElementNameService.getNameForArcadiaType(ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN, perspective, true);
+                        case FUNCTION_CATEGORY_ALLOCATING_LOGICAL_COMPONENT -> this.arcadiaElementNameService.getNameForArcadiaType(ARCADIA_PREFIX + ARCADIA_COMPONENT, perspective, false)
+                                .map(name -> "Allocating " + name);
+                        // Keep actor names specific to the semantic browser for now, we'll reconsider it once #538 is answered.
+                        case FUNCTION_CATEGORY_ALLOCATING_LOGICAL_ACTOR -> Optional.of(switch (perspective) {
+                            case OperationalAnalysis -> "Allocating Operational Actor";
+                            case SystemAnalysis -> "Allocating System Actor";
+                            case PhysicalArchitecture -> "Allocating Physical Actor";
+                            default -> category;
+                        });
+                        default -> Optional.empty();
+                    })
+                    .orElse(category);
+        }
         return result;
     }
 
