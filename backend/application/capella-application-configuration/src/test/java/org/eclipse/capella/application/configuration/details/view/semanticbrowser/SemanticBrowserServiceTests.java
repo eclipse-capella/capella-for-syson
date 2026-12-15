@@ -48,6 +48,12 @@ public class SemanticBrowserServiceTests {
 
     private static final String OUTGOING_FUNCTIONAL_EXCHANGES = "Outgoing Functional Exchanges";
 
+    private static final String IN_FLOW_PORTS = "In Flow Ports";
+
+    private static final String OUT_FLOW_PORTS = "Out Flow Ports";
+
+    private static final String FUNCTIONAL_CHAINS = "Functional Chains";
+
     private static final String REALIZED = "Realized System Functions";
 
     private static final String REALIZING = "Realizing Logical Functions";
@@ -134,8 +140,20 @@ public class SemanticBrowserServiceTests {
         var target = creationService.createFunction(rootFunction);
         creationService.createFunctionalExchange(source, target);
 
-        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, "In Flow Ports");
-        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, "Out Flow Ports");
+        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, IN_FLOW_PORTS);
+        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, OUT_FLOW_PORTS);
+    }
+
+    @Test
+    public void flowPortCategoriesShouldContainPortsForSystemFunctions() {
+        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getReferencingCategoryElements(target, IN_FLOW_PORTS)).isEqualTo(List.of(new CommonQueryService().getFunctionalExchangeTarget(exchange)));
+        assertThat(this.service.getReferencedCategoryElements(source, OUT_FLOW_PORTS)).isEqualTo(List.of(new CommonQueryService().getFunctionalExchangeSource(exchange)));
     }
 
     @Test
@@ -146,8 +164,20 @@ public class SemanticBrowserServiceTests {
         var target = creationService.createFunction(rootFunction);
         creationService.createFunctionalExchange(source, target);
 
-        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, "In Flow Ports");
-        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, "Out Flow Ports");
+        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, IN_FLOW_PORTS);
+        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, OUT_FLOW_PORTS);
+    }
+
+    @Test
+    public void flowPortCategoriesShouldContainPortsForLogicalFunctions() {
+        var rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getReferencingCategoryElements(target, IN_FLOW_PORTS)).isEqualTo(List.of(new CommonQueryService().getFunctionalExchangeTarget(exchange)));
+        assertThat(this.service.getReferencedCategoryElements(source, OUT_FLOW_PORTS)).isEqualTo(List.of(new CommonQueryService().getFunctionalExchangeSource(exchange)));
     }
 
     @Test
@@ -158,9 +188,136 @@ public class SemanticBrowserServiceTests {
         var target = creationService.createFunction(rootFunction);
         creationService.createFunctionalExchange(source, target);
 
-        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, "In Flow Ports");
-        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, "Out Flow Ports");
+        assertThat(this.service.getReferencingElementsCategories(target)).containsExactly(INCOMING_FUNCTIONAL_EXCHANGES, IN_FLOW_PORTS);
+        assertThat(this.service.getReferencedElementsCategories(source)).containsExactly(OUTGOING_FUNCTIONAL_EXCHANGES, OUT_FLOW_PORTS);
     }
+
+    @Test
+    public void flowPortCategoriesShouldContainPortsForPhysicalFunctions() {
+        var rootFunction = this.capellaModel.getPhysicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var source = creationService.createFunction(rootFunction);
+        var target = creationService.createFunction(rootFunction);
+        var exchange = creationService.createFunctionalExchange(source, target);
+
+        assertThat(this.service.getReferencingCategoryElements(target, IN_FLOW_PORTS)).isEqualTo(List.of(new CommonQueryService().getFunctionalExchangeTarget(exchange)));
+        assertThat(this.service.getReferencedCategoryElements(source, OUT_FLOW_PORTS)).isEqualTo(List.of(new CommonQueryService().getFunctionalExchangeSource(exchange)));
+    }
+
+    @Test
+    public void flowPortCategoryLabelsShouldUseFunctionPortNames() {
+        var function = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+
+        assertThat(this.service.getCategoryLabel(function, IN_FLOW_PORTS)).isEqualTo("Function Input Ports");
+        assertThat(this.service.getCategoryLabel(function, OUT_FLOW_PORTS)).isEqualTo("Function Output Ports");
+    }
+
+    @Test
+    public void referencingCategoryLabelsWhenOperationalAnalysisShouldUseOperationalNames() {
+        var perspective = this.capellaModel.getOperationalAnalysisPerspective();
+        var rootActivity = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var activity = creationService.createFunction(rootActivity);
+        var actorActivity = creationService.createFunction(rootActivity);
+        var entity = creationService.createComponent(perspective.getStructurePackage().getElement());
+        var actor = creationService.createActor(perspective.getStructurePackage().getElement());
+        this.updateService.setPerformAction(entity, activity);
+        this.updateService.setPerformAction(actor, actorActivity);
+        var process = creationService.createFunctionalChain(rootActivity, List.of());
+        creationService.createFunctionalChainInvolvementFunction(process, activity);
+
+        assertThat(this.service.getReferencingElementsCategories(activity))
+                .map(category -> this.service.getCategoryLabel(activity, category))
+                .containsExactly("Allocating Operational Entity", "Operational Processes");
+        assertThat(this.service.getReferencingElementsCategories(actorActivity))
+                .map(category -> this.service.getCategoryLabel(actorActivity, category))
+                .containsExactly("Allocating Operational Actor");
+        assertThat(this.service.getReferencingCategoryElements(activity, "Allocating Logical Component")).isEqualTo(List.of(entity));
+        assertThat(this.service.getReferencingCategoryElements(actorActivity, "Allocating Logical Actor")).isEqualTo(List.of(actor));
+        assertThat(this.service.getReferencingCategoryElements(activity, FUNCTIONAL_CHAINS)).isEqualTo(List.of(process));
+    }
+
+    @Test
+    public void referencingCategoryLabelsWhenSystemAnalysisShouldUseSystemNames() {
+        var perspective = this.capellaModel.getSystemAnalysisPerspective();
+        var rootFunction = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var function = creationService.createFunction(rootFunction);
+        var actorFunction = creationService.createFunction(rootFunction);
+        var component = creationService.createComponent(perspective.getStructurePackage().getElement());
+        var actor = creationService.createActor(perspective.getStructurePackage().getElement());
+        this.updateService.setPerformAction(component, function);
+        this.updateService.setPerformAction(actor, actorFunction);
+        var chain = creationService.createFunctionalChain(rootFunction, List.of());
+        creationService.createFunctionalChainInvolvementFunction(chain, function);
+
+        assertThat(this.service.getCategoryLabel(function, INCOMING_FUNCTIONAL_EXCHANGES)).isEqualTo(INCOMING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getCategoryLabel(function, OUTGOING_FUNCTIONAL_EXCHANGES)).isEqualTo(OUTGOING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getReferencingElementsCategories(function))
+                .map(category -> this.service.getCategoryLabel(function, category))
+                .containsExactly("Allocating System Component", FUNCTIONAL_CHAINS);
+        assertThat(this.service.getReferencingElementsCategories(actorFunction))
+                .map(category -> this.service.getCategoryLabel(actorFunction, category))
+                .containsExactly("Allocating System Actor");
+        assertThat(this.service.getReferencingCategoryElements(function, "Allocating Logical Component")).isEqualTo(List.of(component));
+        assertThat(this.service.getReferencingCategoryElements(actorFunction, "Allocating Logical Actor")).isEqualTo(List.of(actor));
+        assertThat(this.service.getReferencingCategoryElements(function, FUNCTIONAL_CHAINS)).isEqualTo(List.of(chain));
+    }
+
+    @Test
+    public void referencingCategoryLabelsWhenLogicalArchitectureShouldUseLogicalNames() {
+        var perspective = this.capellaModel.getLogicalArchitecturePerspective();
+        var rootFunction = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var function = creationService.createFunction(rootFunction);
+        var actorFunction = creationService.createFunction(rootFunction);
+        var component = creationService.createComponent(perspective.getStructurePackage().getElement());
+        var actor = creationService.createActor(perspective.getStructurePackage().getElement());
+        this.updateService.setPerformAction(component, function);
+        this.updateService.setPerformAction(actor, actorFunction);
+        var chain = creationService.createFunctionalChain(rootFunction, List.of());
+        creationService.createFunctionalChainInvolvementFunction(chain, function);
+
+        assertThat(this.service.getCategoryLabel(function, INCOMING_FUNCTIONAL_EXCHANGES)).isEqualTo(INCOMING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getCategoryLabel(function, OUTGOING_FUNCTIONAL_EXCHANGES)).isEqualTo(OUTGOING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getReferencingElementsCategories(function))
+                .map(category -> this.service.getCategoryLabel(function, category))
+                .containsExactly("Allocating Logical Component", FUNCTIONAL_CHAINS);
+        assertThat(this.service.getReferencingElementsCategories(actorFunction))
+                .map(category -> this.service.getCategoryLabel(actorFunction, category))
+                .containsExactly("Allocating Logical Actor");
+        assertThat(this.service.getReferencingCategoryElements(function, "Allocating Logical Component")).isEqualTo(List.of(component));
+        assertThat(this.service.getReferencingCategoryElements(actorFunction, "Allocating Logical Actor")).isEqualTo(List.of(actor));
+        assertThat(this.service.getReferencingCategoryElements(function, FUNCTIONAL_CHAINS)).isEqualTo(List.of(chain));
+    }
+
+    @Test
+    public void referencingCategoryLabelsWhenPhysicalArchitectureShouldUsePhysicalNames() {
+        var perspective = this.capellaModel.getPhysicalArchitecturePerspective();
+        var rootFunction = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var creationService = new CommonCreationService();
+        var function = creationService.createFunction(rootFunction);
+        var actorFunction = creationService.createFunction(rootFunction);
+        var component = creationService.createComponent(perspective.getStructurePackage().getElement());
+        var actor = creationService.createActor(perspective.getStructurePackage().getElement());
+        this.updateService.setPerformAction(component, function);
+        this.updateService.setPerformAction(actor, actorFunction);
+        var chain = creationService.createFunctionalChain(rootFunction, List.of());
+        creationService.createFunctionalChainInvolvementFunction(chain, function);
+
+        assertThat(this.service.getCategoryLabel(function, INCOMING_FUNCTIONAL_EXCHANGES)).isEqualTo(INCOMING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getCategoryLabel(function, OUTGOING_FUNCTIONAL_EXCHANGES)).isEqualTo(OUTGOING_FUNCTIONAL_EXCHANGES);
+        assertThat(this.service.getReferencingElementsCategories(function))
+                .map(category -> this.service.getCategoryLabel(function, category))
+                .containsExactly("Allocating Physical Component", FUNCTIONAL_CHAINS);
+        assertThat(this.service.getReferencingElementsCategories(actorFunction))
+                .map(category -> this.service.getCategoryLabel(actorFunction, category))
+                .containsExactly("Allocating Physical Actor");
+        assertThat(this.service.getReferencingCategoryElements(function, "Allocating Logical Component")).isEqualTo(List.of(component));
+        assertThat(this.service.getReferencingCategoryElements(actorFunction, "Allocating Logical Actor")).isEqualTo(List.of(actor));
+        assertThat(this.service.getReferencingCategoryElements(function, FUNCTIONAL_CHAINS)).isEqualTo(List.of(chain));
+    }
+
 
     @Test
     public void functionalExchangeWithoutEndpointsShouldHaveNoEndpointChildren() {
@@ -191,6 +348,8 @@ public class SemanticBrowserServiceTests {
         variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(target));
         variableManager.put(RepresentationVariables.SELF.name(), category);
 
+        assertThat(tree.getNodeLabelProvider().apply(variableManager)).isEqualTo(INCOMING_FUNCTIONAL_EXCHANGES);
+        assertThat(tree.getNodeIdProvider().apply(variableManager)).isEqualTo("category/" + category);
         assertThat(tree.getChildrenProvider().apply(variableManager)).isEqualTo(List.of(exchange));
 
         variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(target, category));
@@ -225,6 +384,8 @@ public class SemanticBrowserServiceTests {
         variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(source));
         variableManager.put(RepresentationVariables.SELF.name(), category);
 
+        assertThat(tree.getNodeLabelProvider().apply(variableManager)).isEqualTo(OUTGOING_FUNCTIONAL_EXCHANGES);
+        assertThat(tree.getNodeIdProvider().apply(variableManager)).isEqualTo("category/" + category);
         assertThat(tree.getChildrenProvider().apply(variableManager)).isEqualTo(List.of(exchange));
 
         variableManager.put(TreeComponent.ANCESTORS_VARIABLE, List.of(source, category));
@@ -251,8 +412,10 @@ public class SemanticBrowserServiceTests {
         this.updateService.setRealized(secondRealizer, realized);
 
         assertThat(this.service.getReferencedElementsCategories(firstRealizer)).contains(REALIZED);
+        assertThat(this.service.getCategoryLabel(firstRealizer, REALIZED)).isEqualTo(REALIZED);
         assertThat(this.service.getReferencedCategoryElements(firstRealizer, REALIZED)).isEqualTo(List.of(realized));
         assertThat(this.service.getReferencingElementsCategories(realized)).contains(REALIZING);
+        assertThat(this.service.getCategoryLabel(realized, REALIZING)).isEqualTo(REALIZING);
         assertThat(Set.copyOf(this.service.getReferencingCategoryElements(realized, REALIZING))).isEqualTo(Set.of(firstRealizer, secondRealizer));
 
         this.updateService.removeRealized(firstRealizer, realized);

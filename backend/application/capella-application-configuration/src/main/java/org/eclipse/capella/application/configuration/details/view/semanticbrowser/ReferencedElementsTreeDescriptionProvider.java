@@ -31,6 +31,7 @@ import org.eclipse.sirius.components.forms.description.TreeDescription;
 import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.services.api.IRepresentationMetadataSearchService;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.springframework.stereotype.Service;
 
@@ -112,7 +113,9 @@ public class ReferencedElementsTreeDescriptionProvider implements IReferencedEle
         String result = null;
         var self = variableManager.get(VariableManager.SELF, Object.class).orElse(null);
         if (self instanceof String string) {
-            result = string;
+            result = variableManager.get(TreeComponent.ROOT_VARIABLE, Element.class)
+                    .map(root -> this.semanticBrowserService.getCategoryLabel(root, string))
+                    .orElse(string);
         } else if (self != null) {
             result = this.labelService.getStyledLabel(self).toString();
         }
