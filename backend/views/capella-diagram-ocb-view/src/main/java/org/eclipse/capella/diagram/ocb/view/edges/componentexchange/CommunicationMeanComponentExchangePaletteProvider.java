@@ -14,6 +14,7 @@ package org.eclipse.capella.diagram.ocb.view.edges.componentexchange;
 
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
+import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.EdgePalette;
@@ -71,17 +72,15 @@ public class CommunicationMeanComponentExchangePaletteProvider {
         var sourceEdgeEndReconnectionTool = this.diagramBuilderHelper.newSourceEdgeEndReconnectionTool()
                 .name("componentExchangeSourceReconnectionTool")
                 .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of2(TransverseRepresentationReconnectToolServices::reconnectComponentExchange)
-                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET,
-                                        AQLConstants.SEMANTIC_RECONNECTION_SOURCE)).build())
+                        .expression(ServiceMethod.of3(TransverseRepresentationReconnectToolServices::reconnectComponentExchangeSource)
+                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, IEditingContext.EDITING_CONTEXT, AQLConstants.DIAGRAM)).build())
                 .build();
 
         var targetEdgeEndReconnectionTool = this.diagramBuilderHelper.newTargetEdgeEndReconnectionTool()
                 .name("componentExchangeTargetReconnectionTool")
                 .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of2(TransverseRepresentationReconnectToolServices::reconnectComponentExchange)
-                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET,
-                                        AQLConstants.SEMANTIC_RECONNECTION_SOURCE))
+                        .expression(ServiceMethod.of3(TransverseRepresentationReconnectToolServices::reconnectComponentExchangeTarget)
+                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, IEditingContext.EDITING_CONTEXT, AQLConstants.DIAGRAM))
                         .build())
                 .build();
 

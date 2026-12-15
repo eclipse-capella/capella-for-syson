@@ -15,6 +15,8 @@ package org.eclipse.capella.model.transverse.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -70,7 +72,7 @@ public class TransverseRepresentationReconnectToolServicesTests {
     private final MetamodelMutationElementService metamodelMutationElementService = new MetamodelMutationElementService();
 
     @Test
-    public void reconnectComponentExchangeShouldUpdateSourceAndTargetPorts() {
+    public void reconnectComponentExchangeShouldAcceptValidPorts() {
         var componentPortType = this.createArcadiaComponentPortType();
         var componentType = this.createArcadiaComponentType();
         var structurePackage = this.createStructurePackage();
@@ -80,15 +82,19 @@ public class TransverseRepresentationReconnectToolServicesTests {
         var targetPort = this.createComponentPort(targetComponent, "CP 2", componentPortType);
         var newSourcePort = this.createComponentPort(sourceComponent, "CP 3", componentPortType);
         var newTargetPort = this.createComponentPort(targetComponent, "CP 4", componentPortType);
-        var invalidTargetPort = this.createComponentPort(sourceComponent, "CP 5", componentPortType);
+        var sameComponentTargetPort = this.createComponentPort(sourceComponent, "CP 5", componentPortType);
         InterfaceUsage componentExchange = this.commonCreationService.createComponentExchange(sourcePort, targetPort);
 
-        this.reconnectToolServices.reconnectComponentExchange(componentExchange, newSourcePort, sourcePort);
-        this.reconnectToolServices.reconnectComponentExchange(componentExchange, newTargetPort, targetPort);
-        this.reconnectToolServices.reconnectComponentExchange(componentExchange, invalidTargetPort, newTargetPort);
+        var editingContext = new IEditingContext.NoOp();
+        var diagram = mock(Diagram.class);
+        this.reconnectToolServices.reconnectComponentExchangeSource(componentExchange, newSourcePort, editingContext, diagram);
+        this.reconnectToolServices.reconnectComponentExchangeTarget(componentExchange, newTargetPort, editingContext, diagram);
+        this.reconnectToolServices.reconnectComponentExchangeTarget(componentExchange, sameComponentTargetPort, editingContext, diagram);
 
-        assertEquals(newSourcePort, this.commonQueryService.getComponentExchangeSource(componentExchange));
-        assertEquals(newTargetPort, this.commonQueryService.getComponentExchangeTarget(componentExchange));
+        verify(this.diagramMutationElementService).reconnectSource(componentExchange, newSourcePort, null, null, editingContext, diagram);
+        verify(this.diagramMutationElementService).reconnectTarget(componentExchange, newTargetPort, null, null, editingContext, diagram);
+        verify(this.diagramMutationElementService).reconnectTarget(componentExchange, sameComponentTargetPort, null, null, editingContext, diagram);
+        verifyNoMoreInteractions(this.diagramMutationElementService);
     }
 
     @Disabled("This test will be re-enabled once we use the actual arcadia library for the unit tests")

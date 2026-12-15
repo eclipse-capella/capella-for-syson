@@ -14,6 +14,7 @@ package org.eclipse.capella.model.transverse.services;
 
 import java.util.Objects;
 
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Diagram;
@@ -24,14 +25,13 @@ import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Comment;
 import org.eclipse.syson.sysml.Element;
-import org.eclipse.syson.sysml.EndFeatureMembership;
 import org.eclipse.syson.sysml.Feature;
+import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
-import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
 
 /**
  * Java services dedicated to the reconnection tools.
@@ -44,8 +44,6 @@ public class TransverseRepresentationReconnectToolServices {
 
     private final DiagramMutationElementService diagramMutationElementService;
 
-    private final MetamodelMutationElementService metamodelMutationElementService;
-
     private final CommonQueryService commonQueryService;
 
     private final CommonCreationService commonCreationService;
@@ -56,7 +54,6 @@ public class TransverseRepresentationReconnectToolServices {
         this.moveService = Objects.requireNonNull(moveService);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.objectSearchService = Objects.requireNonNull(iObjectSearchService);
-        this.metamodelMutationElementService = new MetamodelMutationElementService();
         this.commonQueryService = new CommonQueryService();
         this.commonCreationService = new CommonCreationService();
     }
@@ -67,7 +64,7 @@ public class TransverseRepresentationReconnectToolServices {
     public Feature reconnectFunctionalExchangeSource(FlowUsage functionalExchange, Feature newSource, Feature oldSource, Node sourceNode, Node targetNode, IEditingContext editingContext,
             Diagram diagram) {
         var function = newSource.getOwner();
-        if (this.isValidFunctionalExchangePort(functionalExchange, newSource, true) && this.commonQueryService.isFunction(function)) {
+        if (this.isValidFunctionalExchangePort(functionalExchange, newSource, FeatureDirectionKind.OUT) && this.commonQueryService.isFunction(function)) {
             this.diagramMutationElementService.reconnectSource(functionalExchange, newSource, sourceNode, targetNode, editingContext, diagram);
             this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange)
                     .stream()
@@ -83,7 +80,7 @@ public class TransverseRepresentationReconnectToolServices {
     public Feature reconnectFunctionalExchangeTarget(FlowUsage functionalExchange, Feature newTarget, Feature oldTarget, Node sourceNode, Node targetNode, IEditingContext editingContext,
             Diagram diagram) {
         var function = newTarget.getOwner();
-        if (this.isValidFunctionalExchangePort(functionalExchange, newTarget, false) && this.commonQueryService.isFunction(function)) {
+        if (this.isValidFunctionalExchangePort(functionalExchange, newTarget, FeatureDirectionKind.IN) && this.commonQueryService.isFunction(function)) {
             this.diagramMutationElementService.reconnectTarget(functionalExchange, newTarget, sourceNode, targetNode, editingContext, diagram);
             this.commonQueryService.getFunctionalChainsImpliedIn(functionalExchange)
                     .stream()
@@ -93,45 +90,107 @@ public class TransverseRepresentationReconnectToolServices {
         return newTarget;
     }
 
-    private boolean isValidFunctionalExchangePort(FlowUsage functionalExchange, Feature newPort, boolean isSource) {
+    private boolean isValidFunctionalExchangePort(FlowUsage functionalExchange, Feature newPort, FeatureDirectionKind expectedDirection) {
         boolean valid = false;
         if (this.commonQueryService.isFunctionPort(newPort)) {
-            if (isSource && this.commonQueryService.getFunctionalExchangeTarget(functionalExchange) instanceof Feature target) {
+            if (expectedDirection == FeatureDirectionKind.OUT && this.commonQueryService.getFunctionalExchangeTarget(functionalExchange) instanceof Feature target) {
                 valid = this.commonQueryService.canCreateFunctionalExchange(newPort, target);
-            } else if (!isSource && this.commonQueryService.getFunctionalExchangeSource(functionalExchange) instanceof Feature source) {
+            } else if (expectedDirection == FeatureDirectionKind.IN && this.commonQueryService.getFunctionalExchangeSource(functionalExchange) instanceof Feature source) {
                 valid = this.commonQueryService.canCreateFunctionalExchange(source, newPort);
             }
         }
         return valid;
     }
 
-    public Element reconnectComponentExchange(InterfaceUsage componentExchange, Element newTarget, Element oldTarget) {
-        if (this.commonQueryService.isComponent(newTarget) && this.commonQueryService.isComponentPort(oldTarget)) {
-            this.moveService.moveSemanticElement(oldTarget, newTarget);
-        } else if (this.commonQueryService.isComponentPort(newTarget) && this.commonQueryService.isComponentPort(oldTarget)) {
-            PortUsage sourcePort = null;
-            PortUsage targetPort = null;
-            if (Objects.equals(this.commonQueryService.getComponentExchangeSource(componentExchange), oldTarget)) {
-                // We are reconnecting the source
-                sourcePort = (PortUsage) newTarget;
-                targetPort = this.commonQueryService.getComponentExchangeTarget(componentExchange);
-            } else if (Objects.equals(this.commonQueryService.getComponentExchangeTarget(componentExchange), oldTarget)) {
-                // We are reconnecting the target
-                sourcePort = this.commonQueryService.getComponentExchangeSource(componentExchange);
-                targetPort = (PortUsage) newTarget;
+    /**
+     * Reconnects the source to a component port unless its direction is IN.
+     * <p>
+     * Reconnecting to a component moves the existing semantic port, as required by Communication Means.
+     * </p>
+     *
+     * @param componentExchange
+     *         the exchange to reconnect
+     * @param newSource
+     *         the new source port or component
+     * @param editingContext
+     *         the editing context
+     * @param diagram
+     *         the diagram
+     * @return the selected source
+     */
+    public Element reconnectComponentExchangeSource(InterfaceUsage componentExchange, Element newSource, IEditingContext editingContext, Diagram diagram) {
+        var sourcePort = this.commonQueryService.getComponentExchangeSource(componentExchange);
+        var targetPort = this.commonQueryService.getComponentExchangeTarget(componentExchange);
+        if (this.commonQueryService.isComponent(newSource) && sourcePort != null && targetPort != null && !Objects.equals(newSource, targetPort.getOwner())) {
+            // We are reconnecting to a component (e.g. in the OA perspective), not a port.
+            var previousOwner = sourcePort.getOwner();
+            if (this.moveService.moveSemanticElement(sourcePort, newSource).isSuccess()) {
+                if (this.updateComponentExchangeOwner(componentExchange, sourcePort, targetPort)) {
+                    this.diagramMutationElementService.reconnectSource(componentExchange, sourcePort, null, null, editingContext, diagram);
+                } else {
+                    // We can't find an owner for the exchange, we cancel the reconnect and move the port back to its original owner.
+                    this.moveService.moveSemanticElement(sourcePort, previousOwner);
+                }
             }
-            if (sourcePort != null && targetPort != null && !Objects.equals(sourcePort.getOwner(), targetPort.getOwner())) {
-                // Do not allow reconnection that creates a ComponentExchange from/to the same component.
-                var endFeatureMemberships = componentExchange.getOwnedFeatureMembership().stream()
-                        .filter(EndFeatureMembership.class::isInstance)
-                        .map(EndFeatureMembership.class::cast)
-                        .toList();
-                componentExchange.getOwnedRelationship().removeAll(endFeatureMemberships);
-                this.metamodelMutationElementService.setConnectorEnds(componentExchange, sourcePort, targetPort, sourcePort.getOwner(), targetPort.getOwner(),
-                        componentExchange.getOwner());
+        } else if (this.commonQueryService.isComponentPort(newSource)
+                && this.commonQueryService.canCreateComponentExchange((PortUsage) newSource, targetPort)
+                && this.updateComponentExchangeOwner(componentExchange, (PortUsage) newSource, targetPort)) {
+            this.diagramMutationElementService.reconnectSource(componentExchange, (PortUsage) newSource, null, null, editingContext, diagram);
+        }
+        return newSource;
+    }
+
+    /**
+     * Reconnects the target to a component port unless its direction is OUT.
+     * <p>
+     * Reconnecting to a component moves the existing semantic port, as required by Communication Means.
+     * </p>
+     *
+     * @param componentExchange
+     *         the exchange to reconnect
+     * @param newTarget
+     *         the new target port or component
+     * @param editingContext
+     *         the editing context
+     * @param diagram
+     *         the diagram
+     * @return the selected target
+     */
+    public Element reconnectComponentExchangeTarget(InterfaceUsage componentExchange, Element newTarget, IEditingContext editingContext, Diagram diagram) {
+        var sourcePort = this.commonQueryService.getComponentExchangeSource(componentExchange);
+        var targetPort = this.commonQueryService.getComponentExchangeTarget(componentExchange);
+        if (this.commonQueryService.isComponent(newTarget) && sourcePort != null && targetPort != null && !Objects.equals(newTarget, sourcePort.getOwner())) {
+            // We are reconnecting to a component (e.g. in the OA perspective), not a port.
+            var previousOwner = targetPort.getOwner();
+            if (this.moveService.moveSemanticElement(targetPort, newTarget).isSuccess()) {
+                if (this.updateComponentExchangeOwner(componentExchange, sourcePort, targetPort)) {
+                    // Use null sourceNode and targetNode to prevent SysON from computing the new owner of the exchange:
+                    // SysON's owner computation relies on graphical nodes and is not aligned with Capella.
+                    this.diagramMutationElementService.reconnectTarget(componentExchange, targetPort, null, null, editingContext, diagram);
+                } else {
+                    // We can't find an owner for the exchange, we cancel the reconnect and move the port back to its original owner.
+                    this.moveService.moveSemanticElement(targetPort, previousOwner);
+                }
             }
+        } else if (this.commonQueryService.isComponentPort(newTarget)
+                && this.commonQueryService.canCreateComponentExchange(sourcePort, (PortUsage) newTarget)
+                && this.updateComponentExchangeOwner(componentExchange, sourcePort, (PortUsage) newTarget)) {
+            this.diagramMutationElementService.reconnectTarget(componentExchange, (PortUsage) newTarget, null, null, editingContext, diagram);
         }
         return newTarget;
+    }
+
+    private boolean updateComponentExchangeOwner(InterfaceUsage componentExchange, PortUsage sourcePort, PortUsage targetPort) {
+        // Updates the owner of the component exchange based on its source/target.
+        // We do it at the semantic level since we want to bypass SysON implementation, which relies on graphical nodes.
+        var currentOwner = componentExchange.getOwner();
+        boolean result = EcoreUtil.isAncestor(currentOwner, sourcePort) && EcoreUtil.isAncestor(currentOwner, targetPort);
+        if (!result) {
+            var owner = this.commonQueryService.findClosestCommonAncestor(sourcePort, targetPort,
+                    element -> this.commonQueryService.isComponent(element) || this.commonQueryService.isStructurePackage(element));
+            result = owner.isPresent() && this.moveService.moveSemanticElement(componentExchange, owner.get()).isSuccess();
+        }
+        return result;
     }
 
     public Element reconnectAnnotating(Element newTarget, Element oldTarget) {
