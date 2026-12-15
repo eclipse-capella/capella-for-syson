@@ -23,6 +23,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
+import org.eclipse.capella.model.services.operational.analysis.OAQueryService;
 import org.eclipse.capella.model.transverse.services.ArcadiaReferenceLabelService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
@@ -76,6 +77,8 @@ public class SemanticBrowserService {
 
     private final CommonQueryService commonQueryService;
 
+    private final OAQueryService oaQueryService;
+
     private final ArcadiaReferenceLabelService arcadiaReferenceLabelService = new ArcadiaReferenceLabelService();
 
     public SemanticBrowserService(IRepresentationMetadataSearchService representationMetadataSearchService, IIdentityService identityService,
@@ -84,6 +87,7 @@ public class SemanticBrowserService {
         this.representationMetadataSearchService = Objects.requireNonNull(representationMetadataSearchService);
         this.representationSearchService = Objects.requireNonNull(representationSearchService);
         this.commonQueryService = new CommonQueryService();
+        this.oaQueryService = new OAQueryService();
     }
 
     public List<String> collectExpandedNodeIndexes(VariableManager variableManager) {
@@ -201,7 +205,11 @@ public class SemanticBrowserService {
             }
 
             if (!referencingFunctionalExchanges.isEmpty()) {
-                result.addAll(List.of(FUNCTION_CATEGORY_INCOMING_FUNC_EXCHANGES, FUNCTION_CATEGORY_IN_FLOW));
+                result.add(FUNCTION_CATEGORY_INCOMING_FUNC_EXCHANGES);
+                if (!this.oaQueryService.isOperationalActivity(actionUsage)) {
+                    // Do not display in flow ports for OperationalActivities.
+                    result.add(FUNCTION_CATEGORY_IN_FLOW);
+                }
             }
 
         }
@@ -239,7 +247,7 @@ public class SemanticBrowserService {
     }
 
     public List<?> getFunctionalExchangeCategoryReferencedBy(FlowUsage flowUsage) {
-        return flowUsage.getSource();
+        return Optional.ofNullable(this.commonQueryService.getFunctionalExchangeSourceFunction(flowUsage)).stream().toList();
     }
 
     public List<String> getReferencedElementsCategories(EObject element) {
@@ -248,7 +256,11 @@ public class SemanticBrowserService {
             var referencingFunctionalExchanges = this.commonQueryService.getOutgoingFunctionalExchanges(actionUsage);
 
             if (!referencingFunctionalExchanges.isEmpty()) {
-                result.addAll(List.of(FUNCTION_CATEGORY_OUTGOING_FUNC_EXCHANGES, FUNCTION_CATEGORY_OUT_FLOW));
+                result.add(FUNCTION_CATEGORY_OUTGOING_FUNC_EXCHANGES);
+                if (!this.oaQueryService.isOperationalActivity(actionUsage)) {
+                    // Do not display out flow ports for OperationalActivities.
+                    result.add(FUNCTION_CATEGORY_OUT_FLOW);
+                }
             }
 
         }
@@ -281,6 +293,6 @@ public class SemanticBrowserService {
     }
 
     public List<?> getFunctionalExchangeCategoryIsReferencing(FlowUsage flowUsage) {
-        return flowUsage.getTarget();
+        return Optional.ofNullable(this.commonQueryService.getFunctionalExchangeTargetFunction(flowUsage)).stream().toList();
     }
 }
