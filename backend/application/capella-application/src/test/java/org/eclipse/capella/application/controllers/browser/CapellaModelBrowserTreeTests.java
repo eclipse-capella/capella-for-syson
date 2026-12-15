@@ -27,6 +27,7 @@ import org.eclipse.capella.AbstractIntegrationTests;
 import org.eclipse.capella.CapellaProjectData;
 import org.eclipse.capella.GivenCapellaServer;
 import org.eclipse.capella.application.configuration.details.view.CapellaDetailsViewProvider;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.trees.navigation.TreeNavigator;
 import org.eclipse.sirius.components.collaborative.browser.dto.ModelBrowserEventInput;
 import org.eclipse.sirius.components.collaborative.trees.services.api.ITreeQueryService;
@@ -43,6 +44,8 @@ import org.eclipse.sirius.components.widget.reference.ReferenceWidgetDescription
 import org.eclipse.sirius.web.tests.services.api.IGivenInitialServerState;
 import org.eclipse.sirius.web.tests.services.modelbrowser.ModelBrowserEventSubscriptionRunner;
 import org.eclipse.sirius.web.tests.services.representation.RepresentationIdBuilder;
+import org.eclipse.syson.sysml.ActionUsage;
+import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.tree.explorer.view.reference.SysONReferenceWidgetModelBrowserTreeDescriptionProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -141,6 +144,35 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
         });
 
         StepVerifier.create(subscription.flux())
+                .consumeNextWith(initialTreeConsumer)
+                .thenCancel()
+                .verify(Duration.ofSeconds(10));
+    }
+
+    @Test
+    @DisplayName("Given an allocated function, when opening its component's allocation browser, then the function is visible and cannot be selected")
+    @GivenCapellaServer
+    public void openingReferenceBrowserShouldNotAllowSelectingAllocatedFunctions() {
+        // This initialization should be removed once we have a proper test model (see #348)
+        var allocate = new ExecuteEditingContextFunctionInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, (editingContext, functionInput) -> {
+            var component = (PartUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.SYSTEM_PAR_ID).orElseThrow();
+            var function = (ActionUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2).orElseThrow();
+            new CommonUpdateService().setPerformAction(component, function);
+            return new SuccessPayload(functionInput.id());
+        });
+        assertThat(this.executeEditingContextFunctionRunner.execute(allocate).block(Duration.ofSeconds(10))).isInstanceOf(SuccessPayload.class);
+        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID, "Allocated Functions",
+                List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID,
+                        CapellaProjectData.SemanticIds.SYSTEM_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_2));
+
+        Consumer<Object> initialTreeConsumer = assertRefreshedTreeThat(tree -> {
+            var function = this.treeQueryService.findTreeItem(tree, CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2);
+            assertThat(function).isPresent()
+                    .get()
+                    .satisfies(item -> assertThat(item.isSelectable()).isFalse());
+        });
+
+        StepVerifier.create(this.modelBrowserEventSubscriptionRunner.run(input).flux())
                 .consumeNextWith(initialTreeConsumer)
                 .thenCancel()
                 .verify(Duration.ofSeconds(10));

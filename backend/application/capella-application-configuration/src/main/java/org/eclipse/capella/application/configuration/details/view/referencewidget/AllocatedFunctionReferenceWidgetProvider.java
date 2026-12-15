@@ -77,6 +77,7 @@ public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferen
         if (object instanceof Element element) {
             return this.commonQueryService.getArcadiaPerspective(element).stream()
                     .flatMap(perspective -> this.commonQueryService.getFunctions(element).stream()
+                            .filter(function -> this.commonQueryService.getAllocatingComponent(function).isEmpty())
                             .filter(function -> this.commonQueryService.isInPerspective(function, perspective)))
                     .toList();
         }
@@ -95,10 +96,8 @@ public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferen
     @Override
     public IStatus handleAdd(ReferenceWidgetDescription referenceDescription, EObject owner, List<Object> newValues) {
         if (owner instanceof PartUsage partUsage && newValues.stream().allMatch(ActionUsage.class::isInstance)) {
-            var currentValues = this.commonQueryService.getAllocatedFunctions(partUsage);
-            // The semantic service creates one allocation at a time; retain existing allocations.
             newValues.stream().map(ActionUsage.class::cast).distinct()
-                    .filter(function -> !currentValues.contains(function))
+                    .filter(function -> this.commonQueryService.getAllocatingComponent(function).isEmpty())
                     .forEach(function -> this.commonUpdateService.setPerformAction(partUsage, function));
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }

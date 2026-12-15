@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionPortsReferenceWidgetProvider;
+import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.AllocatedFunctionalExchangesReferenceWidgetProvider;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetBehaviorConverter;
 import org.eclipse.capella.application.configuration.details.view.referencewidget.CapellaReferenceWidgetHandler;
@@ -141,7 +142,7 @@ public class CapellaReferenceWidgetTests {
         IReadOnlyObjectPredicate readOnly = object -> false;
         var operations = new OperationExecutor(List.of(new ChangeContextOperationHandler()));
         List<ICapellaReferenceWidgetProvider> providers = List.of(new RealizedReferenceWidgetProvider(), new RealizingReferenceWidgetProvider(),
-                new AllocatedFunctionPortsReferenceWidgetProvider(), new AllocatedFunctionalExchangesReferenceWidgetProvider(),
+                new AllocatedFunctionPortsReferenceWidgetProvider(), new AllocatedFunctionReferenceWidgetProvider(), new AllocatedFunctionalExchangesReferenceWidgetProvider(),
                 new FunctionalExchangeFunctionsReferenceWidgetProvider(), new ComponentExchangeComponentsReferenceWidgetProvider());
         var properties = new CapellaReferenceWidgetPropertiesConverter(this.identityService, readOnly, labels, kinds, providers, new CapellaImagePathsService(labels));
         var behavior = new CapellaReferenceWidgetBehaviorConverter(feedback);
@@ -156,6 +157,28 @@ public class CapellaReferenceWidgetTests {
         var composed = new ComposedFormElementDescriptionConverter(this.identityService, readOnly, ids, widgets);
         var groups = new GroupDescriptionConverter(this.identityService, ids, widgets, composed);
         this.formConverter = new ViewFormDescriptionConverter(this.identityService, ids, new PageDescriptionConverter(groups, ids, this.identityService, widgets));
+    }
+
+    @Test
+    public void getReferenceOptionsWhenAllocatingFunctionsShouldOnlyOfferUnallocatedFunctionsFromTheSamePerspective() {
+        var provider = new AllocatedFunctionReferenceWidgetProvider();
+        var description = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
+        var creation = new CommonCreationService();
+        var perspectives = List.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective());
+
+        assertThat(perspectives).allSatisfy(perspective -> {
+            var rootFunction = perspective.getFunctionsPackage().getRootFunction().getElement();
+            var component = creation.createComponent(perspective.getStructurePackage().getElement());
+            var otherComponent = creation.createComponent(perspective.getStructurePackage().getElement());
+            creation.createFunction(component);
+            creation.createFunction(otherComponent);
+            var unallocated = creation.createFunction(rootFunction);
+            var variables = new VariableManager();
+            variables.put(RepresentationVariables.SELF.name(), component);
+
+            assertThat(provider.getReferenceOptions(description, this.interpreter, variables)).isEqualTo(List.of(rootFunction, unallocated));
+        });
     }
 
     @Test
