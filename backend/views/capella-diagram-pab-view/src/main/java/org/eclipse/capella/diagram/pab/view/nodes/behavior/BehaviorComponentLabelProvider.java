@@ -26,7 +26,7 @@ import org.eclipse.sirius.components.view.diagram.LabelOverflowStrategy;
 import org.eclipse.sirius.components.view.diagram.LabelTextAlign;
 
 /**
- * Provides labels for Behavior Components.
+ * Provides regular and deployed labels for Behavior Components.
  *
  * @author tbezierslafosse
  */
@@ -42,21 +42,29 @@ public class BehaviorComponentLabelProvider {
     }
 
     public InsideLabelDescription createInsideLabelDescription() {
+        return this.createInsideLabelDescription(false);
+    }
+
+    public InsideLabelDescription createDeployedInsideLabelDescription() {
+        return this.createInsideLabelDescription(true);
+    }
+
+    private InsideLabelDescription createInsideLabelDescription(boolean italic) {
         return this.diagramBuilderHelper.newInsideLabelDescription()
                 .labelExpression("aql:self.name")
                 .overflowStrategy(LabelOverflowStrategy.WRAP)
                 .position(InsideLabelPosition.TOP_CENTER)
-                .style(this.createInsideLabelStyle())
+                .style(this.createInsideLabelStyle(italic))
                 .textAlign(LabelTextAlign.CENTER)
                 .build();
     }
 
-    private InsideLabelStyle createInsideLabelStyle() {
+    private InsideLabelStyle createInsideLabelStyle(boolean italic) {
         return this.diagramBuilderHelper.newInsideLabelStyle()
                 .borderSize(0)
                 .headerSeparatorDisplayMode(HeaderSeparatorDisplayMode.NEVER)
                 .fontSize(12)
-                .italic(false)
+                .italic(italic)
                 .labelColor(this.colorProvider.getColor(PABViewConstants.COMPONENT_LABEL_COLOR))
                 .showIconExpression("aql:true")
                 .labelIcon("/icons/full/obj16/BehaviorComponent.svg")

@@ -17,11 +17,15 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_ACTOR;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 
+import java.util.List;
+
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
+import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonNamingService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
@@ -36,11 +40,15 @@ import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementServic
  */
 public class PAMutationService {
 
+    private final ModelQueryAQLService modelQueryService = new ModelQueryAQLService();
+
     private final PAQueryService paQueryService = new PAQueryService();
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
     private final CommonNamingService commonNamingService = new CommonNamingService();
+
+    private final CommonDeletionService deletionService = new CommonDeletionService();
 
     private final ArcadiaLibraryServices arcadiaLibraryServices = new ArcadiaLibraryServices();
 
@@ -74,9 +82,11 @@ public class PAMutationService {
     /**
      * Creates a non-human Node Physical Actor in the selected valid component, or in the physical Structure package.
      *
-     * @param parent the diagram context or selected component
+     * @param parent
+     *         the diagram context or selected component
      * @return the new Node Physical Actor
-     * @throws IllegalStateException if the physical Structure package is missing
+     * @throws IllegalStateException
+     *         if the physical Structure package is missing
      */
     public PartUsage createNodePhysicalActorPA(Element parent) {
         Element targetContainer = parent;
@@ -97,7 +107,8 @@ public class PAMutationService {
     /**
      * Creates a Behavior component in a valid parent, or in the root system from a Structure package.
      *
-     * @param parent the creation context
+     * @param parent
+     *         the creation context
      * @return the new component, or null when the selected parent is invalid
      */
     public PartUsage createBehaviorPhysicalComponentPA(Element parent) {
@@ -118,6 +129,54 @@ public class PAMutationService {
                 SysmlPackage.eINSTANCE.getPartDefinition());
         this.commonNamingService.setElementDefaultDeclaredName(component, "PC");
         return component;
+    }
+
+    /**
+     * Creates a Behavior component in the root system and deploys it on the selected host.
+     *
+     * @param host
+     *         the component hosting the deployment
+     * @return the new component, or null when the host is invalid
+     */
+    public PartUsage createDeployedBehaviorPhysicalComponentPA(PartUsage host) {
+        if (!this.paQueryService.canCreateDeployedBehaviorComponent(host)) {
+            return null;
+        }
+        var structure = this.paQueryService.getPhysicalStructurePackage(host).orElseThrow();
+        var root = this.commonQueryService.getRootSystem(structure).orElseThrow();
+        var component = this.createBehaviorPhysicalComponentPA(root);
+        this.deployBehaviorComponents(host, List.of(component));
+        return component;
+    }
+
+    /**
+     * Deploys the selected Behavior components after validating the entire list, without changing containment.
+     *
+     * @return true when all components can be deployed, false without mutation otherwise
+     */
+    public boolean deployBehaviorComponents(PartUsage host, List<PartUsage> components) {
+        if (!components.stream().allMatch(this.paQueryService::canDeployComponent)) {
+            return false;
+        }
+
+        for (var component : components.stream().distinct().toList()) {
+            if (this.paQueryService.getDeployingHost(component).isEmpty()) {
+                var allocation = this.metamodelMutationElementService.createAllocateEdge(component, host);
+                host.getOwnedRelationship().add(allocation.getOwningRelationship());
+                this.metamodelMutationElementService.initialize(allocation);
+                this.arcadiaLibraryServices.typeWithLibrary(allocation, ARCADIA_PREFIX + "Deployment", SysmlPackage.eINSTANCE.getAllocationDefinition());
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Removes only the selected components' Deployment allocations from the host.
+     */
+    public void removeDeployedComponents(PartUsage host, List<PartUsage> components) {
+        this.paQueryService.getDeploymentAllocations(host).stream()
+                .filter(allocation -> components.contains(modelQueryService.getSourceAllocateEdge(allocation)))
+                .forEach(deletionService::delete);
     }
 
 }
