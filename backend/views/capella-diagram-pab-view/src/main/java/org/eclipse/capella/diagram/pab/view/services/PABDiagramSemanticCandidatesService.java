@@ -18,6 +18,7 @@ import java.util.List;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -32,6 +33,27 @@ public class PABDiagramSemanticCandidatesService {
     private final PAQueryService paQueryService = new PAQueryService();
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
+
+    public List<ActionUsage> getFunctionCandidates(Element self) {
+        List<ActionUsage> result = List.of();
+        if (self instanceof PartUsage component && this.paQueryService.canAllocatePhysicalFunction(component)) {
+            // Sub-functions retain their allocation, but appear under their parent when both share the same allocator.
+            // Exclude them here to avoid displaying them again directly inside the component.
+            result = this.commonQueryService.getAllocatedFunctions(component).stream()
+                    .filter(function -> this.commonQueryService.getParentFunction(function)
+                            .flatMap(this.paQueryService::getPhysicalFunctionAllocatingComponent)
+                            .filter(component::equals).isEmpty())
+                    .toList();
+        } else if (self instanceof ActionUsage function) {
+            var allocatingComponent = this.paQueryService.getPhysicalFunctionAllocatingComponent(function);
+            if (allocatingComponent.isPresent()) {
+                result = this.commonQueryService.getSubFunctions(function).stream()
+                        .filter(child -> this.paQueryService.getPhysicalFunctionAllocatingComponent(child).equals(allocatingComponent))
+                        .toList();
+            }
+        }
+        return result;
+    }
 
     /**
      * Returns the Behavior components deployed on the selected host.

@@ -18,14 +18,17 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
+import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonNamingService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
+import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
@@ -48,11 +51,35 @@ public class PAMutationService {
 
     private final CommonNamingService commonNamingService = new CommonNamingService();
 
+    private final CommonCreationService commonCreationService = new CommonCreationService();
+
     private final CommonDeletionService deletionService = new CommonDeletionService();
 
     private final ArcadiaLibraryServices arcadiaLibraryServices = new ArcadiaLibraryServices();
 
     private final MetamodelMutationElementService metamodelMutationElementService = new MetamodelMutationElementService();
+
+    /**
+     * Creates a physical function and inherits its parent's allocation when available. Returns null without mutation for an invalid context.
+     */
+    public ActionUsage createPhysicalFunctionPA(Element parent) {
+        if (!this.paQueryService.canCreatePhysicalFunction(parent)) {
+            return null;
+        }
+        Optional<PartUsage> component;
+        if (parent instanceof ActionUsage function && this.commonQueryService.isFunction(function)) {
+            component = this.paQueryService.getPhysicalFunctionAllocatingComponent(function);
+        } else {
+            component = Optional.of((PartUsage) parent);
+        }
+
+        var function = commonCreationService.createFunction(parent);
+        if (function != null) {
+            component.ifPresent(allocatingComponent -> new CommonUpdateService()
+                    .setPerformAction(allocatingComponent, function));
+        }
+        return function;
+    }
 
     /**
      * Creates a Node Physical Component in the selected component or in the physical system.

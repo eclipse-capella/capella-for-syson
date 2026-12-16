@@ -14,16 +14,20 @@ package org.eclipse.capella.model.services.physical.architecture;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.TypeQueryService;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
+import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.SysmlPackage;
 
 /**
  * Physical Architecture (PA) related query service. It is important to note that this service must retain its empty constructor and should not have constructors with parameters.
@@ -35,6 +39,44 @@ public class PAQueryService {
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
     private final ModelQueryAQLService modelQueryService = new ModelQueryAQLService();
+
+    private final TypeQueryService typeQueryService = new TypeQueryService();
+
+    /**
+     * Checks allocation eligibility for the PAB function increment, excluding the root system.
+     */
+    public boolean canAllocatePhysicalFunction(Element component) {
+        return this.getPhysicalStructurePackage(component)
+                .filter(structure -> EcoreUtil.isAncestor(structure, component))
+                .filter(structure -> this.commonQueryService.isBehaviorComponent(component) || this.isNodePhysicalActor(component))
+                .isPresent();
+    }
+
+    /**
+     * Returns the unique allocating component of a physical function, if eligible for PAB.
+     */
+    public Optional<PartUsage> getPhysicalFunctionAllocatingComponent(ActionUsage function) {
+        if (!this.commonQueryService.isFunction(function)) {
+            return Optional.empty();
+        }
+        var components = Stream.of(CommonQueryService.ARCADIA_COMPONENT, CommonQueryService.ARCADIA_NODE_COMPONENT, CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT)
+                .flatMap(type -> this.typeQueryService.getElements(function, SysmlPackage.eINSTANCE.getPartUsage(), CommonQueryService.ARCADIA_PREFIX + type).stream())
+                .filter(PartUsage.class::isInstance)
+                .map(PartUsage.class::cast)
+                .filter(component -> this.commonQueryService.getAllocatedFunctions(component).contains(function))
+                .toList();
+        return Optional.of(components)
+                .filter(allocators -> allocators.size() == 1)
+                .map(List::getFirst)
+                .filter(this::canAllocatePhysicalFunction);
+    }
+
+    /**
+     * Checks creation from an eligible component or a physical function, independently of its allocation.
+     */
+    public boolean canCreatePhysicalFunction(Element parent) {
+        return this.commonQueryService.isFunction(parent) || this.canAllocatePhysicalFunction(parent);
+    }
 
     /**
      * Returns the Structure package directly owned by the physical architecture containing the context.

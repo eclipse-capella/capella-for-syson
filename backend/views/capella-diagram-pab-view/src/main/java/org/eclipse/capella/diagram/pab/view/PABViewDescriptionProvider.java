@@ -57,6 +57,9 @@ public class PABViewDescriptionProvider implements IDiagramViewDescriptionProvid
         palette.getColors().add(this.createFixedColor("ACTOR_BORDER_COLOR", "#4a4a97"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.BEHAVIOR_BACKGROUND_COLOR, "#c3e6ff"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.BEHAVIOR_BORDER_COLOR, "#4a4a97"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.FUNCTION_BACKGROUND_COLOR, "#c5ffa6"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.FUNCTION_BORDER_COLOR, "#095c2e"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.FUNCTION_LABEL_COLOR, "#095c2e"));
         return palette;
     }
 

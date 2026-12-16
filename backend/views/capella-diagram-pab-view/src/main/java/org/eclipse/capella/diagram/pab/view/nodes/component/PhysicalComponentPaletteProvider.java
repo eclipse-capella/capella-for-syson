@@ -23,6 +23,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentTool
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolSectionProvider;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
+import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -57,6 +58,7 @@ public class PhysicalComponentPaletteProvider {
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build()).build())
                 .quickAccessTools(new NodeDeleteFromDiagramToolProvider().getDeleteFromDiagramTool())
                 .nodeTools(creationTool, actorTool,
+                        new FunctionToolProvider().createNewFunctionNodeTool(cache),
                         new BehaviorComponentToolProvider().createDirectNewBehaviorComponentTool(cache),
                         new BehaviorComponentToolProvider().createDirectDeployBehaviorComponentTool(cache))
                 .toolSections(new BehaviorComponentToolSectionProvider().createNodeToolSection(cache), this.createRelatedElementsToolSection())
