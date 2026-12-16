@@ -94,8 +94,7 @@ public class DiagramRepresentationDropService {
 
     public Element dropFunctionFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.commonQueryService.isFunction(droppedElement)
-                && this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isEmpty()) {
+        if (this.commonQueryService.isFunction(droppedElement)) {
             ActionUsage function = (ActionUsage) droppedElement;
             if (this.objectSearchService.getObject(editingContext, diagramContext.diagram().getTargetObjectId())
                     .filter(ActionUsage.class::isInstance)
@@ -103,6 +102,8 @@ public class DiagramRepresentationDropService {
                     .isPresent()) {
                 // Handle diagrams on a function in a particular way (e.g. OAIB)
                 this.createFunctionViewUnderDisplayedParent(function, selectedNode, editingContext, diagramContext, convertedNodes);
+            } else if (this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isPresent()) {
+                return droppedElement;
             } else if (selectedNode == null) {
                 // We are dropping on the diagram, reveal the function in its parent function or allocating component if it exists.
                 if (this.findView(function, diagramContext).isEmpty()) {
