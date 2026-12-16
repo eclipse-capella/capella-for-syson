@@ -63,6 +63,8 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
             FunctionPaletteProvider functionPaletteProvider = new FunctionPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(functionPaletteProvider.createNodePalette(nodeDescription, cache));
             nodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));
+            cache.getNodeDescription(FunctionPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
+                    .ifPresent(nodeDescription.getReusedBorderNodeDescriptions()::add);
         });
     }
 

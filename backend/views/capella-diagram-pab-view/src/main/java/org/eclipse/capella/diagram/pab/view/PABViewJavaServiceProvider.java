@@ -21,6 +21,7 @@ import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.services.physical.architecture.PARepresentationQueryService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
+import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.View;
@@ -41,6 +42,7 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
     public List<Class<?>> getServiceClasses(View view) {
         if (view.getDescriptions().stream().anyMatch(description -> PABViewDiagramDescriptionProvider.DESCRIPTION_NAME.equals(description.getName()))) {
             return List.of(CommonQueryService.class,
+                    CommonCreationService.class,
                     CommonDeletionService.class,
                     DiagramMutationExposeService.class,
                     DiagramMutationLabelService.class,

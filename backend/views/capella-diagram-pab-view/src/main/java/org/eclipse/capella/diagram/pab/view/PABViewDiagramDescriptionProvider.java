@@ -18,6 +18,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.behavior.DeployedBehaviorCompo
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionPortNodeDescriptionProvider;
 import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -63,6 +64,8 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
         var behaviorProvider = new BehaviorComponentNodeDescriptionProvider(colorProvider);
         var deployedProvider = new DeployedBehaviorComponentNodeDescriptionProvider(colorProvider);
         var functionProvider = new FunctionNodeDescriptionProvider(colorProvider);
+        var functionPortProvider = new FunctionPortNodeDescriptionProvider(colorProvider);
+        cache.put(functionPortProvider.create());
         cache.put(functionProvider.create());
         cache.put(componentProvider.create());
         cache.put(behaviorProvider.create());
@@ -71,6 +74,7 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
         behaviorProvider.link(diagramDescription, cache);
         deployedProvider.link(diagramDescription, cache);
         functionProvider.link(diagramDescription, cache);
+        functionPortProvider.link(diagramDescription, cache);
         diagramDescription.setPalette(new PABDiagramPaletteProvider().createDiagramPalette(cache));
         return diagramDescription;
     }
