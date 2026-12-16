@@ -10,7 +10,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.eclipse.capella.model.services.system.analysis;
+package org.eclipse.capella.common.view.diagram.services;
 
 import java.util.Map;
 import java.util.Objects;
@@ -40,10 +40,14 @@ import org.springframework.stereotype.Service;
 /**
  * Services related to SAB drop tools.
  *
+ * @technical-debt This service should be removed as part of #552
+ *
  * @author mbats
  */
 @Service
 public class SARepresentationDropServices {
+
+    private final DiagramRepresentationDropService diagramRepresentationDropService;
 
     private final DiagramMutationElementService diagramMutationElementService;
 
@@ -51,25 +55,23 @@ public class SARepresentationDropServices {
 
     private final CommonQueryService commonQueryService;
 
-    private final SAMutationService saMutationService;
-
     private final ISysMLMoveElementService moveService;
 
-    private final IObjectSearchService objectSearchService;
-
     public SARepresentationDropServices(ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService,
-            DiagramMutationExposeService diagramMutationExposeService, IObjectSearchService objectSearchService) {
+            DiagramMutationExposeService diagramMutationExposeService, IObjectSearchService objectSearchService, DiagramRepresentationDropService diagramRepresentationDropService) {
+        this.diagramRepresentationDropService = Objects.requireNonNull(diagramRepresentationDropService);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.diagramMutationExposeService = Objects.requireNonNull(diagramMutationExposeService);
         this.commonQueryService = new CommonQueryService();
-        this.saMutationService = new SAMutationService();
         this.moveService = moveService;
-        this.objectSearchService = Objects.requireNonNull(objectSearchService);
+        Objects.requireNonNull(objectSearchService);
     }
 
     public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (droppedElement instanceof PartUsage partUsage && this.isDroppableComponent(partUsage)) {
+        if (this.commonQueryService.isFunction(droppedElement)) {
+            this.diagramRepresentationDropService.dropFunctionFromExplorer(droppedElement, selectedNode, editingContext, diagramContext, convertedNodes);
+        } else if (droppedElement instanceof PartUsage partUsage && this.isDroppableComponent(partUsage)) {
             this.revealNode(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
         } else if (droppedElement instanceof FlowUsage flowUsage) {
             this.dropFunctionalExchange(flowUsage, editingContext, diagramContext, selectedNode, convertedNodes);
@@ -77,43 +79,25 @@ public class SARepresentationDropServices {
             this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
         } else if (droppedElement instanceof ActionUsage actionUsage && this.commonQueryService.isFunctionalChain(actionUsage)) {
             this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
-        } else if (droppedElement instanceof ActionUsage actionUsage) {
-            this.dropFunction(actionUsage, editingContext, diagramContext, convertedNodes);
         }
         return droppedElement;
     }
 
     public Element dropIntoComponentFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.moveService != null && droppedElement instanceof PartUsage droppedComponent && targetElement instanceof PartUsage targetComponent
+        if (this.commonQueryService.isFunction(droppedElement)) {
+            if (this.commonQueryService.isFunction(targetElement)) {
+                this.diagramRepresentationDropService.dropFunctionIntoFunctionFromDiagram(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
+            } else {
+                this.diagramRepresentationDropService.dropFunctionIntoComponentFromDiagram(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
+            }
+        } else if (this.moveService != null && droppedElement instanceof PartUsage droppedComponent && targetElement instanceof PartUsage targetComponent
                 && this.canReparentComponent(droppedComponent, targetComponent)) {
             this.moveService.moveSemanticElement(droppedElement, targetElement);
             this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode, convertedNodes);
             diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
-        } else if (droppedElement instanceof ActionUsage droppedFunction && targetElement instanceof PartUsage targetComponent && this.canAllocateFunction(droppedFunction, targetComponent)) {
-            this.getPreviousParentContainer(droppedNode, editingContext, diagramContext)
-                    .ifPresent(previousParentContainer -> {
-                        this.saMutationService.moveFunctionToComponent(droppedFunction, previousParentContainer, targetComponent);
-                        this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode, convertedNodes);
-                        diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
-                    });
-        } else if (this.moveService != null && droppedElement instanceof ActionUsage droppedFunction && targetElement instanceof ActionUsage targetFunction
-                && this.canReparentFunction(droppedFunction, targetFunction)) {
-            this.moveService.moveSemanticElement(droppedFunction, targetFunction);
-            this.commonQueryService.getAllocatingComponent(targetFunction)
-                    .ifPresent(component -> this.saMutationService.moveFunctionToComponent(droppedFunction, component, component));
-            this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode, convertedNodes);
-            diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
         }
         return droppedElement;
-    }
-
-    private Optional<Object> getPreviousParentContainer(Node droppedNode, IEditingContext editingContext, DiagramContext diagramContext) {
-        var parent = new NodeFinder(diagramContext.diagram()).getParent(droppedNode);
-        if (parent instanceof Node parentNode) {
-            return this.objectSearchService.getObject(editingContext, parentNode.getTargetObjectId());
-        }
-        return Optional.empty();
     }
 
     private boolean canReparentComponent(PartUsage droppedComponent, PartUsage targetComponent) {
@@ -122,21 +106,6 @@ public class SARepresentationDropServices {
         return this.commonQueryService.isComponentActor(droppedComponent)
                 && isValidContainer
                 && !this.isSameOrDescendant(targetComponent, droppedComponent);
-    }
-
-    private boolean canAllocateFunction(ActionUsage droppedFunction, PartUsage targetComponent) {
-        return !this.commonQueryService.isFunctionalChain(droppedFunction)
-                && this.isFunctionAllocationTarget(targetComponent);
-    }
-
-    private boolean isFunctionAllocationTarget(PartUsage targetComponent) {
-        return this.commonQueryService.isRootSystem(targetComponent)
-                || this.commonQueryService.isComponentActor(targetComponent);
-    }
-
-    private boolean canReparentFunction(ActionUsage droppedFunction, ActionUsage targetFunction) {
-        return !this.commonQueryService.isFunctionalChain(droppedFunction) && !this.commonQueryService.isFunctionalChain(targetFunction)
-                && !this.isSameOrDescendant(targetFunction, droppedFunction);
     }
 
     private boolean isSameOrDescendant(Element candidate, Element ancestor) {
@@ -153,13 +122,6 @@ public class SARepresentationDropServices {
     private boolean isDroppableComponent(PartUsage partUsage) {
         return this.commonQueryService.isComponent(partUsage)
                 && (this.commonQueryService.isComponentActor(partUsage));
-    }
-
-    private void dropFunction(ActionUsage actionUsage, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        this.commonQueryService.getAllocatingComponent(actionUsage)
-                .flatMap(component -> this.revealNode(component, diagramContext.getDiagram(), editingContext, diagramContext, convertedNodes))
-                .ifPresent(componentNode -> this.diagramMutationElementService.createView(actionUsage, editingContext, diagramContext, componentNode, convertedNodes));
     }
 
     private void dropFunctionalExchange(FlowUsage flowUsage, IEditingContext editingContext, DiagramContext diagramContext, Object selectedNode,

@@ -14,9 +14,9 @@ package org.eclipse.capella.diagram.sab.view;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.model.services.system.analysis.SAMutationService;
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
-import org.eclipse.capella.model.services.system.analysis.SARepresentationDropServices;
 import org.eclipse.capella.model.services.system.analysis.SARepresentationMutationService;
 import org.eclipse.capella.model.services.system.analysis.SARepresentationQueryService;
 import org.eclipse.capella.model.services.system.analysis.SARepresentationReconnectToolServices;

@@ -11,7 +11,7 @@
  *     Obeo - initial API and implementation
  *     DB Netz AG - implementation
  *******************************************************************************/
-package org.eclipse.capella.model.services.logical.architecture;
+package org.eclipse.capella.common.view.diagram.services;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,9 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonViewCreationRequestSubtreeService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -35,7 +33,6 @@ import org.eclipse.sirius.components.diagrams.ViewDeletionRequest;
 import org.eclipse.sirius.components.diagrams.description.NodeDescription;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.services.api.ISysMLMoveElementService;
-import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
@@ -44,13 +41,15 @@ import org.eclipse.syson.util.NodeFinder;
 /**
  * Services related to the drop tools.
  *
+ * @technical-debt This service should be removed as part of #552
+ *
  * @author fbarbin
  */
 public class LARepresentationDropServices {
 
-    private final DiagramMutationElementService diagramMutationElementService;
+    private final DiagramRepresentationDropService diagramRepresentationDropService;
 
-    private final IObjectSearchService objectSearchService;
+    private final DiagramMutationElementService diagramMutationElementService;
 
     private final IIdentityService identityService;
 
@@ -58,34 +57,33 @@ public class LARepresentationDropServices {
 
     private final CommonQueryService commonQueryService;
 
-    private final CommonDeletionService commonDeletionService;
-
-    private final CommonUpdateService commonUpdateService;
-
     private final CommonViewCreationRequestSubtreeService commonViewCreationRequestSubtreeService;
 
     public LARepresentationDropServices(IObjectSearchService objectSearchService, IIdentityService identityService, ISysMLMoveElementService moveService,
-            DiagramMutationElementService diagramMutationElementService) {
+            DiagramMutationElementService diagramMutationElementService, DiagramRepresentationDropService diagramRepresentationDropService) {
+        this.diagramRepresentationDropService = Objects.requireNonNull(diagramRepresentationDropService);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
-        this.objectSearchService = Objects.requireNonNull(objectSearchService);
         this.identityService = Objects.requireNonNull(identityService);
         this.moveService = Objects.requireNonNull(moveService);
         this.commonQueryService = new CommonQueryService();
-        this.commonDeletionService = new CommonDeletionService();
-        this.commonUpdateService = new CommonUpdateService();
         this.commonViewCreationRequestSubtreeService = new CommonViewCreationRequestSubtreeService();
     }
 
     public Element dropIntoComponentFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.commonQueryService.isComponent(targetElement)) {
-            if (this.commonQueryService.isFunction(droppedElement)) {
-                this.droppedFunctionIntoComponentCase(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
-            } else if (this.commonQueryService.isComponent(droppedElement)) {
+        if (this.commonQueryService.isFunction(droppedElement)) {
+            this.diagramRepresentationDropService.dropFunctionIntoComponentFromDiagram(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
+        } else if (this.commonQueryService.isComponent(targetElement)) {
+            if (this.commonQueryService.isComponent(droppedElement)) {
                 this.droppedComponentIntoComponentCase(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
             }
         }
         return droppedElement;
+    }
+
+    public Element dropIntoFunctionFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext,
+            DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        return this.diagramRepresentationDropService.dropFunctionIntoFunctionFromDiagram(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
     }
 
     public Element dropIntoDiagram(Element droppedElement, Node droppedNode, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
@@ -102,39 +100,23 @@ public class LARepresentationDropServices {
         return droppedElement;
     }
 
-    public Element dropIntoFunctionFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.commonQueryService.isFunction(targetElement)) {
-            if (this.commonQueryService.isFunction(droppedElement)) {
-                this.droppedFunctionIntoFunctionCase(droppedElement, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
-            }
-        }
-        return droppedElement;
-    }
-
     public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        boolean droppedInsideContainer = this.isDroppedInsideContainer(droppedElement, selectedNode);
-        boolean preventedCreation = this.commonQueryService.isComponent(droppedElement)
-                && (this.isAlreadyContainedInParentNode(droppedElement, diagramContext)
-                        || (this.isContainerRepresentedInDiagram(droppedElement, diagramContext) && !droppedInsideContainer));
-        if (!preventedCreation) {
-            var parentViewCreationRequest = this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
-            if (droppedElement instanceof PartUsage droppedComponent) {
-                this.moveExistingSubComponentViewsUnderParent(droppedComponent, parentViewCreationRequest, editingContext, diagramContext, convertedNodes);
+        if (this.commonQueryService.isFunction(droppedElement)) {
+            this.diagramRepresentationDropService.dropFunctionFromExplorer(droppedElement, selectedNode, editingContext, diagramContext, convertedNodes);
+        } else {
+            boolean droppedInsideContainer = this.isDroppedInsideContainer(droppedElement, selectedNode);
+            boolean preventedCreation = this.commonQueryService.isComponent(droppedElement)
+                    && (this.isAlreadyContainedInParentNode(droppedElement, diagramContext)
+                            || (this.isContainerRepresentedInDiagram(droppedElement, diagramContext) && !droppedInsideContainer));
+            if (!preventedCreation) {
+                var parentViewCreationRequest = this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
+                if (droppedElement instanceof PartUsage droppedComponent) {
+                    this.moveExistingSubComponentViewsUnderParent(droppedComponent, parentViewCreationRequest, editingContext, diagramContext, convertedNodes);
+                }
             }
         }
         return droppedElement;
-
-    }
-
-    private void droppedFunctionIntoFunctionCase(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        this.moveService.moveSemanticElement(droppedElement, targetElement);
-        this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode,
-                convertedNodes);
-        this.getPreviousParentContainer(droppedNode, editingContext, diagramContext)
-                .ifPresent(previousContainer -> this.handlePreviousFunctionContainer(previousContainer, droppedElement));
     }
 
     private void droppedComponentIntoComponentCase(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
@@ -143,36 +125,6 @@ public class LARepresentationDropServices {
         this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode,
                 convertedNodes);
         diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
-    }
-
-    private void droppedFunctionIntoComponentCase(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        this.commonUpdateService.setPerformAction(targetElement, (ActionUsage) droppedElement);
-        this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode, convertedNodes);
-        // A Function dropped into a container needs to be moved in the functions package.
-        Optional<Package> optionalFunctionsPackage = this.commonQueryService.getFunctionsPackage(targetElement);
-        if (optionalFunctionsPackage.isPresent()) {
-            this.moveService.moveSemanticElement(droppedElement, optionalFunctionsPackage.get());
-            this.getPreviousParentContainer(droppedNode, editingContext, diagramContext)
-                    .ifPresent(previousContainer -> this.handlePreviousFunctionContainer(previousContainer, droppedElement));
-        }
-
-    }
-
-    private Optional<Object> getPreviousParentContainer(Node droppedNode, IEditingContext editingContext, DiagramContext diagramContext) {
-        var parent = new NodeFinder(diagramContext.diagram()).getParent(droppedNode);
-        if (parent instanceof Node parentNode) {
-            return this.objectSearchService.getObject(editingContext, parentNode.getTargetObjectId());
-        }
-        return Optional.empty();
-    }
-
-    private void handlePreviousFunctionContainer(Object formerContainer, Element droppedElement) {
-        if (formerContainer instanceof PartUsage partUsage) {
-            if (this.commonQueryService.isComponent(partUsage)) {
-                this.commonDeletionService.deletePerformedActionUsage(partUsage, (ActionUsage) droppedElement);
-            }
-        }
     }
 
     private boolean isAlreadyContainedInParentNode(Element droppedElement, DiagramContext diagramContext) {
