@@ -322,6 +322,8 @@ public class CapellaProjectData {
 
         public static final String SEND_DATA_FUNCTION_ID = "1d1f4487-dc3a-4132-b788-23dfcb89c522";
 
+        public static final String RECEIVE_DATA_FUNCTION_ID = "ca1f9423-bb63-4788-bfa5-e5d86d1f4656";
+
         public static final String STRUCTURE_PAC_ID = "2c0356db-7873-4418-9695-25d464cad4f8";
 
         public static final String STRUCTURE_PAC_ID_2 = "a00fc07c-bc6e-499b-ac3d-f2598ab505f0";

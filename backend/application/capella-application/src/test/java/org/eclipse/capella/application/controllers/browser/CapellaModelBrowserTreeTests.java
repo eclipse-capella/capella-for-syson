@@ -115,13 +115,14 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
     @DisplayName("Given a component, when opening its allocated functions browser, then only functions from the same perspective are selectable")
     @GivenCapellaServer
     public void openingReferenceBrowserOnSamePerspectiveReference() {
-        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID, "Allocated Functions",
+        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_2, "Allocated Functions",
                 List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID,
                         CapellaProjectData.SemanticIds.OPERATIONAL_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID,
                         CapellaProjectData.SemanticIds.SYSTEM_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_2,
                         CapellaProjectData.SemanticIds.LOGICAL_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_3,
                         CapellaProjectData.SemanticIds.PHYSICAL_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_4,
-                        CapellaProjectData.SemanticIds.EPBS_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_5));
+                        CapellaProjectData.SemanticIds.EPBS_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_5,
+                        CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_3));
         var subscription = this.modelBrowserEventSubscriptionRunner.run(input);
         assertThat(subscription.errors()).isEmpty();
 
@@ -130,7 +131,9 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
                     CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2,
                     CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_3,
                     CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_4,
-                    CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_5);
+                    CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_5,
+                    CapellaProjectData.SemanticIds.SEND_DATA_FUNCTION_ID,
+                    CapellaProjectData.SemanticIds.RECEIVE_DATA_FUNCTION_ID);
             // All the functions are visible in the tree.
             assertThat(functionIds).allSatisfy(id -> assertThat(this.treeQueryService.findTreeItem(tree, id)).isPresent());
 
@@ -140,7 +143,7 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
 
             assertThat(selectableItems)
                     .extracting(TreeItem::getId)
-                    .containsExactly(CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2);
+                    .containsExactly(CapellaProjectData.SemanticIds.SEND_DATA_FUNCTION_ID, CapellaProjectData.SemanticIds.RECEIVE_DATA_FUNCTION_ID);
         });
 
         StepVerifier.create(subscription.flux())
@@ -155,18 +158,19 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
     public void openingReferenceBrowserShouldNotAllowSelectingAllocatedFunctions() {
         // This initialization should be removed once we have a proper test model (see #348)
         var allocate = new ExecuteEditingContextFunctionInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, (editingContext, functionInput) -> {
-            var component = (PartUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.SYSTEM_PAR_ID).orElseThrow();
-            var function = (ActionUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2).orElseThrow();
+            var component = (PartUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_2).orElseThrow();
+            var function = (ActionUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.SEND_DATA_FUNCTION_ID).orElseThrow();
             new CommonUpdateService().setPerformAction(component, function);
             return new SuccessPayload(functionInput.id());
         });
         assertThat(this.executeEditingContextFunctionRunner.execute(allocate).block(Duration.ofSeconds(10))).isInstanceOf(SuccessPayload.class);
-        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID, "Allocated Functions",
+        var input = this.getModelBrowserInputFromOwnerAndReferenceWidgetLabel("reference", CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_2, "Allocated Functions",
                 List.of(CapellaProjectData.CAPELLA_DOCUMENT_ID, CapellaProjectData.SemanticIds.CAPELLA_MODEL_OCC_ID,
-                        CapellaProjectData.SemanticIds.SYSTEM_ANALYSIS_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_2));
+                        CapellaProjectData.SemanticIds.LOGICAL_ARCHITECTURE_PAC_ID, CapellaProjectData.SemanticIds.FUNCTIONS_PAC_ID_3,
+                        CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_3));
 
         Consumer<Object> initialTreeConsumer = assertRefreshedTreeThat(tree -> {
-            var function = this.treeQueryService.findTreeItem(tree, CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2);
+            var function = this.treeQueryService.findTreeItem(tree, CapellaProjectData.SemanticIds.SEND_DATA_FUNCTION_ID);
             assertThat(function).isPresent()
                     .get()
                     .satisfies(item -> assertThat(item.isSelectable()).isFalse());

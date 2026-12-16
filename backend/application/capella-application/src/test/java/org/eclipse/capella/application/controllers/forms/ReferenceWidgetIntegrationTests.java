@@ -73,7 +73,7 @@ public class ReferenceWidgetIntegrationTests extends AbstractIntegrationTests {
     @DisplayName("Given a reference widget owned by a component, when querying its value options, then only the values from the same perspective are returned")
     @GivenCapellaServer
     public void getValueOptionsOnComponent() {
-        var representationId = this.representationIdBuilder.buildDetailsRepresentationId(List.of(CapellaProjectData.SemanticIds.SYSTEM_PAR_ID));
+        var representationId = this.representationIdBuilder.buildDetailsRepresentationId(List.of(CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_2));
         var input = new DetailsEventInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, representationId);
         var subscription = this.detailsEventSubscriptionRunner.run(input);
         assertThat(subscription.errors()).isEmpty();
@@ -101,7 +101,7 @@ public class ReferenceWidgetIntegrationTests extends AbstractIntegrationTests {
             assertThat(result.errors()).isEmpty();
 
             List<String> optionIds = JsonPath.read(result.data(), "$.data.viewer.editingContext.representation.description.referenceValueOptions[*].id");
-            assertThat(optionIds).containsExactly(CapellaProjectData.SemanticIds.ROOT_FUNCTION_ACT_ID_2);
+            assertThat(optionIds).containsExactly(CapellaProjectData.SemanticIds.SEND_DATA_FUNCTION_ID, CapellaProjectData.SemanticIds.RECEIVE_DATA_FUNCTION_ID);
         };
 
         StepVerifier.create(flux)
