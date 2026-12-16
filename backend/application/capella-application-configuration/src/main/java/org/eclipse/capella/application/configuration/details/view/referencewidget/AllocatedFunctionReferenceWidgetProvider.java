@@ -75,10 +75,12 @@ public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferen
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof Element element) {
+            var rootFunction = this.commonQueryService.getFunctionsPackage(element).flatMap(this.commonQueryService::getRootFunction);
             return this.commonQueryService.getArcadiaPerspective(element).stream()
                     .flatMap(perspective -> this.commonQueryService.getFunctions(element).stream()
                             .filter(function -> this.commonQueryService.getAllocatingComponent(function).isEmpty())
-                            .filter(function -> this.commonQueryService.isInPerspective(function, perspective)))
+                            .filter(function -> this.commonQueryService.isInPerspective(function, perspective))
+                            .filter(function -> rootFunction.isPresent() && rootFunction.get() != function))
                     .toList();
         }
         return List.of();

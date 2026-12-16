@@ -160,7 +160,7 @@ public class CapellaReferenceWidgetTests {
     }
 
     @Test
-    public void getReferenceOptionsWhenAllocatingFunctionsShouldOnlyOfferUnallocatedFunctionsFromTheSamePerspective() {
+    public void getReferenceOptionsWhenAllocatingFunctionsShouldOnlyOfferNonRootUnallocatedFunctionsFromTheSamePerspective() {
         var provider = new AllocatedFunctionReferenceWidgetProvider();
         var description = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         var creation = new CommonCreationService();
@@ -177,7 +177,7 @@ public class CapellaReferenceWidgetTests {
             var variables = new VariableManager();
             variables.put(RepresentationVariables.SELF.name(), component);
 
-            assertThat(provider.getReferenceOptions(description, this.interpreter, variables)).isEqualTo(List.of(rootFunction, unallocated));
+            assertThat(provider.getReferenceOptions(description, this.interpreter, variables)).isEqualTo(List.of(unallocated));
         });
     }
 
