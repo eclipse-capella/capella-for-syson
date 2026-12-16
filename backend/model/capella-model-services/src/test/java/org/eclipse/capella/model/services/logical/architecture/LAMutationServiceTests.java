@@ -121,8 +121,10 @@ public class LAMutationServiceTests extends AbstractSemanticTests {
     @Test
     public void updatePayloadShouldReplaceExistingPayload() {
         var perspective = this.capellaModel.getLogicalArchitecturePerspective();
-        var function = perspective.getFunctionsPackage().getRootFunction().getElement();
-        var functionalExchange = this.commonCreationService.createFunctionalExchange(function, this.commonCreationService.createFunction(function));
+        var root = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var source = this.commonCreationService.createFunction(root);
+        var target = this.commonCreationService.createFunction(root);
+        var functionalExchange = this.commonCreationService.createFunctionalExchange(source, target);
         var exchangeItem1 = this.commonCreationService.createNewExchangeItem(perspective.getInterfacesPackage().getElement());
         var exchangeItem2 = this.commonCreationService.createNewExchangeItem(perspective.getInterfacesPackage().getElement());
         var exchangeItem3 = this.commonCreationService.createNewExchangeItem(perspective.getInterfacesPackage().getElement());
