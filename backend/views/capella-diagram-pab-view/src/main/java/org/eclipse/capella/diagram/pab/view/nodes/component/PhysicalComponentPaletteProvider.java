@@ -19,6 +19,7 @@ import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorToolProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolSectionProvider;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
@@ -48,6 +49,9 @@ public class PhysicalComponentPaletteProvider {
         creationTool.setPreconditionExpression(ServiceMethod.of0(PAQueryService::canCreatePhysicalNodeComponent).aqlSelf());
         var actorTool = new PhysicalActorToolProvider().createNewPhysicalActorTool(cache);
         actorTool.setPreconditionExpression(ServiceMethod.of0(PAQueryService::canCreateNodePhysicalActor).aqlSelf());
+        var physicalPortTool = new ComponentPortToolProvider().createNewInOutComponentPortNodeTool(cache);
+        physicalPortTool.setName("Physical Ports");
+        physicalPortTool.setIconURLsExpression("/icons/full/obj16/PhysicalPort.svg");
         var viewBuilder = new ViewBuilders();
         return this.diagramBuilderHelper.newNodePalette()
                 .deleteTool(this.diagramBuilderHelper.newDeleteTool().name("Delete from Model")
@@ -58,6 +62,7 @@ public class PhysicalComponentPaletteProvider {
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build()).build())
                 .quickAccessTools(new NodeDeleteFromDiagramToolProvider().getDeleteFromDiagramTool())
                 .nodeTools(creationTool, actorTool,
+                        physicalPortTool,
                         new FunctionToolProvider().createNewFunctionNodeTool(cache),
                         new BehaviorComponentToolProvider().createDirectNewBehaviorComponentTool(cache),
                         new BehaviorComponentToolProvider().createDirectDeployBehaviorComponentTool(cache))

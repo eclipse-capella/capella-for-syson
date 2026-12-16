@@ -64,7 +64,6 @@ public class ComponentPortNodeDescriptionProvider extends AbstractNodeDescriptio
     @Override
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
-            diagramDescription.getNodeDescriptions().add(nodeDescription);
             ComponentPortPaletteProvider componentPortPaletteProvider = new ComponentPortPaletteProvider();
             nodeDescription.setPalette(componentPortPaletteProvider.createNodePalette(nodeDescription, cache));
         });
@@ -78,9 +77,21 @@ public class ComponentPortNodeDescriptionProvider extends AbstractNodeDescriptio
                 .build();
     }
 
+    private NodeStyleDescription createPhysicalPortNodeStyle() {
+        return this.diagramBuilderHelper.newRectangularNodeStyleDescription()
+                .borderRadius(0)
+                .background(this.colorProvider.getColor(PABViewConstants.PHYSICAL_PORT_BACKGROUND_COLOR))
+                .borderColor(this.colorProvider.getColor(PABViewConstants.COMPONENT_BORDER_COLOR))
+                .build();
+    }
+
     private List<ConditionalNodeStyle> createPortUsageConditionalNodeStyles() {
         var borderColor = this.colorProvider.getColor(PABViewConstants.COMPONENT_PORT_BORDER_COLOR);
         return List.of(
+                this.diagramBuilderHelper.newConditionalNodeStyle()
+                        .condition(ServiceMethod.of0(CommonQueryService::isNodeComponent).aql("self.owningUsage"))
+                        .style(this.createPhysicalPortNodeStyle())
+                        .build(),
                 this.diagramBuilderHelper.newConditionalNodeStyle()
                         .condition(ServiceMethod.of0(CommonQueryService::isInFeature).aqlSelf())
                         .style(this.imageNodeStyleDescriptionProvider.createImageNodeStyleDescription("images/feature_in.svg", borderColor, 1))

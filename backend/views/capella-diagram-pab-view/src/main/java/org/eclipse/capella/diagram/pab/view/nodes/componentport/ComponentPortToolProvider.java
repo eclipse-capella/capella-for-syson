@@ -13,7 +13,6 @@
 package org.eclipse.capella.diagram.pab.view.nodes.componentport;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -56,11 +55,11 @@ public class ComponentPortToolProvider {
     }
 
     private NodeTool createComponentPortTool(IViewDiagramElementFinder cache, String name, String icon, String expression) {
-        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool().name(name).iconURLsExpression(icon)
-                .preconditionExpression(ServiceMethod.of0(CommonQueryService::isBehaviorComponent).aqlSelf());
+        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement").name(name).iconURLsExpression(icon);
         cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(expression)
+                    .expression("aql:newElement")
                     .children(this.diagramBuilderHelper.newCreateView()
                             .containmentKind(NodeContainmentKind.BORDER_NODE)
                             .elementDescription(nodeDescription)
@@ -68,7 +67,11 @@ public class ComponentPortToolProvider {
                             .semanticElementExpression(AQLConstants.AQL_SELF)
                             .variableName(Node.SELECTED_NODE)
                             .build());
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(expression)
+                    .children(changeContextBuilder.build())
+                    .build());
         });
         return nodeToolBuilder.build();
     }
