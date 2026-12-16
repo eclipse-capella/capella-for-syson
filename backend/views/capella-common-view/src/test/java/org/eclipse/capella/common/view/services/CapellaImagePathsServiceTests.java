@@ -60,8 +60,9 @@ public class CapellaImagePathsServiceTests extends AbstractSemanticTests {
         new CommonUpdateService().setBooleanAttribute(humanActor, CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_COMPONENT,
                 CommonQueryService.ARCADIA_IS_HUMAN, true);
         var function = model.getFunctionsPackage().getRootFunction().getElement();
+        var sourceFunction = creationService.createFunction(function);
         var targetFunction = creationService.createFunction(function);
-        var output = creationService.createFunctionPort(function, FeatureDirectionKind.OUT);
+        var output = creationService.createFunctionPort(sourceFunction, FeatureDirectionKind.OUT);
         var input = creationService.createFunctionPort(targetFunction, FeatureDirectionKind.IN);
         var functionalExchange = creationService.createFunctionalExchange(output, input);
         var requirement = creationService.createRequirement(model.getRequirementsPackage().getElement());

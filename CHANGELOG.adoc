@@ -64,6 +64,7 @@ Involvement functions and their owning memberships are deleted when deleting the
 The _In Flow Ports_ and _Out Flow Ports_ categories are no longer displayed for Operational Activities.
 - https://github.com/eclipse-capella/capella-for-syson/issues/543[#543] [enh] Only allow same perspective FunctionalExchange reference for FunctionalChains
 - https://github.com/eclipse-capella/capella-for-syson/issues/530[#530] [fix] Prevent multiple allocations of functions and activities through the Details view.
+- https://github.com/eclipse-capella/capella-for-syson/issues/529[#529] [fix] Prevent creating or reconnecting a Functional Exchange that links a Function to itself, an ancestor or a descendant.
 
 === New Features
 

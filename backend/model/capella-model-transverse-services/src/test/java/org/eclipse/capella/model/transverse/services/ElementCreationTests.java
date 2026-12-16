@@ -506,32 +506,58 @@ public class ElementCreationTests extends AbstractSemanticTests {
     }
 
     @Test
-    public void createFunctionalExchangeWhenEndpointsAreTheSameFunctionShouldCreateExchangeAndPorts() {
-        ActionUsage rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
-        ActionUsage function1 = this.commonCreationService.createFunction(rootFunction);
-        FlowUsage functionalExchange = this.commonCreationService.createFunctionalExchange(function1, function1);
+    public void createFunctionalExchangeWhenEndpointsAreTheSameFunctionShouldLeaveModelUnchanged() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var function = this.commonCreationService.createFunction(root);
+        var contents = List.copyOf(function.getOwnedElement());
 
-        assertThat(functionalExchange).isNotNull();
-        var sourcePort = (ItemUsage) this.commonQueryService.getFunctionalExchangeSource(functionalExchange);
-        var targetPort = (ItemUsage) this.commonQueryService.getFunctionalExchangeTarget(functionalExchange);
-        assertThat(sourcePort.getDirection()).isEqualTo(FeatureDirectionKind.OUT);
-        assertThat(targetPort.getDirection()).isEqualTo(FeatureDirectionKind.IN);
-        assertThat(sourcePort).isNotEqualTo(targetPort);
-        assertThat(function1.getNestedItem()).containsExactlyInAnyOrder(sourcePort, targetPort);
+        assertThat(this.commonCreationService.createFunctionalExchange(function, function)).isNull();
+
+        assertThat(function.getOwnedElement()).containsExactlyElementsOf(contents);
     }
 
     @Test
-    public void createFunctionalExchangeWhenEndpointPortsBelongToSameFunctionShouldConnectProvidedPorts() {
-        ActionUsage rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
-        ActionUsage function1 = this.commonCreationService.createFunction(rootFunction);
-        ItemUsage port1 = this.commonCreationService.createFunctionPort(function1, FeatureDirectionKind.OUT);
-        ItemUsage port2 = this.commonCreationService.createFunctionPort(function1, FeatureDirectionKind.IN);
-        FlowUsage functionalExchange = this.commonCreationService.createFunctionalExchange(port1, port2);
+    public void createFunctionalExchangeWhenEndpointPortsBelongToSameFunctionShouldLeaveModelUnchanged() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var function = this.commonCreationService.createFunction(root);
+        var source = this.commonCreationService.createFunctionPort(function, FeatureDirectionKind.OUT);
+        var target = this.commonCreationService.createFunctionPort(function, FeatureDirectionKind.IN);
+        var contents = List.copyOf(function.getOwnedElement());
 
-        assertThat(functionalExchange).isNotNull();
-        assertThat(this.commonQueryService.getFunctionalExchangeSource(functionalExchange)).isEqualTo(port1);
-        assertThat(this.commonQueryService.getFunctionalExchangeTarget(functionalExchange)).isEqualTo(port2);
-        assertThat(function1.getNestedItem()).containsExactlyInAnyOrder(port1, port2);
+        assertThat(this.commonCreationService.createFunctionalExchange(source, target)).isNull();
+
+        assertThat(function.getOwnedElement()).containsExactlyElementsOf(contents);
+    }
+
+    @Test
+    public void createFunctionalExchangeBetweenParentAndChildFunctionsShouldLeaveModelUnchanged() {
+        var root = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var parent = this.commonCreationService.createFunction(root);
+        var child = this.commonCreationService.createFunction(parent);
+        var parentContents = List.copyOf(parent.getOwnedElement());
+        var childContents = List.copyOf(child.getOwnedElement());
+
+        assertThat(this.commonCreationService.createFunctionalExchange(child, parent)).isNull();
+        assertThat(this.commonCreationService.createFunctionalExchange(parent, child)).isNull();
+
+        assertThat(parent.getOwnedElement()).containsExactlyElementsOf(parentContents);
+        assertThat(child.getOwnedElement()).containsExactlyElementsOf(childContents);
+    }
+
+    @Test
+    public void createFunctionalExchangeBetweenGrandparentAndGrandchildFunctionsShouldLeaveModelUnchanged() {
+        var root = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var ancestor = this.commonCreationService.createFunction(root);
+        var parent = this.commonCreationService.createFunction(ancestor);
+        var child = this.commonCreationService.createFunction(parent);
+        var ancestorContents = List.copyOf(ancestor.getOwnedElement());
+        var childContents = List.copyOf(child.getOwnedElement());
+
+        assertThat(this.commonCreationService.createFunctionalExchange(child, ancestor)).isNull();
+        assertThat(this.commonCreationService.createFunctionalExchange(ancestor, child)).isNull();
+
+        assertThat(ancestor.getOwnedElement()).containsExactlyElementsOf(ancestorContents);
+        assertThat(child.getOwnedElement()).containsExactlyElementsOf(childContents);
     }
 
     @Test

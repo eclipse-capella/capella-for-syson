@@ -1184,10 +1184,17 @@ public class CommonQueryService {
     public boolean canCreateFunctionalExchange(Feature source, Feature target) {
         var sourceFunction = EMFUtils.getFirstAncestor(ActionUsage.class, source, this::isFunction);
         var targetFunction = EMFUtils.getFirstAncestor(ActionUsage.class, target, this::isFunction);
-        boolean validFunctions = sourceFunction.isPresent() && targetFunction.isPresent();
-        boolean validSource = !this.isFunctionPort(source) || this.isOutFeature(source);
-        boolean validTarget = !this.isFunctionPort(target) || this.isInFeature(target);
-        return validFunctions && validSource && validTarget;
+
+        boolean valid = false;
+        if (sourceFunction.isPresent() && targetFunction.isPresent()) {
+            boolean validSource = !this.isFunctionPort(source) || this.isOutFeature(source);
+            boolean validTarget = !this.isFunctionPort(target) || this.isInFeature(target);
+            boolean validHierarchy = !EcoreUtil.isAncestor(sourceFunction.get(), targetFunction.get())
+                    && !EcoreUtil.isAncestor(targetFunction.get(), sourceFunction.get());
+
+            valid = validSource && validTarget && validHierarchy;
+        }
+        return valid;
     }
 
     public boolean canCreateComponentExchange(Feature source, Feature target) {

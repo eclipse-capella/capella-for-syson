@@ -26,7 +26,6 @@ import org.eclipse.syson.sysml.Comment;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.EndFeatureMembership;
 import org.eclipse.syson.sysml.Feature;
-import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PortUsage;
@@ -94,17 +93,14 @@ public class TransverseRepresentationReconnectToolServices {
         return newTarget;
     }
 
-    private boolean isValidFunctionalExchangePort(FlowUsage functionalExchange, Feature port, boolean isSource) {
-        var expectedDirection = FeatureDirectionKind.IN;
-        Element otherPort = this.commonQueryService.getFunctionalExchangeSource(functionalExchange);
-        if (isSource) {
-            expectedDirection = FeatureDirectionKind.OUT;
-            otherPort = this.commonQueryService.getFunctionalExchangeTarget(functionalExchange);
-        }
+    private boolean isValidFunctionalExchangePort(FlowUsage functionalExchange, Feature newPort, boolean isSource) {
         boolean valid = false;
-        if (this.commonQueryService.isFunctionPort(port) && port.getDirection() == expectedDirection && otherPort != null) {
-            valid = this.commonQueryService.isFunction(port.getOwner()) && this.commonQueryService.isFunction(otherPort.getOwner())
-                    && !Objects.equals(port.getOwner(), otherPort.getOwner());
+        if (this.commonQueryService.isFunctionPort(newPort)) {
+            if (isSource && this.commonQueryService.getFunctionalExchangeTarget(functionalExchange) instanceof Feature target) {
+                valid = this.commonQueryService.canCreateFunctionalExchange(newPort, target);
+            } else if (!isSource && this.commonQueryService.getFunctionalExchangeSource(functionalExchange) instanceof Feature source) {
+                valid = this.commonQueryService.canCreateFunctionalExchange(source, newPort);
+            }
         }
         return valid;
     }
