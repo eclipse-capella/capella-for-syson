@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.sirius.components.collaborative.api.ChangeKind;
@@ -124,7 +124,7 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
 
     @Override
     public EClass getType() {
-        return SysmlPackage.eINSTANCE.getActionUsage();
+        return SysmlPackage.eINSTANCE.getItemUsage();
     }
 
     @Override

@@ -121,7 +121,7 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
 
     @Override
     public EClass getType() {
-        return SysmlPackage.eINSTANCE.getActionUsage();
+        return SysmlPackage.eINSTANCE.getFlowUsage();
     }
 
     @Override
