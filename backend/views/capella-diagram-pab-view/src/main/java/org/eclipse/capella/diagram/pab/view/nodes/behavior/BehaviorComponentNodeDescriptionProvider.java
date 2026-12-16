@@ -14,8 +14,9 @@
 package org.eclipse.capella.diagram.pab.view.nodes.behavior;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
-import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
+import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -35,10 +36,6 @@ public class BehaviorComponentNodeDescriptionProvider extends AbstractNodeDescri
 
     public static final String NODE_DESCRIPTION_NAME = "BehaviorComponentNodeDescription";
 
-    private static final String COMPONENT_DEFAULT_WIDTH = "180";
-
-    private static final String COMPONENT_DEFAULT_HEIGHT = "70";
-
     public BehaviorComponentNodeDescriptionProvider(IColorProvider colorProvider) {
         super(colorProvider);
     }
@@ -50,8 +47,6 @@ public class BehaviorComponentNodeDescriptionProvider extends AbstractNodeDescri
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getPartUsage()))
                 .semanticCandidatesExpression(ServiceMethod.of0(PABDiagramSemanticCandidatesService::getBehaviorComponentCandidates).aqlSelf())
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
-                .defaultWidthExpression(COMPONENT_DEFAULT_WIDTH)
-                .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
                 .insideLabel(new BehaviorComponentLabelProvider(this.colorProvider).createInsideLabelDescription())
@@ -66,6 +61,7 @@ public class BehaviorComponentNodeDescriptionProvider extends AbstractNodeDescri
             nodeDescription.getReusedChildNodeDescriptions().add(nodeDescription);
             cache.getNodeDescription(PhysicalComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             cache.getNodeDescription(DeployedBehaviorComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
+            cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             nodeDescription.setPalette(new BehaviorComponentPaletteProvider().createNodePalette(cache));
         });
     }

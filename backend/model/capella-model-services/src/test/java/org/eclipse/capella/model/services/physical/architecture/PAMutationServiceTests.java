@@ -17,6 +17,8 @@ import java.util.List;
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
+import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.junit.jupiter.api.Test;
@@ -137,5 +139,74 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
         assertThat(this.paMutationService.createNodePhysicalActorPA(system).getOwner()).isSameAs(system);
         var node = this.paMutationService.createNodePhysicalComponentPA(structure);
         assertThat(this.paMutationService.createNodePhysicalActorPA(node).getOwner()).isSameAs(node);
+    }
+    @Test
+    public void createPhysicalFunctionPAWhenContextIsBehaviorShouldStoreUnderRootAndAllocateDescendants() {
+        var perspective = this.capellaModel.getPhysicalArchitecturePerspective();
+        var component = this.paMutationService.createBehaviorPhysicalComponentPA(perspective.getStructurePackage().getElement());
+        var function = this.paMutationService.createPhysicalFunctionPA(component);
+        var child = this.paMutationService.createPhysicalFunctionPA(function);
+        var grandchild = this.paMutationService.createPhysicalFunctionPA(child);
+        assertThat(function.getOwner()).isSameAs(perspective.getFunctionsPackage().getRootFunction().getElement());
+        assertThat(function.getName()).startsWith("Function ");
+        assertThat(child.getOwner()).isSameAs(function);
+        assertThat(grandchild.getOwner()).isSameAs(child);
+        assertThat(new CommonQueryService().getAllocatedFunctions(component)).containsExactly(function, child, grandchild);
+    }
+
+    @Test
+    public void createPhysicalFunctionPAWhenContextIsDeployedBehaviorShouldAllocateBehaviorRatherThanHost() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var host = this.paMutationService.createNodePhysicalComponentPA(structure);
+        var behavior = this.paMutationService.createDeployedBehaviorPhysicalComponentPA(host);
+        var function = this.paMutationService.createPhysicalFunctionPA(behavior);
+        assertThat(new PAQueryService().getPhysicalFunctionAllocatingComponent(function)).contains(behavior);
+        assertThat(new CommonQueryService().getAllocatedFunctions(host)).isEmpty();
+    }
+
+    @Test
+    public void createPhysicalFunctionPAWhenContextIsActorShouldSupportHumanAndNonHuman() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var actor = this.paMutationService.createNodePhysicalActorPA(structure);
+        var function = this.paMutationService.createPhysicalFunctionPA(actor);
+        new CommonUpdateService().setBooleanAttribute(actor,
+                CommonQueryService.ARCADIA_PREFIX + "Component", "isHuman", true);
+        assertThat(new CommonQueryService().isComponentHumanActor(actor)).isTrue();
+        var humanFunction = this.paMutationService.createPhysicalFunctionPA(actor);
+        assertThat(new CommonQueryService().getAllocatedFunctions(actor)).containsExactly(function, humanFunction);
+    }
+
+    @Test
+    public void createPhysicalFunctionPAWhenContextIsInvalidShouldRejectWithoutMutation() {
+        var perspective = this.capellaModel.getPhysicalArchitecturePerspective();
+        var structure = perspective.getStructurePackage().getElement();
+        var node = this.paMutationService.createNodePhysicalComponentPA(structure);
+        var root = new CommonQueryService().getRootSystem(structure).orElseThrow();
+        var rootFunction = perspective.getFunctionsPackage().getRootFunction().getElement();
+        var before = List.copyOf(rootFunction.getOwnedRelationship());
+        assertThat(this.paMutationService.createPhysicalFunctionPA(node)).isNull();
+        assertThat(this.paMutationService.createPhysicalFunctionPA(root)).isNull();
+        assertThat(this.paMutationService.createPhysicalFunctionPA(structure)).isNull();
+        assertThat(rootFunction.getOwnedRelationship()).containsExactlyElementsOf(before);
+    }
+
+    @Test
+    public void createPhysicalFunctionPAWhenParentIsUnallocatedShouldCreateUnallocatedSubFunction() {
+        var parent = this.capellaModel.getPhysicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var child = this.paMutationService.createPhysicalFunctionPA(parent);
+        assertThat(child.getOwner()).isSameAs(parent);
+        assertThat(new PAQueryService().getPhysicalFunctionAllocatingComponent(child)).isEmpty();
+    }
+
+    @Test
+    public void createPhysicalFunctionPAWhenRootFunctionIsMissingShouldRejectWithoutMutation() {
+        var perspective = this.capellaModel.getPhysicalArchitecturePerspective();
+        var component = this.paMutationService.createBehaviorPhysicalComponentPA(perspective.getStructurePackage().getElement());
+        new CommonDeletionService().delete(perspective.getFunctionsPackage().getRootFunction().getElement());
+        var functions = perspective.getFunctionsPackage().getElement();
+        var before = List.copyOf(functions.getOwnedRelationship());
+        assertThat(this.paMutationService.createPhysicalFunctionPA(component)).isNull();
+        assertThat(functions.getOwnedRelationship()).containsExactlyElementsOf(before);
+        assertThat(new CommonQueryService().getAllocatedFunctions(component)).isEmpty();
     }
 }

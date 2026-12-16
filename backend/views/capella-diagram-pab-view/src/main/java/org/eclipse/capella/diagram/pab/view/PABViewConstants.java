@@ -38,6 +38,12 @@ public final class PABViewConstants {
 
     public static final String ACTOR_BORDER_COLOR = "ACTOR_BORDER_COLOR";
 
+    public static final String FUNCTION_BACKGROUND_COLOR = "FUNCTION_BACKGROUND_COLOR";
+
+    public static final String FUNCTION_BORDER_COLOR = "FUNCTION_BORDER_COLOR";
+
+    public static final String FUNCTION_LABEL_COLOR = "FUNCTION_LABEL_COLOR";
+
     private PABViewConstants() {
         // Prevent instantiation.
     }

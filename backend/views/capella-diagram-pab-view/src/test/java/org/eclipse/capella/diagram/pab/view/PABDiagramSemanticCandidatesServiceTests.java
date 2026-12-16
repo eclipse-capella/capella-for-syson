@@ -22,6 +22,9 @@ import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNode
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
+import org.eclipse.capella.model.transverse.services.CommonDeletionService;
+import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
@@ -93,6 +96,25 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var createView = (org.eclipse.sirius.components.view.diagram.CreateView) deployTool.getBody().getFirst().getChildren().getFirst().getChildren().getFirst();
         assertThat(createView.getElementDescription()).isSameAs(description);
         assertThat(createView.getParentViewExpression()).isEqualTo("aql:selectedNode");
+    }
+
+    @Test
+    public void getFunctionCandidatesWhenFunctionsAreNestedShouldRespectAllocationAndHierarchy() {
+        var mutations = new PAMutationService();
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var behavior = mutations.createBehaviorPhysicalComponentPA(structure);
+        var actor = mutations.createNodePhysicalActorPA(structure);
+        var function = mutations.createPhysicalFunctionPA(behavior);
+        var child = mutations.createPhysicalFunctionPA(function);
+        var grandchild = mutations.createPhysicalFunctionPA(child);
+        var separatelyAllocated = new CommonCreationService().createFunction(function);
+        new CommonDeletionService().deletePerformedActionUsage(behavior, separatelyAllocated);
+        new CommonUpdateService().setPerformAction(actor, separatelyAllocated);
+        var candidates = new PABDiagramSemanticCandidatesService();
+        assertThat(candidates.getFunctionCandidates(behavior)).containsExactly(function);
+        assertThat(candidates.getFunctionCandidates(function)).containsExactly(child);
+        assertThat(candidates.getFunctionCandidates(child)).containsExactly(grandchild);
+        assertThat(candidates.getFunctionCandidates(actor)).containsExactly(separatelyAllocated);
     }
 
 }

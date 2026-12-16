@@ -19,6 +19,7 @@ import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
+import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -48,7 +49,8 @@ public class BehaviorComponentPaletteProvider {
                         .initialDirectEditLabelExpression(ServiceMethod.<DiagramQueryLabelService, Element>of0(DiagramQueryLabelService::getDefaultInitialDirectEditLabel).aqlSelf())
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build()).build())
                 .quickAccessTools(new NodeDeleteFromDiagramToolProvider().getDeleteFromDiagramTool())
-                .nodeTools(new BehaviorComponentToolProvider().createDirectNewBehaviorComponentTool(cache),
+                .nodeTools(new FunctionToolProvider().createNewFunctionNodeTool(cache),
+                        new BehaviorComponentToolProvider().createDirectNewBehaviorComponentTool(cache),
                         new BehaviorComponentToolProvider().createDirectDeployBehaviorComponentTool(cache))
                 .toolSections(new BehaviorComponentToolSectionProvider().createNodeToolSection(cache), this.createRelatedElementsToolSection())
                 .build();
