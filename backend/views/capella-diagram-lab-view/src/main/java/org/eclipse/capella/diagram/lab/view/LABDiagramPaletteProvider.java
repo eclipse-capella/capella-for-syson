@@ -18,6 +18,7 @@ import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
+import org.eclipse.capella.common.view.diagram.services.LARepresentationDropServices;
 import org.eclipse.capella.diagram.lab.view.nodes.comment.CommentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.comment.CommentToolProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.component.ComponentNodeDescriptionProvider;
@@ -25,7 +26,6 @@ import org.eclipse.capella.diagram.lab.view.nodes.component.ComponentToolProvide
 import org.eclipse.capella.diagram.lab.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementToolProvider;
-import org.eclipse.capella.model.services.logical.architecture.LARepresentationDropServices;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;

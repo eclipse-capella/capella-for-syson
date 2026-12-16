@@ -10,7 +10,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.eclipse.capella.model.services.operational.analysis;
+package org.eclipse.capella.common.view.diagram.services;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaElementContentAdapter;
 import org.junit.jupiter.api.AfterEach;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
  *
  * @author Jerome Gout
  */
-public class CachedOARepresentationDropServicesTests extends OARepresentationDropServicesTests {
+public class CachedSARepresentationDropServicesTests extends SARepresentationDropServicesTests {
 
     private ArcadiaElementContentAdapter adapter;
 

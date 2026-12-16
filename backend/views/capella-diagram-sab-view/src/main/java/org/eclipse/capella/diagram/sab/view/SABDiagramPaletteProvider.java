@@ -14,10 +14,10 @@ package org.eclipse.capella.diagram.sab.view;
 
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
+import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.diagram.sab.view.nodes.actor.SystemActorToolProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.requirement.RequirementToolProvider;
-import org.eclipse.capella.model.services.system.analysis.SARepresentationDropServices;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;

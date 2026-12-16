@@ -14,13 +14,13 @@ package org.eclipse.capella.diagram.lab.view;
 
 import java.util.List;
 
+import org.eclipse.capella.common.view.diagram.services.LARepresentationDropServices;
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
 import org.eclipse.capella.diagram.lab.view.services.LABDiagramCreationService;
 import org.eclipse.capella.diagram.lab.view.services.LABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.lab.view.services.LABDiagramService;
 import org.eclipse.capella.model.services.logical.architecture.LAMutationService;
 import org.eclipse.capella.model.services.logical.architecture.LAQueryService;
-import org.eclipse.capella.model.services.logical.architecture.LARepresentationDropServices;
 import org.eclipse.capella.model.services.logical.architecture.LARepresentationMutationService;
 import org.eclipse.capella.model.services.logical.architecture.LARepresentationQueryService;
 import org.eclipse.capella.model.services.logical.architecture.LARepresentationReconnectToolServices;

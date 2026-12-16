@@ -14,10 +14,10 @@ package org.eclipse.capella.diagram.oaib.view;
 
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
+import org.eclipse.capella.common.view.diagram.services.OARepresentationDropServices;
 import org.eclipse.capella.diagram.oaib.view.nodes.activity.OperationalActivityToolProvider;
 import org.eclipse.capella.diagram.oaib.view.nodes.process.OperationalProcessToolProvider;
 import org.eclipse.capella.diagram.oaib.view.nodes.requirement.RequirementToolProvider;
-import org.eclipse.capella.model.services.operational.analysis.OARepresentationDropServices;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;

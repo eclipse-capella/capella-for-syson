@@ -15,11 +15,11 @@ package org.eclipse.capella.diagram.oabd.view;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.capella.common.view.diagram.services.OARepresentationDropServices;
 import org.eclipse.capella.diagram.oabd.view.nodes.activity.OperationalActivityNodeDescriptionProvider;
 import org.eclipse.capella.diagram.oabd.view.nodes.activity.OperationalActivityToolProvider;
 import org.eclipse.capella.diagram.oabd.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.oabd.view.nodes.requirement.RequirementToolProvider;
-import org.eclipse.capella.model.services.operational.analysis.OARepresentationDropServices;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;

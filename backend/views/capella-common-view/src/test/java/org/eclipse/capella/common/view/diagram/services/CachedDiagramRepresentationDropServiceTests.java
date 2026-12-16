@@ -10,7 +10,7 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.eclipse.capella.model.services.system.analysis;
+package org.eclipse.capella.common.view.diagram.services;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaElementContentAdapter;
 import org.junit.jupiter.api.AfterEach;
@@ -19,9 +19,9 @@ import org.junit.jupiter.api.BeforeEach;
 /**
  * Replays diagram drop and allocation contracts with the declared type index installed.
  *
- * @author Jerome Gout
+ * @author gdaniel
  */
-public class CachedSARepresentationDropServicesTests extends SARepresentationDropServicesTests {
+public class CachedDiagramRepresentationDropServiceTests extends DiagramRepresentationDropServiceTests {
 
     private ArcadiaElementContentAdapter adapter;
 
