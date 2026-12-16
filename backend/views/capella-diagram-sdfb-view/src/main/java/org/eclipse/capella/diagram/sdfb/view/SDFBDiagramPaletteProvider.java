@@ -15,11 +15,20 @@ package org.eclipse.capella.diagram.sdfb.view;
 
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
+import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPaletteProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementToolProvider;
+import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
+import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
+import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.DiagramPalette;
+import org.eclipse.sirius.components.view.diagram.DiagramToolSection;
+import org.eclipse.sirius.components.view.diagram.DropTool;
+import org.eclipse.sirius.components.view.emf.diagram.ViewDiagramDescriptionConverter;
+import org.eclipse.syson.util.ServiceMethod;
 
 /**
  * Composes the tools available on the SDFB diagram background.
@@ -37,13 +46,30 @@ public class SDFBDiagramPaletteProvider {
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
         var functionPaletteProvider = new FunctionPaletteProvider();
         var requirementPaletteProvider = new RequirementToolProvider();
-        var relatedElements = new RelatedElementsToolSectionProvider().createDiagramToolSection();
-        relatedElements.getNodeTools().add(new AllContainedElementsToolProvider().createContainedElementsTool());
         return this.diagramBuilderHelper.newDiagramPalette()
                 .nodeTools(functionPaletteProvider.createNewFunctionOnDiagramTool(cache),
                         requirementPaletteProvider.createNewRequirementNodeTool(cache))
-                .toolSections(relatedElements)
-                .dropTool(this.diagramBuilderHelper.newDropTool().build())
+                .toolSections(this.createRelatedElementsToolSection())
+                .dropTool(this.createDropFromExplorerTool())
+                .build();
+    }
+
+    private DiagramToolSection createRelatedElementsToolSection() {
+        var relatedElementToolSection = new RelatedElementsToolSectionProvider().createDiagramToolSection();
+        AllContainedElementsToolProvider allContainedElementsToolProvider = new AllContainedElementsToolProvider();
+        relatedElementToolSection.getNodeTools().add(allContainedElementsToolProvider.createContainedElementsTool());
+        relatedElementToolSection.getNodeTools().add(allContainedElementsToolProvider.createRecursiveContainedElementsTool());
+        return relatedElementToolSection;
+    }
+
+    private DropTool createDropFromExplorerTool() {
+        return this.diagramBuilderHelper.newDropTool()
+                .name("Drop from Explorer")
+                .body(new ViewBuilders().newChangeContext()
+                        .expression(ServiceMethod.of4(SARepresentationDropServices::dropIntoDiagramFromExplorer)
+                                .aqlSelf(Node.SELECTED_NODE, IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
+                                        ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
+                        .build())
                 .build();
     }
 }

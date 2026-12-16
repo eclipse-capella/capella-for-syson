@@ -14,9 +14,12 @@
 package org.eclipse.capella.diagram.sdfb.view.services;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
+import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 
@@ -31,7 +34,10 @@ public class SDFBDiagramService {
 
     private final CommonQueryService commonQueryService;
 
-    public SDFBDiagramService() {
+    private final IIdentityService identityService;
+
+    public SDFBDiagramService(IIdentityService identityService) {
+        this.identityService = Objects.requireNonNull(identityService);
         this.saQueryService = new SAQueryService();
         this.commonQueryService = new CommonQueryService();
     }
@@ -40,10 +46,15 @@ public class SDFBDiagramService {
         return this.saQueryService.isSystemFunction(self);
     }
 
-    public List<ActionUsage> getSDFBFunctionCandidates(Element parent) {
-        if (this.saQueryService.isSystemFunction(parent)) {
-            return this.commonQueryService.getSubFunctions(parent);
+    public List<ActionUsage> getSDFBFunctionCandidates(Element parent, DiagramContext diagramContext) {
+        List<ActionUsage> candidates;
+        if (diagramContext != null && Objects.equals(this.identityService.getId(parent), diagramContext.diagram().getTargetObjectId())) {
+            candidates = this.commonQueryService.getFunctions(parent).stream()
+                    .filter(this.saQueryService::isSystemFunction)
+                    .toList();
+        } else {
+            candidates = this.commonQueryService.getSubFunctions(parent);
         }
-        return List.of();
+        return candidates;
     }
 }

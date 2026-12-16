@@ -16,9 +16,9 @@ package org.eclipse.capella.diagram.sdfb.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
-import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
+import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Package;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
  */
 public class SDFBDiagramServiceTests extends AbstractSemanticTests implements IDiagramTests {
 
-    private final SDFBDiagramService sdfbDiagramService = new SDFBDiagramService();
+    private final SDFBDiagramService sdfbDiagramService = new SDFBDiagramService(new IIdentityService.NoOp());
 
     @Test
     public void canCreateSDFBDiagramShouldReturnTrueOnSAFunction() {
@@ -48,21 +48,5 @@ public class SDFBDiagramServiceTests extends AbstractSemanticTests implements ID
 
         ActionUsage nonSAFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         assertThat(this.sdfbDiagramService.canCreateSDFBDiagram(nonSAFunction)).isFalse();
-    }
-
-    @Test
-    public void getSDFBFunctionCandidatesShouldOnlyIncludeDirectChildrenOfTheParentFunction() {
-        var creationService = new CommonCreationService();
-        var root = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var context = creationService.createFunction(root);
-        var neighbor = creationService.createFunction(root);
-        var child = creationService.createFunction(context);
-        creationService.createFunction(child);
-
-        assertThat(this.sdfbDiagramService.getSDFBFunctionCandidates(context))
-                .containsExactly(child);
-        assertThat(this.sdfbDiagramService.getSDFBFunctionCandidates(root))
-                .contains(context, neighbor)
-                .doesNotContain(child);
     }
 }

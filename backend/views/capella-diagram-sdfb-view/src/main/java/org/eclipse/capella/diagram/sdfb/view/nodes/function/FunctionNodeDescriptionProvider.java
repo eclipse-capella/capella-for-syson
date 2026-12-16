@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
+import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -49,7 +50,7 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage()))
-                .semanticCandidatesExpression(ServiceMethod.of0(SDFBDiagramService::getSDFBFunctionCandidates).aqlSelf())
+                .semanticCandidatesExpression(ServiceMethod.of1(SDFBDiagramService::getSDFBFunctionCandidates).aqlSelf(DiagramContext.DIAGRAM_CONTEXT))
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
