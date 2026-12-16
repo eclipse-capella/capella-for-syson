@@ -44,6 +44,10 @@ public final class PABViewConstants {
 
     public static final String FUNCTION_LABEL_COLOR = "FUNCTION_LABEL_COLOR";
 
+    public static final String COMPONENT_PORT_BACKGROUND_COLOR = "COMPONENT_PORT_BACKGROUND_COLOR";
+
+    public static final String COMPONENT_PORT_BORDER_COLOR = "COMPONENT_PORT_BORDER_COLOR";
+
     private PABViewConstants() {
         // Prevent instantiation.
     }

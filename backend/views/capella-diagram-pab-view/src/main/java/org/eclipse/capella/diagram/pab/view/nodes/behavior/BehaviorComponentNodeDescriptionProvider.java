@@ -14,6 +14,7 @@
 package org.eclipse.capella.diagram.pab.view.nodes.behavior;
 
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
@@ -62,6 +63,7 @@ public class BehaviorComponentNodeDescriptionProvider extends AbstractNodeDescri
             cache.getNodeDescription(PhysicalComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             cache.getNodeDescription(DeployedBehaviorComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
+            cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedBorderNodeDescriptions()::add);
             nodeDescription.setPalette(new BehaviorComponentPaletteProvider().createNodePalette(cache));
         });
     }
