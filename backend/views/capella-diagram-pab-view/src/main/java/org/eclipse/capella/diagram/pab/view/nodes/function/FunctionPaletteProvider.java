@@ -66,7 +66,9 @@ public class FunctionPaletteProvider {
         return this.diagramBuilderHelper.newNodePalette()
                 .deleteTool(deleteTool.build())
                 .labelEditTool(labelEditTool.build())
-                .nodeTools(new FunctionToolProvider().createNewFunctionNodeTool(cache))
+                .nodeTools(new FunctionToolProvider().createNewFunctionNodeTool(cache),
+                        new FunctionPortToolProvider().createNewInputFunctionPortNodeTool(cache),
+                        new FunctionPortToolProvider().createNewOutputFunctionPortNodeTool(cache))
                 .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
                 .toolSections(this.createRelatedElementsToolSection(), this.diagramDefaultToolsFactory.createDefaultHideRevealNodeToolSection())
                 .build();
