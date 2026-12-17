@@ -65,6 +65,7 @@ jobs:
         run: node scripts/check-ts.js
 
       - name: Check pull request size
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'ci:skip-pr-size-check') }}
         working-directory: scripts
         run: java PullRequestSizeChecker.java --base ${{ github.event.pull_request.base.sha }} --head ${{ github.event.pull_request.head.sha }}
 
