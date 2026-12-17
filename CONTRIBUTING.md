@@ -149,8 +149,8 @@ Note that the resources aim at STS/Eclipse, but other IDEs like IntelliJ allow t
 #### Node/npm
 
 All Capella for SysON frontend modules are Node.js packages.
-The current Node version to use is 22.16.0.
-The current npm version to use is 10.9.2.
+The current Node version to use is 24.20.0.
+The current npm version to use is 11.19.0.
 
 We strongly encourage the use of Node Version Manager (NVM) to manage your Node.js/npm versions.
 Indeed, Node.js/npm versions have changed since the beginning of the development of Capella for SysON, and will change
@@ -163,7 +163,7 @@ On Windows, please follow: https://github.com/coreybutler/nvm-windows.
 Once installed, you can run the following shell command (from anywhere):
 
 ```bash
-nvm install 22.16.0
+nvm install 24.20.0
 ```
 
 This will install the appropriate version of npm as well.
@@ -224,6 +224,17 @@ npm run start
 ```
 
 Once the frontend and the backend are started, navigate to `localhost:5173` to access the application.
+
+#### Building the Docker image
+
+After the [Maven build](README.md#build), run the following commands from the repository root to build the extension image and start Compose with that local image:
+
+```bash
+SYSON_VERSION=$(mvn --quiet --file backend/application/capella-extension/pom.xml help:evaluate -Dexpression=syson.version -DforceStdout)
+EXTENSION_VERSION=$(mvn --quiet --file backend/application/capella-extension/pom.xml help:evaluate -Dexpression=project.version -DforceStdout)
+docker build --build-arg SYSON_IMAGE=eclipsesyson/syson:v$SYSON_VERSION --build-arg EXTENSION_JAR=backend/application/capella-extension/target/capella-extension-$EXTENSION_VERSION.jar --file backend/application/capella-extension/Dockerfile --tag capella-for-syson:latest .
+IMAGE_TAG=capella-for-syson:latest docker compose up
+```
 
 ## Reporting Issues
 
