@@ -101,7 +101,9 @@ public class DiagramRepresentationDropService {
                     .filter(object -> this.commonQueryService.isFunction((ActionUsage) object))
                     .isPresent()) {
                 // Handle diagrams on a function in a particular way (e.g. OAIB)
-                this.createFunctionViewUnderDisplayedParent(function, selectedNode, editingContext, diagramContext, convertedNodes);
+                if (this.findView(function, diagramContext).isEmpty()) {
+                    this.createFunctionViewUnderDisplayedParent(function, selectedNode, editingContext, diagramContext, convertedNodes);
+                }
             } else if (this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isPresent()) {
                 return droppedElement;
             } else if (selectedNode == null) {
@@ -160,7 +162,21 @@ public class DiagramRepresentationDropService {
         Object parentView = this.commonQueryService.getParentFunction(function)
                 .flatMap(parent -> this.findView(parent, diagramContext))
                 .orElse(selectedNode);
-        this.diagramMutationElementService.createView(function, editingContext, diagramContext, parentView, convertedNodes);
+        var previousCreations = List.copyOf(diagramContext.viewCreationRequests());
+        var previousDeletions = List.copyOf(diagramContext.viewDeletionRequests());
+        var functionView = this.diagramMutationElementService.createView(function, editingContext, diagramContext, parentView, convertedNodes);
+        if (functionView != null) {
+            for (var child : this.commonQueryService.getSubFunctions(function)) {
+                if (this.findView(child, diagramContext).isPresent()
+                        && !this.moveFunctionView(child, functionView, editingContext, diagramContext, convertedNodes)) {
+                    diagramContext.viewCreationRequests().clear();
+                    diagramContext.viewCreationRequests().addAll(previousCreations);
+                    diagramContext.viewDeletionRequests().clear();
+                    diagramContext.viewDeletionRequests().addAll(previousDeletions);
+                    break;
+                }
+            }
+        }
     }
 
     private boolean dropFunctionIntoComponent(ActionUsage function, Node droppedNode, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
