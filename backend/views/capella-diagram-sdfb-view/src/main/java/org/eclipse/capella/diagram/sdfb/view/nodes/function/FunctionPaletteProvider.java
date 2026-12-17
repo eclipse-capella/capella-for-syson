@@ -19,19 +19,24 @@ import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
+import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange.FunctionalExchangeToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
+import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
+import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.DeleteTool;
+import org.eclipse.sirius.components.view.diagram.DropNodeTool;
 import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.sirius.components.view.diagram.LabelEditTool;
 import org.eclipse.sirius.components.view.diagram.NodeContainmentKind;
 import org.eclipse.sirius.components.view.diagram.NodePalette;
 import org.eclipse.sirius.components.view.diagram.NodeTool;
 import org.eclipse.sirius.components.view.diagram.NodeToolSection;
+import org.eclipse.sirius.components.view.emf.diagram.ViewDiagramDescriptionConverter;
 import org.eclipse.syson.diagram.common.view.DiagramDefaultToolsFactory;
 import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
 import org.eclipse.syson.diagram.services.DiagramQueryLabelService;
@@ -71,6 +76,7 @@ public class FunctionPaletteProvider {
                 .labelEditTool(this.createEditLabelTool())
                 .deleteTool(this.createDeleteFromModelTool())
                 .quickAccessTools(this.nodeDeleteFromDiagramToolProvider.getDeleteFromDiagramTool())
+                .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .build();
     }
 
@@ -115,6 +121,18 @@ public class FunctionPaletteProvider {
                         .expression(ServiceMethod.of0(CommonDeletionService::delete).aqlSelf())
                         .build())
                 .build();
+    }
+
+    private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {
+        var tool = this.diagramBuilderHelper.newDropNodeTool()
+                .name("Drop from Diagram")
+                .body(this.viewBuilderHelper.newChangeContext()
+                        .expression(ServiceMethod.of5(SARepresentationDropServices::dropIntoSDFBFunction)
+                                .aql("droppedElement", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
+                                        DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
+                        .build());
+        cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(tool::acceptedNodeTypes);
+        return tool.build();
     }
 
     private NodeToolSection createRelatedElementsToolSection() {
