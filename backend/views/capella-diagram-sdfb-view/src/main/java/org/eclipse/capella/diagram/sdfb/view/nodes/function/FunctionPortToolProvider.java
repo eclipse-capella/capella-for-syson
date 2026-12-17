@@ -47,10 +47,15 @@ public class FunctionPortToolProvider {
 
     private NodeTool createFunctionPortTool(String name, String icon, String expression) {
         return this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name(name)
                 .iconURLsExpression(icon)
-                .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(expression)
+                .body(this.viewBuilderHelper.newLet()
+                        .variableName("newElement")
+                        .valueExpression(expression)
+                        .children(this.viewBuilderHelper.newChangeContext()
+                            .expression("aql:newElement")
+                            .build())
                         .build())
                 .build();
     }

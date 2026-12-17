@@ -18,8 +18,8 @@ import java.util.List;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.FlowUsage;
@@ -159,14 +159,12 @@ public class LAMutationServiceTests extends AbstractSemanticTests {
         FlowUsage functionalExchange2 = this.fixture.createFlowUsage(root, "Functional Exchange 2");
         FlowUsage functionalExchange3 = this.fixture.createFlowUsage(root, "Functional Exchange 3");
 
-        CommonQueryService commonQueryService = new CommonQueryService();
-
         this.commonUpdateService.setArcadiaReferenceFeature(functionalChain, referencePrefix, referenceName, functionalExchange1, SysmlPackage.eINSTANCE.getReferenceUsage().getName());
-        assertThat(commonQueryService.getFeatureReferenceValue(functionalChain, referenceName)).containsExactly(functionalExchange1);
+        assertThat(this.commonQueryService.getFeatureReferenceValue(functionalChain, referenceName)).containsExactly(functionalExchange1);
 
         this.commonUpdateService.setArcadiaReferenceFeature(functionalChain, referencePrefix, referenceName, List.of(functionalExchange2, functionalExchange3),
                 SysmlPackage.eINSTANCE.getReferenceUsage().getName());
-        assertThat(commonQueryService.getFeatureReferenceValue(functionalChain, referenceName)).containsExactlyInAnyOrder(functionalExchange2, functionalExchange3);
+        assertThat(this.commonQueryService.getFeatureReferenceValue(functionalChain, referenceName)).containsExactlyInAnyOrder(functionalExchange2, functionalExchange3);
     }
 
     private List<ActionUsage> getAllocatedFunctions(PartUsage component) {

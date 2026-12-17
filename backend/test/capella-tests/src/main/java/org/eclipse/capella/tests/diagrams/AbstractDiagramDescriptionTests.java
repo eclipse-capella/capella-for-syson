@@ -55,8 +55,8 @@ import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescr
 import org.eclipse.sirius.components.view.diagram.ArrowStyle;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
 import org.eclipse.sirius.components.view.diagram.DiagramElementDescription;
-import org.eclipse.sirius.components.view.diagram.EdgeDescription;
 import org.eclipse.sirius.components.view.diagram.DiagramToolSection;
+import org.eclipse.sirius.components.view.diagram.EdgeDescription;
 import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.sirius.components.view.diagram.HeaderSeparatorDisplayMode;
 import org.eclipse.sirius.components.view.diagram.NodeDescription;
@@ -437,7 +437,7 @@ public abstract sealed class AbstractDiagramDescriptionTests permits AbstractEdi
         return false;
     }
 
-    private String getDescriptionName(EObject eObject) {
+    protected String getDescriptionName(EObject eObject) {
         return this.getContainingDiagramElementDescription(eObject)
                 .map(DiagramElementDescription::getName)
                 // Use the DiagramDescription name if we can't find any parent DiagramElementDescription, this is the

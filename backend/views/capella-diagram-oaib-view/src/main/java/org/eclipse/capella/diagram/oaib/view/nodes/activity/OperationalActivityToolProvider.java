@@ -41,19 +41,24 @@ public class OperationalActivityToolProvider {
 
     public NodeTool createNewOperationalActivityNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Operational Activity")
                 .iconURLsExpression("/icons/full/obj16/OperationalActivity.svg");
         cache.getNodeDescription(OperationalActivityNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
-                this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of0(OAMutationService::createOperationalActivityOA).aqlSelf())
-                        .children(this.diagramBuilderHelper.newCreateView()
-                                .containmentKind(NodeContainmentKind.CHILD_NODE)
-                                .elementDescription(nodeDescription)
-                                .parentViewExpression(ServiceMethod.of2(OAIBDiagramService::getOperationalActivityGraphicalParent)
-                                        .aqlSelf("selectedNode", DiagramContext.DIAGRAM_CONTEXT))
-                                .semanticElementExpression(AQLConstants.AQL_SELF)
-                                .variableName("newInstanceView")
-                                .build())
+                this.viewBuilderHelper.newLet()
+                        .variableName("newElement")
+                        .valueExpression(ServiceMethod.of0(OAMutationService::createOperationalActivityOA).aqlSelf())
+                        .children(this.viewBuilderHelper.newChangeContext()
+                            .expression("aql:newElement")
+                            .children(this.diagramBuilderHelper.newCreateView()
+                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                    .elementDescription(nodeDescription)
+                                    .parentViewExpression(ServiceMethod.of2(OAIBDiagramService::getOperationalActivityGraphicalParent)
+                                            .aqlSelf("selectedNode", DiagramContext.DIAGRAM_CONTEXT))
+                                    .semanticElementExpression(AQLConstants.AQL_SELF)
+                                    .variableName("newInstanceView")
+                                    .build())
+                            .build())
                         .build()));
         return nodeToolBuilder.build();
     }

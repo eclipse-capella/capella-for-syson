@@ -56,13 +56,18 @@ public class MCBNodeToolProvider {
     }
 
     private NodeTool createTool(IViewDiagramElementFinder cache, String descriptionName, String name, String icon, String expression) {
-        return this.diagramBuilders.newNodeTool().name(name).iconURLsExpression("/icons/full/obj16/" + icon + ".svg")
-                .body(this.viewBuilders.newChangeContext().expression(expression)
-                        .children(this.diagramBuilders.newCreateView()
-                                .containmentKind(NodeContainmentKind.CHILD_NODE)
-                                .elementDescription(cache.getNodeDescription(descriptionName).orElseThrow())
-                                .parentViewExpression(AQLUtils.aqlString(Node.SELECTED_NODE))
-                                .semanticElementExpression(AQLConstants.AQL_SELF).variableName("newInstanceView").build())
+        return this.diagramBuilders.newNodeTool()
+                .elementsToSelectExpression("aql:newElement").name(name).iconURLsExpression("/icons/full/obj16/" + icon + ".svg")
+                .body(this.viewBuilders.newLet()
+                        .variableName("newElement")
+                        .valueExpression(expression)
+                        .children(this.viewBuilders.newChangeContext().expression("aql:newElement")
+                            .children(this.diagramBuilders.newCreateView()
+                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                    .elementDescription(cache.getNodeDescription(descriptionName).orElseThrow())
+                                    .parentViewExpression(AQLUtils.aqlString(Node.SELECTED_NODE))
+                                    .semanticElementExpression(AQLConstants.AQL_SELF).variableName("newInstanceView").build())
+                            .build())
                         .build())
                 .build();
     }

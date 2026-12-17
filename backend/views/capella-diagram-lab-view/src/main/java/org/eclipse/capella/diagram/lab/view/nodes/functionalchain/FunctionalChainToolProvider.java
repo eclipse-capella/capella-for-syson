@@ -37,6 +37,8 @@ import org.eclipse.syson.util.ServiceMethod;
  */
 public class FunctionalChainToolProvider {
 
+    private static final String NEW_ELEMENT = "newElement";
+
     protected final ViewBuilders viewBuilders;
 
     private final DiagramBuilders diagramBuilders;
@@ -48,18 +50,23 @@ public class FunctionalChainToolProvider {
 
     public NodeTool createNewFunctionalChainNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .elementsToSelectExpression(AQLConstants.AQL + NEW_ELEMENT)
                 .name("New Functional Chain")
                 .iconURLsExpression("/icons/full/obj16/FunctionalChain.svg")
                 .dialogDescription(this.createFunctionalExchangesDialogDescription());
         cache.getNodeDescription(FunctionalChainNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
-            nodeToolBuilder.body(this.viewBuilders.newChangeContext()
-                    .expression(ServiceMethod.<CommonCreationService, Element, List<Object>> of1(CommonCreationService::createFunctionalChain).aqlSelf("selectedObjects"))
-                    .children(this.diagramBuilders.newCreateView()
-                            .containmentKind(NodeContainmentKind.CHILD_NODE)
-                            .elementDescription(nodeDescription)
-                            .parentViewExpression("aql:selectedNode")
-                            .semanticElementExpression(AQLConstants.AQL_SELF)
-                            .variableName("newInstanceView").build())
+            nodeToolBuilder.body(this.viewBuilders.newLet()
+                    .variableName(NEW_ELEMENT)
+                    .valueExpression(ServiceMethod.<CommonCreationService, Element, List<Object>> of1(CommonCreationService::createFunctionalChain).aqlSelf("selectedObjects"))
+                    .children(this.viewBuilders.newChangeContext()
+                            .expression(AQLConstants.AQL + NEW_ELEMENT)
+                        .children(this.diagramBuilders.newCreateView()
+                                .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                .elementDescription(nodeDescription)
+                                .parentViewExpression("aql:selectedNode")
+                                .semanticElementExpression(AQLConstants.AQL_SELF)
+                                .variableName("newInstanceView").build())
+                        .build())
                     .build());
         });
         return nodeToolBuilder.build();
@@ -67,20 +74,25 @@ public class FunctionalChainToolProvider {
 
     public NodeTool createNewFunctionalChainFromEdgeNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .elementsToSelectExpression(AQLConstants.AQL + NEW_ELEMENT)
                 .name("New Functional Chain")
                 .iconURLsExpression("/icons/full/obj16/FunctionalChain.svg")
                 .preconditionExpression(ServiceMethod.of0(LABDiagramCreationService::canCreateFunctionalChainOnEdgeSelection).aqlSelf());
         cache.getNodeDescription(FunctionalChainNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
-            nodeToolBuilder.body(this.viewBuilders.newChangeContext()
-                    .expression(
+            nodeToolBuilder.body(this.viewBuilders.newLet()
+                    .variableName(NEW_ELEMENT)
+                    .valueExpression(
                             ServiceMethod.of2(LABDiagramCreationService::createFunctionalChainOnEdgeSelection)
                                     .aqlSelf(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
-                    .children(this.diagramBuilders.newCreateView()
-                            .containmentKind(NodeContainmentKind.CHILD_NODE)
-                            .elementDescription(nodeDescription)
-                            .parentViewExpression("aql:null")
-                            .semanticElementExpression(AQLConstants.AQL_SELF)
-                            .variableName("newInstanceView").build())
+                    .children(this.viewBuilders.newChangeContext()
+                            .expression(AQLConstants.AQL + NEW_ELEMENT)
+                        .children(this.diagramBuilders.newCreateView()
+                                .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                .elementDescription(nodeDescription)
+                                .parentViewExpression("aql:null")
+                                .semanticElementExpression(AQLConstants.AQL_SELF)
+                                .variableName("newInstanceView").build())
+                        .build())
                     .build());
         });
         return nodeToolBuilder.build();
@@ -88,20 +100,25 @@ public class FunctionalChainToolProvider {
 
     public NodeTool createNewFunctionalChainFromSelectionNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .elementsToSelectExpression(AQLConstants.AQL + NEW_ELEMENT)
                 .name("New Functional Chain")
                 .iconURLsExpression("/icons/full/obj16/FunctionalChain.svg")
                 .preconditionExpression(ServiceMethod.of0(LABDiagramCreationService::canCreateFunctionalChainOnMultiSelection).aqlSelfArrow());
         cache.getNodeDescription(FunctionalChainNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
-            nodeToolBuilder.body(this.viewBuilders.newChangeContext()
-                    .expression(
+            nodeToolBuilder.body(this.viewBuilders.newLet()
+                    .variableName(NEW_ELEMENT)
+                    .valueExpression(
                             ServiceMethod.of2(LABDiagramCreationService::createFunctionalChainOnMultiSelection)
                                     .aqlSelfArrow(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
-                    .children(this.diagramBuilders.newCreateView()
-                            .containmentKind(NodeContainmentKind.CHILD_NODE)
-                            .elementDescription(nodeDescription)
-                            .parentViewExpression("aql:null")
-                            .semanticElementExpression(AQLConstants.AQL_SELF)
-                            .variableName("newInstanceView").build())
+                    .children(this.viewBuilders.newChangeContext()
+                            .expression(AQLConstants.AQL + NEW_ELEMENT)
+                        .children(this.diagramBuilders.newCreateView()
+                                .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                .elementDescription(nodeDescription)
+                                .parentViewExpression("aql:null")
+                                .semanticElementExpression(AQLConstants.AQL_SELF)
+                                .variableName("newInstanceView").build())
+                        .build())
                     .build());
         });
         return nodeToolBuilder.build();

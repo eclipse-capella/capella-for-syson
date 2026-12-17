@@ -76,19 +76,24 @@ public class FunctionPaletteProvider {
 
     private NodeTool createNewFunctionTool(IViewDiagramElementFinder cache, String parentViewExpression) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Function")
                 .iconURLsExpression(FunctionNodeDescriptionProvider.ICON);
 
         cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
-                this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
-                        .children(this.diagramBuilderHelper.newCreateView()
-                                .containmentKind(NodeContainmentKind.CHILD_NODE)
-                                .elementDescription(nodeDescription)
-                                .parentViewExpression(parentViewExpression)
-                                .semanticElementExpression(AQLConstants.AQL_SELF)
-                                .variableName("newInstanceView")
-                                .build())
+                this.viewBuilderHelper.newLet()
+                        .variableName("newElement")
+                        .valueExpression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
+                        .children(this.viewBuilderHelper.newChangeContext()
+                            .expression("aql:newElement")
+                            .children(this.diagramBuilderHelper.newCreateView()
+                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                    .elementDescription(nodeDescription)
+                                    .parentViewExpression(parentViewExpression)
+                                    .semanticElementExpression(AQLConstants.AQL_SELF)
+                                    .variableName("newInstanceView")
+                                    .build())
+                            .build())
                         .build()));
         return nodeToolBuilder.build();
     }

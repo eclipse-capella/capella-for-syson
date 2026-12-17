@@ -17,9 +17,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.assertj.core.api.SoftAssertions;
+import org.eclipse.sirius.components.view.ChangeContext;
 import org.eclipse.sirius.components.view.diagram.DiagramPalette;
 import org.eclipse.sirius.components.view.diagram.EdgePalette;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.sirius.components.view.diagram.NodeDescription;
+import org.eclipse.sirius.components.view.diagram.NodeTool;
 import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +32,20 @@ import org.junit.jupiter.api.Test;
  * @author gdaniel
  */
 public abstract non-sealed class AbstractEditableDiagramDescriptionTests extends AbstractDiagramDescriptionTests {
+
+    @Test
+    public void eachNodeCreationToolHasElementsToSelectExpression() {
+        SoftAssertions softly = new SoftAssertions();
+        EMFUtils.allContainedObjectOfType(this.diagramDescription, NodeTool.class)
+                .filter(tool -> EMFUtils.allContainedObjectOfType(tool, ChangeContext.class).findFirst().isPresent())
+                .filter(tool -> tool.getName().startsWith("New"))
+                // Discard edge creation tools.
+                .filter(tool -> EMFUtils.getFirstAncestor(EdgeTool.class, tool, element -> true).isEmpty())
+                .forEach(tool -> softly.assertThat(tool.getElementsToSelectExpression())
+                        .as("Node creation tool %s in %s should have an elements to select expression", tool.getName(), this.getDescriptionName(tool))
+                        .isNotNull());
+        softly.assertAll();
+    }
 
     @Test
     public void eachEdgeHasReconnectTools() {

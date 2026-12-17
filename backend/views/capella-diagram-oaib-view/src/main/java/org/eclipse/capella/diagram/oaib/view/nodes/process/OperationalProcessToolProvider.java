@@ -34,6 +34,8 @@ import org.eclipse.syson.util.ServiceMethod;
  */
 public class OperationalProcessToolProvider {
 
+    private static final String NEW_ELEMENT = "newElement";
+
     private final ViewBuilders viewBuilders;
 
     private final DiagramBuilders diagramBuilders;
@@ -45,40 +47,50 @@ public class OperationalProcessToolProvider {
 
     public NodeTool createNewOperationalProcessNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .elementsToSelectExpression(AQLConstants.AQL + NEW_ELEMENT)
                 .name("New Operational Process")
                 .iconURLsExpression("/icons/full/obj16/OperationalProcess.svg")
                 .dialogDescription(this.createInteractionsDialogDescription());
 
         cache.getNodeDescription(OperationalProcessNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
-                this.viewBuilders.newChangeContext()
-                        .expression(ServiceMethod.of1(OAMutationService::createOperationalProcessOA).aqlSelf("selectedObjects"))
-                        .children(this.diagramBuilders.newCreateView()
-                                .containmentKind(NodeContainmentKind.CHILD_NODE)
-                                .elementDescription(nodeDescription)
-                                .parentViewExpression("aql:selectedNode")
-                                .semanticElementExpression(AQLConstants.AQL_SELF)
-                                .variableName("newInstanceView")
-                                .build())
+                this.viewBuilders.newLet()
+                        .variableName(NEW_ELEMENT)
+                        .valueExpression(ServiceMethod.of1(OAMutationService::createOperationalProcessOA).aqlSelf("selectedObjects"))
+                        .children(this.viewBuilders.newChangeContext()
+                                .expression(AQLConstants.AQL + NEW_ELEMENT)
+                            .children(this.diagramBuilders.newCreateView()
+                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                    .elementDescription(nodeDescription)
+                                    .parentViewExpression("aql:selectedNode")
+                                    .semanticElementExpression(AQLConstants.AQL_SELF)
+                                    .variableName("newInstanceView")
+                                    .build())
+                            .build())
                         .build()));
         return nodeToolBuilder.build();
     }
 
     public NodeTool createNewOperationalProcessFromEdgeNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .elementsToSelectExpression(AQLConstants.AQL + NEW_ELEMENT)
                 .name("New Operational Process")
                 .iconURLsExpression("/icons/full/obj16/OperationalProcess.svg")
                 .preconditionExpression(ServiceMethod.of0(OAIBDiagramCreationService::canCreateOperationalProcessOnEdgeSelection).aqlSelf());
         cache.getNodeDescription(OperationalProcessNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
-            nodeToolBuilder.body(this.viewBuilders.newChangeContext()
-                    .expression(
+            nodeToolBuilder.body(this.viewBuilders.newLet()
+                    .variableName(NEW_ELEMENT)
+                    .valueExpression(
                             ServiceMethod.of2(OAIBDiagramCreationService::createOperationalProcessOnEdgeSelection)
                                     .aqlSelf(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
-                    .children(this.diagramBuilders.newCreateView()
-                            .containmentKind(NodeContainmentKind.CHILD_NODE)
-                            .elementDescription(nodeDescription)
-                            .parentViewExpression("aql:null")
-                            .semanticElementExpression(AQLConstants.AQL_SELF)
-                            .variableName("newInstanceView").build())
+                    .children(this.viewBuilders.newChangeContext()
+                            .expression(AQLConstants.AQL + NEW_ELEMENT)
+                        .children(this.diagramBuilders.newCreateView()
+                                .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                .elementDescription(nodeDescription)
+                                .parentViewExpression("aql:null")
+                                .semanticElementExpression(AQLConstants.AQL_SELF)
+                                .variableName("newInstanceView").build())
+                        .build())
                     .build());
         });
         return nodeToolBuilder.build();
@@ -86,20 +98,25 @@ public class OperationalProcessToolProvider {
 
     public NodeTool createNewOperationalProcessFromMultiSelectionNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilders.newNodeTool()
+                .elementsToSelectExpression(AQLConstants.AQL + NEW_ELEMENT)
                 .name("New Operational Process")
                 .iconURLsExpression("/icons/full/obj16/OperationalProcess.svg")
                 .preconditionExpression(ServiceMethod.of0(OAIBDiagramCreationService::canCreateOperationalProcessOnMultiSelection).aqlSelfArrow());
         cache.getNodeDescription(OperationalProcessNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
-                this.viewBuilders.newChangeContext()
-                        .expression(ServiceMethod.of2(OAIBDiagramCreationService::createOperationalProcessOnMultiSelection)
+                this.viewBuilders.newLet()
+                        .variableName(NEW_ELEMENT)
+                        .valueExpression(ServiceMethod.of2(OAIBDiagramCreationService::createOperationalProcessOnMultiSelection)
                                 .aqlSelfArrow(CoreVariables.EDITING_CONTEXT.name(), DiagramVariables.DIAGRAM_CONTEXT.name()))
-                        .children(this.diagramBuilders.newCreateView()
-                                .containmentKind(NodeContainmentKind.CHILD_NODE)
-                                .elementDescription(nodeDescription)
-                                .parentViewExpression("aql:null")
-                                .semanticElementExpression(AQLConstants.AQL_SELF)
-                                .variableName("newInstanceView")
-                                .build())
+                        .children(this.viewBuilders.newChangeContext()
+                                .expression(AQLConstants.AQL + NEW_ELEMENT)
+                            .children(this.diagramBuilders.newCreateView()
+                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                    .elementDescription(nodeDescription)
+                                    .parentViewExpression("aql:null")
+                                    .semanticElementExpression(AQLConstants.AQL_SELF)
+                                    .variableName("newInstanceView")
+                                    .build())
+                            .build())
                         .build()));
         return nodeToolBuilder.build();
     }

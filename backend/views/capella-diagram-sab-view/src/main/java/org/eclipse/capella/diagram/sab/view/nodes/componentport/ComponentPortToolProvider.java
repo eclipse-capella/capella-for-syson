@@ -55,10 +55,11 @@ public class ComponentPortToolProvider {
     }
 
     private NodeTool createComponentPortTool(IViewDiagramElementFinder cache, String name, String icon, String expression) {
-        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool().name(name).iconURLsExpression(icon);
+        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement").name(name).iconURLsExpression(icon);
         cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(expression)
+                    .expression("aql:newElement")
                     .children(this.diagramBuilderHelper.newCreateView()
                             .containmentKind(NodeContainmentKind.BORDER_NODE)
                             .elementDescription(nodeDescription)
@@ -66,7 +67,11 @@ public class ComponentPortToolProvider {
                             .semanticElementExpression(AQLConstants.AQL_SELF)
                             .variableName(Node.SELECTED_NODE)
                             .build());
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(expression)
+                    .children(changeContextBuilder.build())
+                    .build());
         });
         return nodeToolBuilder.build();
     }
