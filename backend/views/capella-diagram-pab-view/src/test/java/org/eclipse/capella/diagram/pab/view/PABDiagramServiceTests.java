@@ -61,7 +61,7 @@ public class PABDiagramServiceTests extends AbstractSemanticTests implements IDi
         var nodeComponent = creationService.createComponent(structure);
         libraryServices.typeWithLibrary(nodeComponent, CommonQueryService.ARCADIA_PREFIX + "NodeComponent", SysmlPackage.eINSTANCE.getPartDefinition());
 
-        assertThat(new PAQueryService().isNodePhysicalComponent(nodeComponent)).isTrue();
+        assertThat(new CommonQueryService().isNodeComponent(nodeComponent)).isTrue();
         assertThat(this.pabDiagramService.canCreatePABDiagram(physicalSystem)).as("Root Physical System").isTrue();
         assertThat(this.pabDiagramService.canCreatePABDiagram(component)).as("Plain Component under Structure").isTrue();
         assertThat(this.pabDiagramService.canCreatePABDiagram(nodeComponent)).as("NodeComponent").isTrue();

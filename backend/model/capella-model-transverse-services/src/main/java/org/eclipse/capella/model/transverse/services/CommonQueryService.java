@@ -1080,6 +1080,18 @@ public class CommonQueryService {
                 .toList();
     }
 
+    public List<PartUsage> getNodeComponents(EObject eObject) {
+        return this.typeQueryService.getElements(eObject, SysmlPackage.eINSTANCE.getPartUsage(), ARCADIA_PREFIX + ARCADIA_NODE_COMPONENT).stream()
+                .map(PartUsage.class::cast)
+                .toList();
+    }
+
+    public List<PartUsage> getBehaviorComponents(EObject eObject) {
+        return this.typeQueryService.getElements(eObject, SysmlPackage.eINSTANCE.getPartUsage(), ARCADIA_PREFIX + ARCADIA_BEHAVIOR_COMPONENT).stream()
+                .map(PartUsage.class::cast)
+                .toList();
+    }
+
     public List<PartUsage> getSubComponents(Element parent) {
         List<PartUsage> result = List.of();
         if (parent instanceof Package packageParent) {

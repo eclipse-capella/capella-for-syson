@@ -17,6 +17,7 @@ import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProv
 import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
+import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -49,7 +50,7 @@ public class PhysicalComponentNodeDescriptionProvider extends AbstractNodeDescri
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getPartUsage()))
-                .semanticCandidatesExpression(ServiceMethod.of0(PABDiagramSemanticCandidatesService::getPhysicalComponentCandidates).aqlSelf())
+                .semanticCandidatesExpression(ServiceMethod.of1(PABDiagramSemanticCandidatesService::getPhysicalComponentCandidates).aqlSelf(DiagramContext.DIAGRAM_CONTEXT))
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .defaultWidthExpression(COMPONENT_DEFAULT_WIDTH)
                 .defaultHeightExpression(COMPONENT_DEFAULT_HEIGHT)
