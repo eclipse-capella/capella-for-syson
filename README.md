@@ -19,6 +19,16 @@ Learn more about the project: (Capella for SysON)[https://mbse-capella.org/capel
 
 This repository contains the source code of the project published under the Eclipse Public License v2.0.
 
+## Quick Start with Docker Compose
+
+Download [`docker-compose.yml`](https://raw.githubusercontent.com/eclipse-capella/capella-for-syson/master/docker-compose.yml), then run the following command from the directory containing it:
+
+```bash
+docker compose up
+```
+
+Compose starts PostgreSQL and the published Capella for SysON image. Open <http://localhost:8080> once the application is ready. To build your own image instead, see [Building the Docker image](CONTRIBUTING.md#building-the-docker-image).
+
 ## Repository Structure
 
 - `backend/`: Java backend modules and application configuration.
@@ -32,8 +42,8 @@ This repository contains the source code of the project published under the Ecli
 The project uses both Java/Maven and Node.js/npm.
 
 - Java and Maven compatible with the backend modules.
-- Node.js `22.16.0`.
-- npm `10.9.2`.
+- Node.js `24.20.0`.
+- npm `11.19.0`.
 - Docker, if you want to run the application with Docker Compose.
 
 ## Build
@@ -87,16 +97,6 @@ java -jar backend/application/capella-application/target/capella-application-<Ca
 ```
 
 The application is exposed on `localhost:8080`.
-
-Alternatively, you can launch Capella for SysON as a SysON plugin with Docker Compose.
-To do so, build the extension image after the Maven build, then start the stack:
-
-```bash
-SYSON_VERSION=$(mvn --quiet --file backend/application/capella-extension/pom.xml help:evaluate -Dexpression=syson.version -DforceStdout) # 2026.7.2
-EXTENSION_VERSION=$(mvn --quiet --file backend/application/capella-extension/pom.xml help:evaluate -Dexpression=project.version -DforceStdout) # 2026.7.0
-docker build --build-arg SYSON_IMAGE=eclipsesyson/syson:v$SYSON_VERSION --build-arg EXTENSION_JAR=backend/application/capella-extension/target/capella-extension-$EXTENSION_VERSION.jar --file backend/application/capella-extension/Dockerfile --tag capella-for-syson:latest .
-docker compose up
-```
 
 ## Development
 
