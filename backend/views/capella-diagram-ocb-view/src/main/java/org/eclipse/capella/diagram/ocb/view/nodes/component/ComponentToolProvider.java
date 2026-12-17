@@ -58,12 +58,14 @@ public class ComponentToolProvider {
 
     private NodeTool configureNewComponentNodeTool(NodeToolBuilder nodeToolBuilder, IViewDiagramElementFinder cache, boolean isActor) {
 
+        nodeToolBuilder.elementsToSelectExpression("aql:newElement");
+
         nodeToolBuilder.preconditionExpression(ServiceMethod.of0(CommonQueryService::isNotComponentHumanActor).aqlSelf());
 
         cache.getNodeDescription(ComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
 
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of1(OARepresentationMutationService::createComponentOA).aqlSelf(String.valueOf(isActor)))
+                    .expression("aql:newElement")
                     .children(
                             this.diagramBuilderHelper.newCreateView()
                                     .containmentKind(NodeContainmentKind.CHILD_NODE)
@@ -72,7 +74,11 @@ public class ComponentToolProvider {
                                     .semanticElementExpression(AQLConstants.AQL_SELF)
                                     .variableName("newInstanceView").build());
 
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of1(OARepresentationMutationService::createComponentOA).aqlSelf(String.valueOf(isActor)))
+                    .children(changeContextBuilder.build())
+                    .build());
         });
 
         return nodeToolBuilder.build();

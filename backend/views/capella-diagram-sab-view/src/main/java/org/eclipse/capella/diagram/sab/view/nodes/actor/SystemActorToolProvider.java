@@ -44,11 +44,12 @@ public class SystemActorToolProvider {
 
     private NodeTool createActorNodeTool(IViewDiagramElementFinder cache, String name, String icon, String expression) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name(name)
                 .iconURLsExpression(icon);
         cache.getNodeDescription(SystemActorNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(expression)
+                    .expression("aql:newElement")
                     .children(this.diagramBuilderHelper.newCreateView()
                             .containmentKind(NodeContainmentKind.CHILD_NODE)
                             .elementDescription(nodeDescription)
@@ -56,7 +57,11 @@ public class SystemActorToolProvider {
                             .semanticElementExpression(AQLConstants.AQL_SELF)
                             .variableName("newInstanceView")
                             .build());
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(expression)
+                    .children(changeContextBuilder.build())
+                    .build());
         });
 
         return nodeToolBuilder.build();

@@ -41,13 +41,14 @@ public class SystemFunctionToolProvider {
     public NodeTool createNewSystemFunctionNodeTool(IViewDiagramElementFinder cache) {
 
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New System Function")
                 .iconURLsExpression("/icons/full/obj16/SystemFunction.svg");
 
         cache.getNodeDescription(SystemFunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
 
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of0(SAMutationService::createSystemFunctionSA).aqlSelf())
+                    .expression("aql:newElement")
                     .children(
                             this.diagramBuilderHelper.newCreateView()
                                     .containmentKind(NodeContainmentKind.CHILD_NODE)
@@ -57,7 +58,11 @@ public class SystemFunctionToolProvider {
                                     .variableName("newInstanceView")
                                     .build());
 
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of0(SAMutationService::createSystemFunctionSA).aqlSelf())
+                    .children(changeContextBuilder.build())
+                    .build());
         });
 
         return nodeToolBuilder.build();

@@ -42,13 +42,14 @@ public class CommentToolProvider {
     public NodeTool createNewCommentNodeTool(IViewDiagramElementFinder cache) {
 
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Comment")
                 .iconURLsExpression("/icons/full/obj16/Comment.svg");
 
         cache.getNodeDescription(CommentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
 
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(org.eclipse.syson.util.ServiceMethod.of0(LARepresentationMutationService::createComment).aqlSelf())
+                    .expression("aql:newElement")
                     .children(
                             this.diagramBuilderHelper.newCreateView()
                                     .containmentKind(NodeContainmentKind.CHILD_NODE)
@@ -57,7 +58,11 @@ public class CommentToolProvider {
                                     .semanticElementExpression(AQLConstants.AQL_SELF)
                                     .variableName("newInstanceView").build());
 
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(org.eclipse.syson.util.ServiceMethod.of0(LARepresentationMutationService::createComment).aqlSelf())
+                    .children(changeContextBuilder.build())
+                    .build());
         });
 
         return nodeToolBuilder.build();

@@ -42,12 +42,13 @@ public class RequirementToolProvider {
 
     public NodeTool createNewRequirementNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Requirement")
                 .iconURLsExpression("/icons/full/obj16/Requirement.svg");
 
         cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of0(CommonCreationService::createRequirement).aqlSelf())
+                    .expression("aql:newElement")
                     .children(this.diagramBuilderHelper.newCreateView()
                             .containmentKind(NodeContainmentKind.CHILD_NODE)
                             .elementDescription(nodeDescription)
@@ -55,7 +56,11 @@ public class RequirementToolProvider {
                             .semanticElementExpression(AQLConstants.AQL_SELF)
                             .variableName("newInstanceView")
                             .build());
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of0(CommonCreationService::createRequirement).aqlSelf())
+                    .children(changeContextBuilder.build())
+                    .build());
         });
 
         return nodeToolBuilder.build();

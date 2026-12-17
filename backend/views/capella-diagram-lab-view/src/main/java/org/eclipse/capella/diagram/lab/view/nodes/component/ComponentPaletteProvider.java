@@ -133,19 +133,24 @@ public class ComponentPaletteProvider {
 
     private NodeTool createNewFunctionNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Function")
                 .iconURLsExpression("/icons/full/obj16/LogicalFunction.svg");
 
         cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
 
-            nodeToolBuilder.body(this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
-                    .children(this.diagramBuilderHelper.newCreateView()
-                            .containmentKind(NodeContainmentKind.CHILD_NODE)
-                            .elementDescription(nodeDescription)
-                            .parentViewExpression("aql:selectedNode")
-                            .semanticElementExpression(AQLConstants.AQL_SELF)
-                            .variableName("newInstanceView").build())
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
+                    .children(this.viewBuilderHelper.newChangeContext()
+                        .expression("aql:newElement")
+                        .children(this.diagramBuilderHelper.newCreateView()
+                                .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                .elementDescription(nodeDescription)
+                                .parentViewExpression("aql:selectedNode")
+                                .semanticElementExpression(AQLConstants.AQL_SELF)
+                                .variableName("newInstanceView").build())
+                        .build())
                     .build());
         });
 
@@ -154,12 +159,17 @@ public class ComponentPaletteProvider {
 
     private NodeTool createNewComponentPortNodeTool(String name, String icon, String direction) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name(name)
                 .iconURLsExpression(icon);
 
-        nodeToolBuilder.body(this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of1(CommonCreationService::createComponentPort)
+        nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                .variableName("newElement")
+                .valueExpression(ServiceMethod.of1(CommonCreationService::createComponentPort)
                         .aqlSelf(direction))
+                .children(this.viewBuilderHelper.newChangeContext()
+                    .expression("aql:newElement")
+                    .build())
                 .build());
 
         return nodeToolBuilder.build();

@@ -56,11 +56,12 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         assertThat(behavior.getReusedChildNodeDescriptions()).contains(behavior);
         assertThat(behavior.getPalette().getNodeTools()).extracting(NodeTool::getName).doesNotContain("New Physical Actor");
         var newTool = diagram.getPalette().getNodeTools().stream().filter(tool -> "New Behavior Component".equals(tool.getName())).findFirst().orElseThrow();
-        var createView = (org.eclipse.sirius.components.view.diagram.CreateView) newTool.getBody().getFirst().getChildren().getFirst();
+        var createView = (org.eclipse.sirius.components.view.diagram.CreateView) newTool.getBody().getFirst().getChildren().getFirst().getChildren().getFirst();
         assertThat(createView.getElementDescription()).isSameAs(behavior);
         var interpreter = new AQLInterpreter(List.of(PABDiagramSemanticCandidatesService.class), List.of(), List.of(SysmlPackage.eINSTANCE));
         assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, structure), behavior.getSemanticCandidatesExpression()).asObjects().orElseThrow()).containsExactly(component, child);
     }
+
     @Test
     public void getDeployedBehaviorComponentCandidatesWhenComponentIsDeployedShouldUseDedicatedItalicNode() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
@@ -89,7 +90,7 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var deployTool = description.getPalette().getNodeTools().stream().filter(tool -> "Deploy Behavior Component".equals(tool.getName())).findFirst().orElseThrow();
         assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, host), deployTool.getPreconditionExpression()).asBoolean()).contains(true);
         assertThat(interpreter.evaluateExpression(Map.of(VariableManager.SELF, deployed), deployTool.getPreconditionExpression()).asBoolean()).contains(false);
-        var createView = (org.eclipse.sirius.components.view.diagram.CreateView) deployTool.getBody().getFirst().getChildren().getFirst();
+        var createView = (org.eclipse.sirius.components.view.diagram.CreateView) deployTool.getBody().getFirst().getChildren().getFirst().getChildren().getFirst();
         assertThat(createView.getElementDescription()).isSameAs(description);
         assertThat(createView.getParentViewExpression()).isEqualTo("aql:selectedNode");
     }

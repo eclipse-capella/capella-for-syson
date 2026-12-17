@@ -19,6 +19,7 @@ import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ChangeContextBuilder;
+import org.eclipse.sirius.components.view.builder.generated.view.LetBuilder;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.NodeContainmentKind;
 import org.eclipse.sirius.components.view.diagram.NodeTool;
@@ -44,21 +45,27 @@ public class ComponentToolProvider {
     public NodeTool createNewComponentNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
                 .name("New Component")
-                .iconURLsExpression("/icons/full/obj16/LogicalComponent.svg");
+                .iconURLsExpression("/icons/full/obj16/LogicalComponent.svg")
+                .elementsToSelectExpression("aql:newElement");
 
         cache.getNodeDescription(ComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
-
-            ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of0(LAMutationService::createComponentLA).aqlSelf())
+            LetBuilder letBuilder = this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of0(LAMutationService::createComponentLA).aqlSelf())
                     .children(
-                            this.diagramBuilderHelper.newCreateView()
-                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
-                                    .elementDescription(nodeDescription)
-                                    .parentViewExpression(ServiceMethod.of1(LARepresentationQueryService::findComponentGraphicalParent).aqlSelf(DiagramContext.DIAGRAM_CONTEXT))
-                                    .semanticElementExpression(AQLConstants.AQL_SELF)
-                                    .variableName("newInstanceView").build());
+                            this.viewBuilderHelper.newChangeContext()
+                                    .expression("aql:newElement")
+                                    .children(
+                                            this.diagramBuilderHelper.newCreateView()
+                                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                                    .elementDescription(nodeDescription)
+                                                    .parentViewExpression(ServiceMethod.of1(LARepresentationQueryService::findComponentGraphicalParent).aqlSelf(DiagramContext.DIAGRAM_CONTEXT))
+                                                    .semanticElementExpression(AQLConstants.AQL_SELF)
+                                                    .variableName("newInstanceView").build())
+                                    .build()
+                    );
 
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(letBuilder.build());
         });
 
         return nodeToolBuilder.build();
@@ -67,13 +74,14 @@ public class ComponentToolProvider {
     public NodeTool createNewActorComponentNodeTool(IViewDiagramElementFinder cache) {
 
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Actor")
                 .iconURLsExpression("/icons/full/obj16/LogicalActor.svg");
 
         cache.getNodeDescription(ComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
 
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of0(CommonCreationService::createActor).aqlSelf())
+                    .expression("aql:newElement")
                     .children(
                             this.diagramBuilderHelper.newCreateView()
                                     .containmentKind(NodeContainmentKind.CHILD_NODE)
@@ -82,7 +90,11 @@ public class ComponentToolProvider {
                                     .semanticElementExpression(AQLConstants.AQL_SELF)
                                     .variableName("newInstanceView").build());
 
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of0(CommonCreationService::createActor).aqlSelf())
+                    .children(changeContextBuilder.build())
+                    .build());
         });
 
         return nodeToolBuilder.build();

@@ -74,20 +74,24 @@ public class FunctionPaletteProvider {
                 .initialDirectEditLabelExpression(ServiceMethod.<DiagramQueryLabelService, Element>of0(DiagramQueryLabelService::getDefaultInitialDirectEditLabel).aqlSelf())
                 .body(this.viewBuilderHelper.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build());
 
-        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+        var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool().elementsToSelectExpression("aql:newElement")
                 .name("New Function")
                 .iconURLsExpression("/icons/full/obj16/SystemFunction.svg");
 
         cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(functionNodeDescription -> {
-            nodeToolBuilder.body(this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
-                    .children(this.diagramBuilderHelper.newCreateView()
-                            .containmentKind(NodeContainmentKind.CHILD_NODE)
-                            .elementDescription(functionNodeDescription)
-                            .parentViewExpression("aql:selectedNode")
-                            .semanticElementExpression(AQLConstants.AQL_SELF)
-                            .variableName("newInstanceView")
-                            .build())
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
+                    .children(this.viewBuilderHelper.newChangeContext()
+                        .expression("aql:newElement")
+                        .children(this.diagramBuilderHelper.newCreateView()
+                                .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                .elementDescription(functionNodeDescription)
+                                .parentViewExpression("aql:selectedNode")
+                                .semanticElementExpression(AQLConstants.AQL_SELF)
+                                .variableName("newInstanceView")
+                                .build())
+                        .build())
                     .build());
         });
 

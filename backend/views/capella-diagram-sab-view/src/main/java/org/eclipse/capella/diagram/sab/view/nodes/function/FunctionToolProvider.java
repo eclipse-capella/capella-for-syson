@@ -41,12 +41,13 @@ public class FunctionToolProvider {
 
     public NodeTool createNewFunctionNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Function")
                 .iconURLsExpression("/icons/full/obj16/SystemFunction.svg");
 
         cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()
-                    .expression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
+                    .expression("aql:newElement")
                     .children(this.diagramBuilderHelper.newCreateView()
                             .containmentKind(NodeContainmentKind.CHILD_NODE)
                             .elementDescription(nodeDescription)
@@ -54,7 +55,11 @@ public class FunctionToolProvider {
                             .semanticElementExpression(AQLConstants.AQL_SELF)
                             .variableName(Node.SELECTED_NODE)
                             .build());
-            nodeToolBuilder.body(changeContextBuilder.build());
+            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                    .variableName("newElement")
+                    .valueExpression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
+                    .children(changeContextBuilder.build())
+                    .build());
         });
 
         return nodeToolBuilder.build();

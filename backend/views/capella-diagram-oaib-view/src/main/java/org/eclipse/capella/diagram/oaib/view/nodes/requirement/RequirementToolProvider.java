@@ -41,18 +41,23 @@ public class RequirementToolProvider {
 
     public NodeTool createNewRequirementNodeTool(IViewDiagramElementFinder cache) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
+                .elementsToSelectExpression("aql:newElement")
                 .name("New Requirement")
                 .iconURLsExpression("/icons/full/obj16/Requirement.svg");
         cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> nodeToolBuilder.body(
-                this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of0(CommonCreationService::createRequirement).aqlSelf())
-                        .children(this.diagramBuilderHelper.newCreateView()
-                                .containmentKind(NodeContainmentKind.CHILD_NODE)
-                                .elementDescription(nodeDescription)
-                                .parentViewExpression(AQLUtils.aqlString(Node.SELECTED_NODE))
-                                .semanticElementExpression(AQLConstants.AQL_SELF)
-                                .variableName("newInstanceView")
-                                .build())
+                this.viewBuilderHelper.newLet()
+                        .variableName("newElement")
+                        .valueExpression(ServiceMethod.of0(CommonCreationService::createRequirement).aqlSelf())
+                        .children(this.viewBuilderHelper.newChangeContext()
+                            .expression("aql:newElement")
+                            .children(this.diagramBuilderHelper.newCreateView()
+                                    .containmentKind(NodeContainmentKind.CHILD_NODE)
+                                    .elementDescription(nodeDescription)
+                                    .parentViewExpression(AQLUtils.aqlString(Node.SELECTED_NODE))
+                                    .semanticElementExpression(AQLConstants.AQL_SELF)
+                                    .variableName("newInstanceView")
+                                    .build())
+                            .build())
                         .build()));
         return nodeToolBuilder.build();
     }
