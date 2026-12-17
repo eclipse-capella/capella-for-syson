@@ -174,6 +174,7 @@ It isn't possible to drop a root function to allocate it.
 - https://github.com/eclipse-capella/capella-for-syson/issues/476[#476] [pab] Add PAB Behavior component ports.
 - https://github.com/eclipse-capella/capella-for-syson/issues/476[#476] [pab] Add PAB Node component ports.
 - https://github.com/eclipse-capella/capella-for-syson/issues/571[#571] [enh] Add Functional Exchange edges to PAB.
+- https://github.com/eclipse-capella/capella-for-syson/issues/186[#186] [enh] Add Function drop from diagram in SDFB to change containment.
 
 == 2026.11.0
 
