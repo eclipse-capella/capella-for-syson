@@ -18,6 +18,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortNod
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
+import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -46,7 +47,7 @@ public class BehaviorComponentNodeDescriptionProvider extends AbstractNodeDescri
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getPartUsage()))
-                .semanticCandidatesExpression(ServiceMethod.of0(PABDiagramSemanticCandidatesService::getBehaviorComponentCandidates).aqlSelf())
+                .semanticCandidatesExpression(ServiceMethod.of1(PABDiagramSemanticCandidatesService::getBehaviorComponentCandidates).aqlSelf(DiagramContext.DIAGRAM_CONTEXT))
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)

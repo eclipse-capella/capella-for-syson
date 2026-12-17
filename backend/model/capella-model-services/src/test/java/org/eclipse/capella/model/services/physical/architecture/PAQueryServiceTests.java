@@ -14,6 +14,7 @@ package org.eclipse.capella.model.services.physical.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.eclipse.capella.model.transverse.services.ArcadiaElementContentAdapter;
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
@@ -30,6 +31,8 @@ import org.junit.jupiter.api.Test;
 public class PAQueryServiceTests extends AbstractSemanticTests {
 
     private final PAQueryService paQueryService = new PAQueryService();
+
+    private final CommonQueryService commonQueryService = new CommonQueryService();
 
     private final CommonCreationService creationService = new CommonCreationService();
 
@@ -148,4 +151,35 @@ public class PAQueryServiceTests extends AbstractSemanticTests {
         assertThat(this.paQueryService.isNodePhysicalActor(null)).isFalse();
     }
 
+    @Test
+    public void getNodeComponentsWhenContextIsNestedShouldReturnNodesAcrossModelResource() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var node = mutations.createNodePhysicalComponentPA(structure);
+        var child = mutations.createNodePhysicalComponentPA(node);
+        var actor = mutations.createNodePhysicalActorPA(structure);
+        mutations.createBehaviorPhysicalComponentPA(structure);
+
+        assertThat(this.commonQueryService.getNodeComponents(child)).containsExactly(node, child, actor);
+        var resourceSet = structure.eResource().getResourceSet();
+        resourceSet.eAdapters().add(new ArcadiaElementContentAdapter(resourceSet));
+        assertThat(this.commonQueryService.getNodeComponents(child)).containsExactly(node, child, actor);
+        assertThat(this.commonQueryService.getNodeComponents(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement())).containsExactly(node, child, actor);
+    }
+
+    @Test
+    public void getBehaviorComponentsWhenContextIsNodeShouldIncludeNestedAndDeployedComponents() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var node = mutations.createNodePhysicalComponentPA(structure);
+        var behavior = mutations.createBehaviorPhysicalComponentPA(structure);
+        var child = mutations.createBehaviorPhysicalComponentPA(behavior);
+        var deployed = mutations.createDeployedBehaviorPhysicalComponentPA(node);
+
+        assertThat(this.commonQueryService.getBehaviorComponents(node)).containsExactly(behavior, child, deployed);
+        var resourceSet = structure.eResource().getResourceSet();
+        resourceSet.eAdapters().add(new ArcadiaElementContentAdapter(resourceSet));
+        assertThat(this.commonQueryService.getBehaviorComponents(node)).containsExactly(behavior, child, deployed);
+        assertThat(this.commonQueryService.getBehaviorComponents(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement())).containsExactly(behavior, child, deployed);
+    }
 }

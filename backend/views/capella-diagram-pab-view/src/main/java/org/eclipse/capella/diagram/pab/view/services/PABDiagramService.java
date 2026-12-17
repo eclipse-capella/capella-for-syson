@@ -34,7 +34,7 @@ public class PABDiagramService {
                 .filter(structure -> structure == element || EcoreUtil.isAncestor(structure, element))
                 .filter(structure -> element instanceof Package
                         || commonQueryService.isComponent(element)
-                        || paQueryService.isNodePhysicalComponent(element)
+                        || commonQueryService.isNodeComponent(element)
                         || commonQueryService.isBehaviorComponent(element))
                 .isPresent();
     }

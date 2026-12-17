@@ -108,7 +108,7 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
         var component = this.paMutationService.createNodePhysicalComponentPA(parent);
 
         assertThat(component.getOwner()).isSameAs(parent);
-        assertThat(new PAQueryService().isNodePhysicalComponent(component)).isTrue();
+        assertThat(new CommonQueryService().isNodeComponent(component)).isTrue();
     }
     @Test
     public void createNodePhysicalActorPAInStructureShouldCreateNodeActorInStructure() {
@@ -116,7 +116,7 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
         var actor = this.paMutationService.createNodePhysicalActorPA(structure);
         assertThat(actor.getOwner()).isSameAs(structure);
         assertThat(actor.getName()).startsWith("PA ");
-        assertThat(new PAQueryService().isNodePhysicalComponent(actor)).isTrue();
+        assertThat(new CommonQueryService().isNodeComponent(actor)).isTrue();
         assertThat(new CommonQueryService().isComponentActor(actor)).isTrue();
         assertThat(new CommonQueryService().isComponentHumanActor(actor)).isFalse();
     }

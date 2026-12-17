@@ -38,9 +38,9 @@ public class PAQueryService {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
-    private final ModelQueryAQLService modelQueryService = new ModelQueryAQLService();
-
     private final TypeQueryService typeQueryService = new TypeQueryService();
+
+    private final ModelQueryAQLService modelQueryService = new ModelQueryAQLService();
 
     /**
      * Checks allocation eligibility for the PAB function increment, excluding the root system.
@@ -98,7 +98,7 @@ public class PAQueryService {
     public boolean canCreatePhysicalNodeComponent(Element parent) {
         return this.getPhysicalStructurePackage(parent)
                 .filter(structure -> EcoreUtil.isAncestor(structure, parent))
-                .filter(structure -> (this.isNodePhysicalComponent(parent) && !this.commonQueryService.isComponentHumanActor(parent))
+                .filter(structure -> (this.commonQueryService.isNodeComponent(parent) && !this.commonQueryService.isComponentHumanActor(parent))
                         || this.commonQueryService.isRootSystem(parent))
                 .isPresent();
     }
@@ -127,7 +127,7 @@ public class PAQueryService {
     public boolean canCreateDeployedBehaviorComponent(PartUsage host) {
         return this.getPhysicalStructurePackage(host)
                 .filter(structure -> EcoreUtil.isAncestor(structure, host))
-                .filter(structure -> this.isNodePhysicalComponent(host) || this.commonQueryService.isBehaviorComponent(host))
+                .filter(structure -> this.commonQueryService.isNodeComponent(host) || this.commonQueryService.isBehaviorComponent(host))
                 .isPresent();
     }
 
@@ -182,27 +182,17 @@ public class PAQueryService {
      * Checks whether a physical actor can become human without retaining physical children.
      */
     public boolean canSetPhysicalActorHuman(PartUsage actor) {
-        return this.isNodePhysicalComponent(actor)
+        return this.commonQueryService.isNodeComponent(actor)
                 && this.commonQueryService.isComponentActor(actor)
                 && actor.getOwnedMember().stream()
                 .noneMatch(child -> this.commonQueryService.isNodeComponent(child) || this.commonQueryService.isBehaviorComponent(child));
     }
 
     /**
-     * Checks the node nature, including human and non-human actors.
-     */
-    public boolean isNodePhysicalComponent(EObject eObject) {
-        if (eObject instanceof PartUsage part) {
-            return this.commonQueryService.checkType(part, CommonQueryService.ARCADIA_PREFIX + "NodeComponent");
-        }
-        return false;
-    }
-
-    /**
      * Checks for a Node Physical Actor, whether human or non-human.
      */
     public boolean isNodePhysicalActor(EObject eObject) {
-        return this.isNodePhysicalComponent(eObject) && this.commonQueryService.isComponentActor(eObject);
+        return this.commonQueryService.isNodeComponent(eObject) && this.commonQueryService.isComponentActor(eObject);
     }
 
 }

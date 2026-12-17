@@ -69,6 +69,7 @@ The _In Flow Ports_ and _Out Flow Ports_ categories are no longer displayed for 
 - https://github.com/eclipse-capella/capella-for-syson/issues/559[#559] [diagrams] Ensure created elements are selected on diagrams.
 - https://github.com/eclipse-capella/capella-for-syson/issues/381[#381] [services] Reject component exchange reconnection between invalid ports.
 INOUT and unset port directions remain supported, as does Communication Mean reconnection to Operational Entities in OAB and OCB.
+- https://github.com/eclipse-capella/capella-for-syson/issues/562[#562] [fix] Fixed PAB semantic candidates.
 
 === New Features
 
