@@ -158,6 +158,7 @@ Dropping a function from the explorer on a component allocates it if it isn't al
 Moving a function from one parent node to another parent node in the diagram updates its allocation.
 It isn't possible to drop a root function to allocate it.
 - https://github.com/eclipse-capella/capella-for-syson/issues/321[#321] [fix] Prevent allocation of root functions through the Details view.
+- [releng] Add support for skipping pull request size check.
 
 == 2026.11.0
 
