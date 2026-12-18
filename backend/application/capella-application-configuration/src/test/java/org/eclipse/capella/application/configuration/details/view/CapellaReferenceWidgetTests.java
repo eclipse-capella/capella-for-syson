@@ -307,7 +307,7 @@ public class CapellaReferenceWidgetTests {
                 creationService.createComponentExchange(sourceComponent, targetComponent), List.of(sourceComponent, targetComponent));
         assertThat(endpointsByExchange).allSatisfy((exchange, endpoints) -> {
             var variables = new VariableManager();
-            variables.put(VariableManager.SELF, exchange);
+            variables.put(RepresentationVariables.SELF.name(), exchange);
             assertThat(sourceWidgets).allSatisfy(widget -> {
                 assertThat(widget.getLabelProvider().apply(variables)).isEqualTo("Source");
                 assertThat(widget.getIsReadOnlyProvider().apply(variables)).isTrue();
@@ -457,7 +457,7 @@ public class CapellaReferenceWidgetTests {
     private ReferenceWidget render(ReferenceWidgetDescription description, EObject owner) {
         when(this.objectSearchService.getObject(this.editingContext, this.identityService.getId(owner))).thenReturn(Optional.of(owner));
         var variables = new VariableManager();
-        variables.put(VariableManager.SELF, owner);
+        variables.put(RepresentationVariables.SELF.name(), owner);
         var element = new ReferenceWidgetComponent(new ReferenceWidgetComponentProps(variables, description)).render();
         var descriptor = new ReferenceWidgetDescriptor();
         List<Object> children = new ArrayList<>();

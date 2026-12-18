@@ -24,6 +24,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.Failure;
 import org.eclipse.sirius.components.representations.IStatus;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.syson.sysml.FlowUsage;
@@ -60,7 +61,7 @@ public class FunctionalExchangeFunctionsReferenceWidgetProvider implements ICape
 
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof EObject eObject) {
             return this.commonQueryService.getFunctions(eObject);
         }
@@ -70,7 +71,7 @@ public class FunctionalExchangeFunctionsReferenceWidgetProvider implements ICape
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         List<?> returnValue = List.of();
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof FlowUsage flowUsage) {
             if (ARCADIA_SOURCE.equals(referenceDescription.getReferenceNameExpression())) {
                 returnValue = Optional.ofNullable(this.commonQueryService.getFunctionalExchangeSourceFunction(flowUsage)).stream().toList();

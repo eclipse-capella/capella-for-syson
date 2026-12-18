@@ -13,6 +13,7 @@
 package org.eclipse.capella.table.view.providers;
 
 import org.eclipse.sirius.components.core.api.ILabelService;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.tables.descriptions.TableDescription;
 
@@ -35,7 +36,7 @@ public class TableLabelProvider implements Function<VariableManager, String> {
     @Override
     public String apply(VariableManager variableManager) {
         return variableManager.get(TableDescription.LABEL, String.class)
-                .orElseGet(() -> variableManager.get(VariableManager.SELF, Object.class)
+                .orElseGet(() -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                         .map(object -> this.labelService.getStyledLabel(object).toString())
                         .orElse(null));
     }

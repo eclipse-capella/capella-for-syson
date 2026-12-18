@@ -25,6 +25,7 @@ import org.eclipse.sirius.components.forms.description.AbstractControlDescriptio
 import org.eclipse.sirius.components.forms.description.FormDescription;
 import org.eclipse.sirius.components.forms.description.GroupDescription;
 import org.eclipse.sirius.components.forms.description.PageDescription;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
@@ -78,7 +79,7 @@ public class SemanticBrowserDescriptionProvider implements IRelatedElementsDescr
 
     @Override
     public FormDescription getFormDescription() {
-        Function<VariableManager, String> targetObjectIdProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class)
+        Function<VariableManager, String> targetObjectIdProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .map(this.identityService::getId)
                 .orElse(null);
 
@@ -87,7 +88,7 @@ public class SemanticBrowserDescriptionProvider implements IRelatedElementsDescr
         return FormDescription.newFormDescription(FORM_DESCRIPTION_ID)
                 .label(FORM_TITLE)
                 .idProvider(this::getFormId)
-                .targetObjectIdProvider(variableManager -> variableManager.get(VariableManager.SELF, Object.class).map(this.identityService::getId).orElse(null))
+                .targetObjectIdProvider(variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class).map(this.identityService::getId).orElse(null))
                 .labelProvider(variableManager -> FORM_TITLE)
                 .targetObjectIdProvider(targetObjectIdProvider)
                 .canCreatePredicate(variableManager -> false)
@@ -116,22 +117,22 @@ public class SemanticBrowserDescriptionProvider implements IRelatedElementsDescr
                 .idProvider(variableManager -> FORM_TITLE)
                 .labelProvider(variableManager -> FORM_TITLE)
                 .displayModeProvider(variableManager -> GroupDisplayMode.TOGGLEABLE_AREAS)
-                .semanticElementsProvider(variableManager -> variableManager.get(VariableManager.SELF, Object.class).stream().toList())
+                .semanticElementsProvider(variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class).stream().toList())
                 .controlDescriptions(controlDescriptions)
                 .build();
     }
 
     private PageDescription getPageDescription(List<GroupDescription> groupDescriptions) {
-        Function<VariableManager, String> idProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class)
+        Function<VariableManager, String> idProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .map(this.identityService::getId)
                 .orElseGet(() -> UUID.randomUUID().toString());
 
-        Function<VariableManager, String> labelProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class)
+        Function<VariableManager, String> labelProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .map(this.labelService::getStyledLabel)
                 .map(Object::toString)
                 .orElse("");
 
-        Function<VariableManager, List<?>> semanticElementsProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class).stream().toList();
+        Function<VariableManager, List<?>> semanticElementsProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class).stream().toList();
 
         return PageDescription.newPageDescription(PAGE_DESCRIPTION_ID)
                 .idProvider(idProvider)

@@ -13,6 +13,7 @@
 package org.eclipse.capella.table.view.providers;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.tables.descriptions.ColumnDescription;
 import org.eclipse.syson.sysml.ActionUsage;
@@ -30,7 +31,7 @@ public class CellOptionIdProvider implements Function<VariableManager, String> {
     @Override
     public String apply(VariableManager variableManager) {
 
-        EObject self = variableManager.get(VariableManager.SELF, EObject.class).orElse(null);
+        EObject self = variableManager.get(RepresentationVariables.SELF.name(), EObject.class).orElse(null);
         Object columnTargetObject = variableManager.get(ColumnDescription.COLUMN_TARGET_OBJECT, Object.class).orElse(null);
         String cellOptionCandidate = variableManager.getVariables().get("candidate").toString();
 

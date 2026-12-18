@@ -41,6 +41,7 @@ import org.eclipse.sirius.components.core.api.IRepresentationDescriptionSearchSe
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.description.DiagramDescription;
 import org.eclipse.sirius.components.emf.services.api.IEMFEditingContext;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
@@ -148,7 +149,7 @@ public class CreateCapellaDiagramEventHandler implements IEditingContextEventHan
                 EObject targetObject = optionalTargetObject.get();
                 var diagramName = this.getRepresentationName(createRepresentationInput.representationDescriptionId());
                 var variableManager = new VariableManager();
-                variableManager.put(VariableManager.SELF, targetObject);
+                variableManager.put(RepresentationVariables.SELF.name(), targetObject);
                 variableManager.put(DiagramDescription.LABEL, diagramName);
                 String label = diagramDescription.getLabelProvider().apply(variableManager);
                 List<String> iconURLs = diagramDescription.getIconURLsProvider().apply(variableManager);
