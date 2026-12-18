@@ -88,7 +88,7 @@ public class ShowAllConnectedElementsIntegrationTests extends AbstractIntegratio
         assertThat(subscriptionResult.errors()).isNotNull();
         var diagramFlux = subscriptionResult.flux();
 
-        // Executing the show all contained elements and checking the result should be removed once #378 is fixed: the diagram should contain enough data to perform this test without this initialization.
+        // Executing the show all contained elements and checking the result should be removed once #348 is fixed: the diagram should contain enough data to perform this test without this initialization.
         Runnable executeShowAllContainedElementsRecursiveOnDiagram = () -> {
             this.toolTester.invokeDiagramTool(CapellaProjectData.EDITING_CONTEXT_ID, CapellaProjectData.GraphicalIds.LAB_LOGICAL_ARCHITECTURE_BLANK_DIAGRAM_ID,
                     "Show all contained elements (recursive)");
@@ -131,7 +131,7 @@ public class ShowAllConnectedElementsIntegrationTests extends AbstractIntegratio
     }
 
     private void initializeSemanticData() {
-        // This initialization method should be removed once #378 is fixed: we should have all the elements in our test model.
+        // This initialization method should be removed once #348 is fixed: we should have all the elements in our test model.
         ExecuteEditingContextFunctionInput semanticInitializationInput = new ExecuteEditingContextFunctionInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, (editingContext, input) -> {
             IPayload result = new SuccessPayload(input.id());
             CommonQueryService commonQueryService = new CommonQueryService();

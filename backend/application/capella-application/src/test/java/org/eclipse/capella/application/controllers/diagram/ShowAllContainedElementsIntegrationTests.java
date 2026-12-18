@@ -94,7 +94,7 @@ public class ShowAllContainedElementsIntegrationTests extends AbstractIntegratio
         AtomicReference<String> systemComponentId = new AtomicReference<>();
 
         var checkDiagramContentAfterDiagramTool = assertRefreshedDiagramThat(diagram -> {
-            // This test should be completed to check for additional elements once #378 is fixed.
+            // This test should be completed to check for additional elements once #348 is fixed.
             assertThat(diagram.getNodes()).hasSize(1);
             assertThat(diagram.getNodes().getFirst().getInsideLabel().getText()).isEqualTo("system");
             systemComponentId.set(diagram.getNodes().getFirst().getId());
@@ -141,7 +141,7 @@ public class ShowAllContainedElementsIntegrationTests extends AbstractIntegratio
         };
 
         var checkDiagramContentAfterDiagramTool = assertRefreshedDiagramThat(diagram -> {
-            // This test should be completed to once #378 is fixed.
+            // This test should be completed to once #348 is fixed.
             assertThat(diagram.getNodes()).hasSize(1);
             Node system = diagram.getNodes().getFirst();
             assertThat(system.getInsideLabel().getText()).isEqualTo("system");
@@ -168,7 +168,7 @@ public class ShowAllContainedElementsIntegrationTests extends AbstractIntegratio
     }
 
     private void initializeSemanticData() {
-        // This initialization method should be removed once #378 is fixed: we should have all the elements in our test model.
+        // This initialization method should be removed once #348 is fixed: we should have all the elements in our test model.
         ExecuteEditingContextFunctionInput semanticInitializationInput = new ExecuteEditingContextFunctionInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, (editingContext, input) -> {
             IPayload result = new SuccessPayload(input.id());
             CommonQueryService commonQueryService = new CommonQueryService();

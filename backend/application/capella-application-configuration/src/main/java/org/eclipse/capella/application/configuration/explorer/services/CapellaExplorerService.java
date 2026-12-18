@@ -13,6 +13,7 @@
 package org.eclipse.capella.application.configuration.explorer.services;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,7 +24,6 @@ import org.eclipse.capella.application.configuration.explorer.services.api.ICape
 import org.eclipse.capella.application.configuration.explorer.services.api.ICapellaExplorerService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EAnnotation;
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.sirius.components.core.api.IContentService;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -38,6 +38,7 @@ import org.eclipse.syson.services.api.ISysONResourceService;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Namespace;
 import org.eclipse.syson.sysml.util.ElementUtil;
+import org.eclipse.syson.tree.explorer.services.ExplorerRepresentationMetadata;
 import org.springframework.stereotype.Service;
 
 /**
@@ -127,7 +128,8 @@ public class CapellaExplorerService implements ICapellaExplorerService {
         if (self instanceof ICapellaExplorerFragment fragment) {
             hasChildren = fragment.hasChildren(editingContext, existingRepresentations, expandedIds, activeFilterIds);
         } else if (self instanceof Resource resource) {
-            hasChildren = !this.filterService.applyFilters(editingContext, resource.getContents(), activeFilterIds).isEmpty();
+            hasChildren = !this.filterService.applyFilters(editingContext, resource.getContents(), activeFilterIds).isEmpty()
+                    || this.hasRepresentation(resource, existingRepresentations);
         } else if (self instanceof Element element) {
             List<Object> contents = this.filterService.applyFilters(editingContext, this.contentService.getContents(self), activeFilterIds);
             hasChildren = !contents.isEmpty() && contents.stream().anyMatch(e -> !(e instanceof EAnnotation))
@@ -138,9 +140,9 @@ public class CapellaExplorerService implements ICapellaExplorerService {
         return hasChildren;
     }
 
-    private boolean hasRepresentation(EObject self, List<RepresentationMetadata> existingRepresentations) {
+    private boolean hasRepresentation(Object self, List<RepresentationMetadata> existingRepresentations) {
         String id = this.identityService.getId(self);
-        return existingRepresentations.stream().anyMatch(representation -> Objects.equals(representation.getTargetObjectId(), id));
+        return ExplorerRepresentationMetadata.forTarget(existingRepresentations, id).findAny().isPresent();
     }
 
     @Override
@@ -152,6 +154,11 @@ public class CapellaExplorerService implements ICapellaExplorerService {
                 result.addAll(fragment.getChildren(editingContext, existingRepresentations, expandedIds, activeFilterIds));
             }
         } else {
+            if (self instanceof Resource && expandedIds.contains(id)) {
+                ExplorerRepresentationMetadata.forTarget(existingRepresentations, id)
+                        .sorted(Comparator.comparing(RepresentationMetadata::getLabel))
+                        .forEachOrdered(result::add);
+            }
             result.addAll(this.explorerServices.getDefaultChildren(self, editingContext, expandedIds, existingRepresentations));
         }
 
