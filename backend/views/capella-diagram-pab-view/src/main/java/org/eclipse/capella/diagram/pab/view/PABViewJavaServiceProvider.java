@@ -19,6 +19,7 @@ import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsServi
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
+import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.capella.model.services.physical.architecture.PARepresentationQueryService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
@@ -30,6 +31,7 @@ import org.eclipse.syson.diagram.services.DiagramMutationExposeService;
 import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
 import org.eclipse.syson.diagram.services.DiagramQueryLabelService;
 import org.springframework.stereotype.Service;
+import org.eclipse.syson.diagram.services.aql.DiagramQueryAQLService;
 
 /**
  * Provides the java services used by the Physical Architecture Blank diagram.
@@ -47,9 +49,11 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
                     DiagramMutationExposeService.class,
                     DiagramMutationLabelService.class,
                     DiagramQueryLabelService.class,
+                    DiagramQueryAQLService.class,
                     PABDiagramService.class,
                     PABDiagramSemanticCandidatesService.class,
                     PAMutationService.class,
+                    TransverseRepresentationReconnectToolServices.class,
                     PARepresentationQueryService.class,
                     PAQueryService.class,
                     ShowRelatedElementsService.class);

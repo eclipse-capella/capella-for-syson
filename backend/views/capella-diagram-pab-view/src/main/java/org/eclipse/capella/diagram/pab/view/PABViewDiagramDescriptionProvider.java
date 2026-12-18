@@ -13,7 +13,10 @@
 
 package org.eclipse.capella.diagram.pab.view;
 
+import java.util.List;
+
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.DeployedBehaviorComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNodeDescriptionProvider;
@@ -24,6 +27,7 @@ import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
+import org.eclipse.sirius.components.view.builder.providers.IDiagramElementDescriptionProvider;
 import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescriptionProvider;
 import org.eclipse.sirius.components.view.diagram.ArrangeLayoutDirection;
 import org.eclipse.sirius.components.view.diagram.DiagramLayoutOption;
@@ -61,24 +65,19 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
                 .build();
 
         var cache = new DefaultViewDiagramElementFinder();
-        var componentProvider = new PhysicalComponentNodeDescriptionProvider(colorProvider);
-        var behaviorProvider = new BehaviorComponentNodeDescriptionProvider(colorProvider);
-        var deployedProvider = new DeployedBehaviorComponentNodeDescriptionProvider(colorProvider);
-        var functionProvider = new FunctionNodeDescriptionProvider(colorProvider);
-        var functionPortProvider = new FunctionPortNodeDescriptionProvider(colorProvider);
-        var componentPortProvider = new ComponentPortNodeDescriptionProvider(colorProvider);
-        cache.put(componentPortProvider.create());
-        cache.put(functionPortProvider.create());
-        cache.put(functionProvider.create());
-        cache.put(componentProvider.create());
-        cache.put(behaviorProvider.create());
-        cache.put(deployedProvider.create());
-        componentProvider.link(diagramDescription, cache);
-        behaviorProvider.link(diagramDescription, cache);
-        deployedProvider.link(diagramDescription, cache);
-        functionProvider.link(diagramDescription, cache);
-        functionPortProvider.link(diagramDescription, cache);
-        componentPortProvider.link(diagramDescription, cache);
+        List<IDiagramElementDescriptionProvider> diagramElementDescriptionProviders = List.of(
+                new PhysicalComponentNodeDescriptionProvider(colorProvider),
+                new BehaviorComponentNodeDescriptionProvider(colorProvider),
+                new DeployedBehaviorComponentNodeDescriptionProvider(colorProvider),
+                new FunctionNodeDescriptionProvider(colorProvider),
+                new FunctionPortNodeDescriptionProvider(colorProvider),
+                new ComponentPortNodeDescriptionProvider(colorProvider),
+                new FunctionalExchangeEdgeDescriptionProvider(colorProvider)
+        );
+
+        diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
+        diagramElementDescriptionProviders.forEach(diagramElementDescriptionProvider -> diagramElementDescriptionProvider.link(diagramDescription, cache));
+
         diagramDescription.setPalette(new PABDiagramPaletteProvider().createDiagramPalette(cache));
         return diagramDescription;
     }
