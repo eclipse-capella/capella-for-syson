@@ -14,6 +14,7 @@ package org.eclipse.capella.table.view.providers;
 
 import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 
 import java.util.function.Function;
@@ -27,7 +28,7 @@ public class ColumnTargetObjectIdProvider implements Function<VariableManager, S
 
     @Override
     public String apply(VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, ENamedElement.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), ENamedElement.class)
                 .map(eNamedElement -> EcoreUtil.getURI(eNamedElement).toString())
                 .orElse("");
     }

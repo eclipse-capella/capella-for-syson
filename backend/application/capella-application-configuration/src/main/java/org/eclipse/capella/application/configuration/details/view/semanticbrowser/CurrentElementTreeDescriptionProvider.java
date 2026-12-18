@@ -31,6 +31,7 @@ import org.eclipse.sirius.components.forms.WidgetIdProvider;
 import org.eclipse.sirius.components.forms.components.TreeComponent;
 import org.eclipse.sirius.components.forms.description.TreeDescription;
 import org.eclipse.sirius.components.representations.Success;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.RepresentationMetadata;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.services.api.IRepresentationMetadataSearchService;
@@ -108,12 +109,12 @@ public class CurrentElementTreeDescriptionProvider implements ICurrentElementTre
     }
 
     private String getTargetObjectIdProvider(VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, Object.class).map(this.identityService::getId).orElse(null);
+        return variableManager.get(RepresentationVariables.SELF.name(), Object.class).map(this.identityService::getId).orElse(null);
     }
 
     private String getNodeId(VariableManager variableManager) {
         String result = null;
-        var self = variableManager.get(VariableManager.SELF, Object.class).orElse(null);
+        var self = variableManager.get(RepresentationVariables.SELF.name(), Object.class).orElse(null);
         if (self instanceof String) {
             result = "category/" + self;
         } else if (self instanceof EReference eReference) {
@@ -128,7 +129,7 @@ public class CurrentElementTreeDescriptionProvider implements ICurrentElementTre
 
     private String getNodeLabel(VariableManager variableManager) {
         String result = null;
-        var self = variableManager.get(VariableManager.SELF, Object.class).orElse(null);
+        var self = variableManager.get(RepresentationVariables.SELF.name(), Object.class).orElse(null);
         if (self instanceof String stringValue) {
             result = stringValue;
         } else if (self != null) {
@@ -139,7 +140,7 @@ public class CurrentElementTreeDescriptionProvider implements ICurrentElementTre
 
     private List<String> getNodeImageURL(VariableManager variableManager) {
         List<String> result = List.of(CoreImageConstants.DEFAULT_SVG);
-        var self = variableManager.get(VariableManager.SELF, Object.class).orElse(null);
+        var self = variableManager.get(RepresentationVariables.SELF.name(), Object.class).orElse(null);
         if (self instanceof String) {
             result = List.of(FOLDER_ICON_URL);
         } else if (self != null) {
@@ -155,7 +156,7 @@ public class CurrentElementTreeDescriptionProvider implements ICurrentElementTre
 
     private String getNodeKind(VariableManager variableManager) {
         String result = null;
-        var self = variableManager.get(VariableManager.SELF, Object.class).orElse(null);
+        var self = variableManager.get(RepresentationVariables.SELF.name(), Object.class).orElse(null);
         if (self instanceof String) {
             result = CATEGORY_KIND;
         } else if (self instanceof RepresentationMetadata representationMetadata) {
@@ -169,13 +170,13 @@ public class CurrentElementTreeDescriptionProvider implements ICurrentElementTre
     }
 
     private boolean isNodeSelectable(VariableManager variableManager) {
-        var self = variableManager.get(VariableManager.SELF, Object.class).orElse(null);
+        var self = variableManager.get(RepresentationVariables.SELF.name(), Object.class).orElse(null);
         return self instanceof EObject
                 || self instanceof RepresentationMetadata;
     }
 
     private List<?> getCurrentChildren(VariableManager variableManager) {
-        var self = variableManager.get(VariableManager.SELF, Object.class);
+        var self = variableManager.get(RepresentationVariables.SELF.name(), Object.class);
         var root = variableManager.get(TreeComponent.ROOT_VARIABLE, EObject.class);
         var ancestors = variableManager.get(TreeComponent.ANCESTORS_VARIABLE, List.class);
         IEditingContext editingContext = variableManager.get(IEditingContext.EDITING_CONTEXT, IEditingContext.class).orElse(null);
