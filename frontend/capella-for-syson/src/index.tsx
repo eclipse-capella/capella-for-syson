@@ -42,7 +42,9 @@ import {
   PaletteToolOverriddenContributionProps,
   paletteToolOverrideExtensionPoint,
 } from '@eclipse-sirius/sirius-components-palette';
+import { TableCellContribution, tableCellExtensionPoint } from '@eclipse-sirius/sirius-components-tables';
 import {
+  GQLTreeItemContextMenuEntry,
   TREE_REPRESENTATION_KIND,
   treeItemContextMenuEntryOverrideExtensionPoint,
 } from '@eclipse-sirius/sirius-components-trees';
@@ -60,9 +62,14 @@ import {
 } from '@eclipse-sirius/sirius-web-application';
 import {
   cleanupTextualDrafts,
+  CTVExpressionCell,
+  ctvExpressionCellsDocumentTransform,
   ExpressionPropertySection,
   InsertTextualSysMLv2ExplorerToolOverriddenContribution,
+  OpenTextualEditorMenuItem,
+  OpenTextualEditorPaletteTool,
   PublishProjectSysMLContentsAsLibraryCommand,
+  ShowInTextualEditor,
   SysMLImportedPackageNode,
   SysMLImportedPackageNodeConverter,
   SysMLImportedPackageNodeLayoutHandler,
@@ -77,6 +84,8 @@ import {
   SysMLViewFrameNodeConverter,
   SysMLViewFrameNodeLayoutHandler,
   SysONNavigationBarMenuIcon,
+  TEXTUAL_VIEW_REPRESENTATION_KIND,
+  TextualViewRepresentation,
 } from '@eclipse-syson/syson-components';
 import BubbleChartIcon from '@mui/icons-material/BubbleChart';
 import QuestionMarkOutlinedIcon from '@mui/icons-material/QuestionMarkOutlined';
@@ -84,12 +93,6 @@ import { createRoot } from 'react-dom/client';
 import { httpOrigin, wsOrigin } from './core/URL';
 import { CapellaFooter } from './extensions/CapellaFooter';
 import { CapellaNavigationBarIcon } from './extensions/CapellaNavigationBarIcon';
-import {
-  textualEditorContextMenuOverrides,
-  textualEditorPaletteOverrides,
-  textualEditorPaletteTools,
-  textualEditorRepresentationFactories,
-} from './extensions/TextualEditorContributions';
 import './fonts.css';
 import './ReactFlow.css';
 import { capellaTheme } from './theme/capellaTheme';
@@ -104,17 +107,49 @@ const extensionRegistry: ExtensionRegistry = new ExtensionRegistry();
 
 extensionRegistry.putData(representationFactoryExtensionPoint, {
   identifier: 'syson_textualViewRepresentation',
-  data: textualEditorRepresentationFactories,
+  data: [
+    (representationMetadata) => {
+      return representationMetadata.kind === TEXTUAL_VIEW_REPRESENTATION_KIND ? TextualViewRepresentation : null;
+    },
+  ],
+});
+
+extensionRegistry.putData<TableCellContribution[]>(tableCellExtensionPoint, {
+  identifier: `syson_${tableCellExtensionPoint.identifier}`,
+  data: [
+    {
+      canHandle: (cell) => {
+        return cell.__typename === 'CTVExpressionCell';
+      },
+      component: CTVExpressionCell,
+    },
+  ],
 });
 
 extensionRegistry.putData(paletteToolExtensionPoint, {
   identifier: `syson_${paletteToolExtensionPoint.identifier}`,
-  data: textualEditorPaletteTools,
+  data: [
+    {
+      id: 'showInTextualEditor',
+      sectionId: 'show_in',
+      canHandle: (kind: string) => {
+        return kind === TREE_REPRESENTATION_KIND;
+      },
+      component: ShowInTextualEditor,
+    },
+  ],
 });
 
 extensionRegistry.putData(treeItemContextMenuEntryOverrideExtensionPoint, {
   identifier: `syson_${treeItemContextMenuEntryOverrideExtensionPoint.identifier}`,
-  data: textualEditorContextMenuOverrides,
+  data: [
+    {
+      canHandle: (entry: GQLTreeItemContextMenuEntry) => {
+        return entry.id === 'openTextualEditor';
+      },
+      component: OpenTextualEditorMenuItem,
+    },
+  ],
 });
 
 extensionRegistry.addComponent(footerExtensionPoint, {
@@ -159,7 +194,7 @@ const apolloClientOptionsConfigurer: ApolloClientOptionsConfigurer = (currentOpt
     : sysMLNodesStyleDocumentTransform;
   return {
     ...currentOptions,
-    documentTransform: newDocumentTransform,
+    documentTransform: newDocumentTransform.concat(ctvExpressionCellsDocumentTransform),
   };
 };
 extensionRegistry.putData(apolloClientOptionsConfigurersExtensionPoint, {
@@ -178,7 +213,12 @@ extensionRegistry.addComponent(navigationBarMenuIconExtensionPoint, {
 });
 
 const paletteToolOverriddenContributions: PaletteToolOverriddenContributionProps[] = [
-  ...textualEditorPaletteOverrides,
+  {
+    canHandle: (representationDescriptionId: string, tool: GQLTool) => {
+      return representationDescriptionId === TREE_REPRESENTATION_KIND && tool.id === 'openTextualEditor';
+    },
+    component: OpenTextualEditorPaletteTool,
+  },
   {
     canHandle: (representationDescriptionId: string, tool: GQLTool) => {
       return representationDescriptionId === TREE_REPRESENTATION_KIND && tool.id === 'newObjectsFromText';

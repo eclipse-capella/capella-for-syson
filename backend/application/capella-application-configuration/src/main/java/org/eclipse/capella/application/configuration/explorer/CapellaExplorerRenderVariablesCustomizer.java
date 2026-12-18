@@ -12,18 +12,15 @@
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.explorer;
 
-import java.util.List;
 import java.util.Objects;
 
 import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.representations.IRepresentationDescription;
 import org.eclipse.sirius.components.representations.IRepresentationRenderVariableCustomizer;
 import org.eclipse.sirius.components.representations.VariableManager;
-import org.eclipse.sirius.web.application.UUIDParser;
 import org.eclipse.sirius.web.application.views.explorer.services.ExplorerDescriptionProvider;
-import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.RepresentationMetadata;
-import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.services.api.IRepresentationMetadataSearchService;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.eclipse.syson.tree.explorer.view.services.SysONExplorerRenderVariablesCustomizer;
 import org.springframework.stereotype.Service;
 
 /**
@@ -34,22 +31,19 @@ import org.springframework.stereotype.Service;
 @Service
 public class CapellaExplorerRenderVariablesCustomizer implements IRepresentationRenderVariableCustomizer {
 
-    private final IRepresentationMetadataSearchService representationMetadataSearchService;
+    private final SysONExplorerRenderVariablesCustomizer sysONExplorerRenderVariablesCustomizer;
 
-    public CapellaExplorerRenderVariablesCustomizer(IRepresentationMetadataSearchService representationMetadataSearchService) {
-        this.representationMetadataSearchService = Objects.requireNonNull(representationMetadataSearchService);
+    public CapellaExplorerRenderVariablesCustomizer(SysONExplorerRenderVariablesCustomizer sysONExplorerRenderVariablesCustomizer) {
+        this.sysONExplorerRenderVariablesCustomizer = Objects.requireNonNull(sysONExplorerRenderVariablesCustomizer);
     }
 
     @Override
     public VariableManager customize(IRepresentationDescription representationDescription, VariableManager variableManager) {
         if (CapellaExplorerTreeDescriptionProvider.CAPELLA_EXPLORER.equals(representationDescription.getLabel())) {
-            var optionalEditingContext = variableManager.get(IEditingContext.EDITING_CONTEXT, IEditingContext.class);
+            var optionalEditingContext = variableManager.get(CoreVariables.EDITING_CONTEXT.name(), IEditingContext.class);
             if (optionalEditingContext.isPresent()) {
                 VariableManager customizedVariableManager = variableManager.createChild();
-                String editingContextId = optionalEditingContext.get().getId();
-                var optionalSemanticDataId = new UUIDParser().parse(editingContextId);
-                List<RepresentationMetadata> allRepresentationMetadata = this.representationMetadataSearchService.findAllRepresentationMetadataBySemanticData(AggregateReference.to(optionalSemanticDataId.get()));
-                customizedVariableManager.put(ExplorerDescriptionProvider.EXISTING_REPRESENTATIONS, allRepresentationMetadata);
+                customizedVariableManager.put(ExplorerDescriptionProvider.EXISTING_REPRESENTATIONS, this.sysONExplorerRenderVariablesCustomizer.getRepresentations(optionalEditingContext.get()));
                 return customizedVariableManager;
             }
         }

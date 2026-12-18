@@ -77,13 +77,6 @@
 			<groupId>org.eclipse.syson</groupId>
             <artifactId>syson-starter</artifactId>
 			<version>${syson.version}</version>
-            <exclusions>
-                <!-- Exclude configuration tables, we cannot support them in Capella for SysON for now (see SysON#2841) -->
-                <exclusion>
-                    <groupId>org.eclipse.syson</groupId>
-                    <artifactId>syson-table-configurations-view</artifactId>
-                </exclusion>
-            </exclusions>
 		</dependency>
 
 		<!-- Test Dependencies -->

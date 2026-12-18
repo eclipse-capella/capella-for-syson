@@ -41,6 +41,7 @@ import org.eclipse.sirius.web.library.domain.Library;
 import org.eclipse.sirius.web.library.domain.LibraryId;
 import org.eclipse.sirius.web.library.domain.services.api.ILibrarySearchService;
 import org.eclipse.syson.tree.explorer.view.menu.context.SysONExplorerTreeItemContextMenuEntryProvider;
+import org.eclipse.syson.util.SysONRepresentationDescriptionIdentifiers;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
@@ -130,15 +131,20 @@ public class CapellaExplorerTreeItemContextMenuEntryProvider implements ITreeIte
     }
 
     private List<IPaletteEntry> getRepresentationContextMenuEntries(IEMFEditingContext editingContext, TreeItem treeItem) {
+        List<IPaletteEntry> result = new ArrayList<>();
         var optionalRepresentationMetadata = this.objectSearchService.getObject(editingContext, treeItem.getId())
                 .filter(RepresentationMetadata.class::isInstance)
                 .map(RepresentationMetadata.class::cast);
         if (optionalRepresentationMetadata.isPresent()) {
-            return List.of(
-                    new SingleClickTreeItemTool(ExplorerTreeItemContextMenuEntryProvider.DUPLICATE_REPRESENTATION, this.messageService.treeToolDuplicateRepresentation(), List.of(), false,
-                            List.of()));
+            RepresentationMetadata representationMetadata = optionalRepresentationMetadata.get();
+            if (!SysONRepresentationDescriptionIdentifiers.TEXTUAL_VIEW_DESCRIPTION_ID.equals(representationMetadata.getDescriptionId())) {
+                // It is not possible to duplicate the textual view representation.
+                result = List.of(
+                        new SingleClickTreeItemTool(ExplorerTreeItemContextMenuEntryProvider.DUPLICATE_REPRESENTATION, this.messageService.treeToolDuplicateRepresentation(), List.of(), false,
+                                List.of()));
+            }
         }
-        return List.of();
+        return result;
     }
 
     private List<IPaletteEntry> getLibraryRelatedEntries(IEMFEditingContext editingContext, TreeItem treeItem) {
