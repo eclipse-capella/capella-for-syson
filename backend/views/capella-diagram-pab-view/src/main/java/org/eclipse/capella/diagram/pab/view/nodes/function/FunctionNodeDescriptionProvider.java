@@ -62,6 +62,7 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             FunctionPaletteProvider functionPaletteProvider = new FunctionPaletteProvider(this.nodeDeleteFromDiagramToolProvider);
             nodeDescription.setPalette(functionPaletteProvider.createNodePalette(nodeDescription, cache));
+            nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(functionPaletteProvider.createEdgeTools(cache)));
             nodeDescription.getReusedChildNodeDescriptions().addAll(this.getReusedChildren(cache));
             cache.getNodeDescription(FunctionPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedBorderNodeDescriptions()::add);
