@@ -25,6 +25,7 @@ import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.Failure;
 import org.eclipse.sirius.components.representations.IStatus;
 import org.eclipse.sirius.components.representations.Success;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.syson.sysml.Feature;
@@ -60,14 +61,14 @@ public class RealizedReferenceWidgetProvider implements ICapellaReferenceWidgetP
 
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, Usage.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), Usage.class)
                 .map(this.commonQueryService::getRealizableElements)
                 .orElse(List.of());
     }
 
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, Usage.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), Usage.class)
                 .map(this.commonQueryService::getRealized)
                 .orElse(List.of());
     }

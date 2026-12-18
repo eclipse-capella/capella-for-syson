@@ -23,6 +23,7 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.ECrossReferenceAdapter;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
@@ -80,7 +81,7 @@ public class CapellaViewFormService {
 
     public List<String> getConceptsRepartitionPieChartKeys(VariableManager variableManager) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root ->
@@ -93,7 +94,7 @@ public class CapellaViewFormService {
 
     public List<Number> getConceptsRepartitionPieChartValues(VariableManager variableManager) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root ->
@@ -118,7 +119,7 @@ public class CapellaViewFormService {
 
     public List<Number> getConceptsRepartitionPerLayerPieChartValues(VariableManager variableManager) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root -> {
@@ -137,7 +138,7 @@ public class CapellaViewFormService {
 
     public List<Number> getConceptsRepartitionPerStatusLayerPieChartValues(VariableManager variableManager, String status) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root -> {
@@ -242,7 +243,7 @@ public class CapellaViewFormService {
 
     public ComponentProgress getNonAllocatedFunctionWidgetValue(VariableManager variableManager) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root -> {
@@ -263,7 +264,7 @@ public class CapellaViewFormService {
 
     public ComponentProgress getPortsWithNoExchangeWidgetValue(VariableManager variableManager) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root -> {
@@ -320,7 +321,7 @@ public class CapellaViewFormService {
 
     public ComponentProgress getNonAllocatedFunctionalExchangesWidgetValue(VariableManager variableManager) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root -> {
@@ -363,7 +364,7 @@ public class CapellaViewFormService {
 
     public ComponentProgress getValidatedComponents(VariableManager variableManager) {
 
-        return Optional.ofNullable(variableManager.getVariables().get(VariableManager.SELF))
+        return Optional.ofNullable(variableManager.getVariables().get(RepresentationVariables.SELF.name()))
                 .filter(EObject.class::isInstance)
                 .map(EObject.class::cast)
                 .map(root -> {

@@ -25,6 +25,7 @@ import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.Failure;
 import org.eclipse.sirius.components.representations.IStatus;
 import org.eclipse.sirius.components.representations.Success;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.syson.sysml.PartUsage;
@@ -63,7 +64,7 @@ public class DeployedComponentsReferenceWidgetProvider implements ICapellaRefere
 
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        if (variableManager.getVariables().get(VariableManager.SELF) instanceof PartUsage host) {
+        if (variableManager.getVariables().get(RepresentationVariables.SELF.name()) instanceof PartUsage host) {
             return this.paQueryService.getPhysicalStructurePackage(host).stream()
                     .flatMap(structure -> this.commonQueryService.getAllReachableInResource(structure, SysmlPackage.eINSTANCE.getPartUsage()).stream())
                     .filter(this.commonQueryService::isBehaviorComponent)
@@ -76,7 +77,7 @@ public class DeployedComponentsReferenceWidgetProvider implements ICapellaRefere
 
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof PartUsage host) {
             return this.paQueryService.getDeployedComponents(host);
         }
