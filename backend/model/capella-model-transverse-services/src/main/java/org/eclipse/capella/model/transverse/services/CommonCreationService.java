@@ -32,8 +32,11 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_ACTOR;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_MISSION;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
+import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_REFERENCED_FUNCTIONAL_CHAINS;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.PATH_SEPARATOR;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -454,15 +457,55 @@ public class CommonCreationService {
     public PerformActionUsage createFunctionalChainInvolvementFunction(ActionUsage functionalChain, ActionUsage function) {
         PerformActionUsage performance = null;
         if (this.commonQueryService.isFunctionalChain(functionalChain) && this.commonQueryService.isFunction(function)) {
-            performance = SysmlFactory.eINSTANCE.createPerformActionUsage();
-            this.metamodelMutationElementService.addChildInParent(functionalChain, performance);
-            var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
-            reference.setReferencedFeature(function);
-            performance.getOwnedRelationship().add(reference);
-
-            this.utilService.setSubsetting(performance, this.utilService.findByNameAndType(functionalChain,
+            performance = this.createActionPerformance(functionalChain, function, this.utilService.findByNameAndType(functionalChain,
                     ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_INVOLVED_FUNCTIONS, PerformActionUsage.class));
         }
+        return performance;
+    }
+
+    /**
+     * Creates a new performance of an existing functional chain.
+     *
+     * @param functionalChain
+     *            The owner of the involvement
+     * @param referencedFunctionalChain
+     *            The element involved in the functional chain
+     * @return The new perform link or {@code null} for invalid endpoints or indirect self-references.
+     */
+    public PerformActionUsage createFunctionalChainInvolvement(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        PerformActionUsage performance = null;
+        if (this.commonQueryService.isFunctionalChain(functionalChain) && this.commonQueryService.isFunctionalChain(referencedFunctionalChain)
+                && !this.wouldCreateFunctionalChainCycle(functionalChain, referencedFunctionalChain)) {
+            performance = this.createActionPerformance(functionalChain, referencedFunctionalChain, this.utilService.findByNameAndType(functionalChain,
+                    ARCADIA_PREFIX + ARCADIA_FUNCTIONAL_CHAIN + PATH_SEPARATOR + ARCADIA_REFERENCED_FUNCTIONAL_CHAINS, PerformActionUsage.class));
+        }
+        return performance;
+    }
+
+    private boolean wouldCreateFunctionalChainCycle(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        var pending = new ArrayDeque<ActionUsage>();
+        var visited = new HashSet<ActionUsage>();
+        pending.add(referencedFunctionalChain);
+        while (!pending.isEmpty()) {
+            var chain = pending.removeFirst();
+            if (chain == functionalChain) {
+                return true;
+            }
+            if (visited.add(chain)) {
+                pending.addAll(this.commonQueryService.getPerformedActions(chain, this.commonQueryService::isFunctionalChain));
+            }
+        }
+        return false;
+    }
+
+    private PerformActionUsage createActionPerformance(ActionUsage functionalChain, ActionUsage action, Feature subsetFeature) {
+        var performance = SysmlFactory.eINSTANCE.createPerformActionUsage();
+        this.metamodelMutationElementService.addChildInParent(functionalChain, performance);
+        var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+        reference.setReferencedFeature(action);
+        performance.getOwnedRelationship().add(reference);
+
+        this.utilService.setSubsetting(performance, subsetFeature);
         return performance;
     }
 
