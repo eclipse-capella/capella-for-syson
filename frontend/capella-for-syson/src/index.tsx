@@ -92,6 +92,7 @@ import {
 } from './extensions/TextualEditorContributions';
 import './fonts.css';
 import './ReactFlow.css';
+import './semanticBrowser.css';
 import { capellaTheme } from './theme/capellaTheme';
 import './variables.css';
 
