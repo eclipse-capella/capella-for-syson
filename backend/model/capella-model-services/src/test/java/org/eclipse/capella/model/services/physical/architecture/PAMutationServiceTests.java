@@ -209,4 +209,5 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
         assertThat(functions.getOwnedRelationship()).containsExactlyElementsOf(before);
         assertThat(new CommonQueryService().getAllocatedFunctions(component)).isEmpty();
     }
+
 }

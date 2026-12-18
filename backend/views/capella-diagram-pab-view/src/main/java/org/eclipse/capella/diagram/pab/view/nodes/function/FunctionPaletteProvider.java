@@ -12,6 +12,10 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.pab.view.nodes.function;
 
+import java.util.List;
+import org.eclipse.capella.diagram.pab.view.edges.functionalexchange.FunctionalExchangeToolProvider;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
+
 import java.util.Objects;
 
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
@@ -83,4 +87,8 @@ public class FunctionPaletteProvider {
         return nodeToolSection;
     }
 
+
+    public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
+        return List.of(new FunctionalExchangeToolProvider().createNewFunctionalExchangeTool(cache));
+    }
 }

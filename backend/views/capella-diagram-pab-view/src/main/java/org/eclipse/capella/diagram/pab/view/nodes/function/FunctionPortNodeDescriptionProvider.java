@@ -68,6 +68,7 @@ public class FunctionPortNodeDescriptionProvider extends AbstractNodeDescription
             diagramDescription.getNodeDescriptions().add(nodeDescription);
             FunctionPortPaletteProvider functionPortPaletteProvider = new FunctionPortPaletteProvider();
             nodeDescription.setPalette(functionPortPaletteProvider.createNodePalette(nodeDescription, cache));
+            nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(functionPortPaletteProvider.createEdgeTools(cache)));
         });
     }
 
