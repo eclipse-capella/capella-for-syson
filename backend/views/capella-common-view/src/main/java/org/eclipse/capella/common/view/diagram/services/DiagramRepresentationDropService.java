@@ -101,7 +101,9 @@ public class DiagramRepresentationDropService {
                     .filter(object -> this.commonQueryService.isFunction((ActionUsage) object))
                     .isPresent()) {
                 // Handle diagrams on a function in a particular way (e.g. OAIB)
-                this.createFunctionViewUnderDisplayedParent(function, selectedNode, editingContext, diagramContext, convertedNodes);
+                if (this.findView(function, diagramContext).isEmpty()) {
+                    this.createFunctionViewUnderDisplayedParent(function, selectedNode, editingContext, diagramContext, convertedNodes);
+                }
             } else if (this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isPresent()) {
                 return droppedElement;
             } else if (selectedNode == null) {
