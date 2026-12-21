@@ -14,7 +14,7 @@ package org.eclipse.capella.diagram.sfbd.view.edges.containedin;
 
 import org.eclipse.capella.model.services.system.analysis.SAMutationService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.EdgePalette;
@@ -62,7 +62,7 @@ public class ContainedInPaletteProvider {
                 .name("ContainedInSourceReconnectionTool")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of3(TransverseRepresentationReconnectToolServices::reconnectContainedIn)
-                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, AQLConstants.DIAGRAM, IEditingContext.EDITING_CONTEXT))
+                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, AQLConstants.DIAGRAM, CoreVariables.EDITING_CONTEXT.name()))
                         .build())
                 .build();
         TargetEdgeEndReconnectionTool targetTool = this.diagramBuilderHelper.newTargetEdgeEndReconnectionTool()

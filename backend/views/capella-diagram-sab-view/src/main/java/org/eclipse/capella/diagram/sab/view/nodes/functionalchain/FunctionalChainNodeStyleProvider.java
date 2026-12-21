@@ -17,7 +17,7 @@ import java.util.Objects;
 import org.eclipse.capella.diagram.sab.view.SABViewConstants;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.ConditionalNodeStyle;
@@ -52,7 +52,7 @@ public class FunctionalChainNodeStyleProvider {
     private ConditionalNodeStyle createFunctionalChainConditionalNodeStyle(int index) {
         return this.diagramBuilderHelper.newConditionalNodeStyle()
                 .condition(ServiceMethod.of2(TransverseRepresentationQueryService::getFunctionalChainIndexInDiagram)
-                        .aqlSelf(IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT) + " = " + index)
+                        .aqlSelf(CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT) + " = " + index)
                 .style(this.createFunctionalChainNodeStyle(SABViewConstants.FUNCTIONAL_CHAIN_BACKGROUND_COLOR + "_" + index))
                 .build();
     }

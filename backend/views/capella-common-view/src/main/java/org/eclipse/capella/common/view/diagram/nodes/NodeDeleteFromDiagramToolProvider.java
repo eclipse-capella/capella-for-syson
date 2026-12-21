@@ -13,7 +13,7 @@
 package org.eclipse.capella.common.view.diagram.nodes;
 
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -35,7 +35,7 @@ public class NodeDeleteFromDiagramToolProvider {
     public NodeTool getDeleteFromDiagramTool() {
         var changeContext = this.viewBuilderHelper.newChangeContext()
                 .expression(ServiceMethod.of3(DiagramMutationExposeService::removeFromExposedElements)
-                        .aqlSelf(Node.SELECTED_NODE, IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT));
+                        .aqlSelf(Node.SELECTED_NODE, CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT));
         var deleteView = this.diagramBuilderHelper.newDeleteView()
                 .viewExpression("aql:selectedNode")
                 .children(changeContext.build());

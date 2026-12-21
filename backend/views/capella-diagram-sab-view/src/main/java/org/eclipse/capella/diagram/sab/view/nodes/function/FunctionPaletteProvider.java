@@ -24,7 +24,7 @@ import org.eclipse.capella.diagram.sab.view.edges.functionalexchange.FunctionalE
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -71,18 +71,17 @@ public class FunctionPaletteProvider {
 
         var labelEditTool = this.diagramBuilderHelper.newLabelEditTool()
                 .name("Edit")
-                .initialDirectEditLabelExpression(ServiceMethod.<DiagramQueryLabelService, Element>of0(DiagramQueryLabelService::getDefaultInitialDirectEditLabel).aqlSelf())
+                .initialDirectEditLabelExpression(ServiceMethod.<DiagramQueryLabelService, Element> of0(DiagramQueryLabelService::getDefaultInitialDirectEditLabel).aqlSelf())
                 .body(this.viewBuilderHelper.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build());
 
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool().elementsToSelectExpression("aql:newElement")
                 .name("New Function")
                 .iconURLsExpression("/icons/full/obj16/SystemFunction.svg");
 
-        cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(functionNodeDescription -> {
-            nodeToolBuilder.body(this.viewBuilderHelper.newLet()
-                    .variableName("newElement")
-                    .valueExpression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
-                    .children(this.viewBuilderHelper.newChangeContext()
+        cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(functionNodeDescription -> nodeToolBuilder.body(this.viewBuilderHelper.newLet()
+                .variableName("newElement")
+                .valueExpression(ServiceMethod.of0(CommonCreationService::createFunction).aqlSelf())
+                .children(this.viewBuilderHelper.newChangeContext()
                         .expression("aql:newElement")
                         .children(this.diagramBuilderHelper.newCreateView()
                                 .containmentKind(NodeContainmentKind.CHILD_NODE)
@@ -92,8 +91,7 @@ public class FunctionPaletteProvider {
                                 .variableName("newInstanceView")
                                 .build())
                         .build())
-                    .build());
-        });
+                .build()));
 
         return this.diagramBuilderHelper.newNodePalette()
                 .deleteTool(deleteTool.build())
@@ -120,7 +118,7 @@ public class FunctionPaletteProvider {
     private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {
         var dropElementFromDiagram = this.viewBuilderHelper.newChangeContext()
                 .expression(ServiceMethod.of6(SARepresentationDropServices::dropIntoComponentFromDiagram)
-                        .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
+                        .aql("droppedElement", "droppedNode", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(),
                                 DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")

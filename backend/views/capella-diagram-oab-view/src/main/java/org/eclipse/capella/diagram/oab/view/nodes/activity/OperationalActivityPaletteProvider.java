@@ -24,7 +24,7 @@ import org.eclipse.capella.common.view.diagram.services.OARepresentationDropServ
 import org.eclipse.capella.diagram.oab.view.edges.functionalexchange.FunctionalExchangeToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -93,7 +93,7 @@ public class OperationalActivityPaletteProvider {
                 .name("Drop from Diagram")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of6(OARepresentationDropServices::dropIntoActivityFromDiagram)
-                                .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
+                                .aql("droppedElement", "droppedNode", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(),
                                         DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build());
         cache.getNodeDescription(OperationalActivityNodeDescriptionProvider.NODE_DESCRIPTION_NAME)

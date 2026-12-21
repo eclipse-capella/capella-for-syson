@@ -27,11 +27,12 @@ import org.eclipse.sirius.components.core.CoreImageConstants;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.sirius.components.core.api.ILabelService;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.forms.WidgetIdProvider;
 import org.eclipse.sirius.components.forms.components.TreeComponent;
 import org.eclipse.sirius.components.forms.description.TreeDescription;
-import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.RepresentationVariables;
+import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.RepresentationMetadata;
 import org.eclipse.sirius.web.domain.boundedcontexts.representationdata.services.api.IRepresentationMetadataSearchService;
@@ -56,8 +57,6 @@ public class CurrentElementTreeDescriptionProvider implements ICurrentElementTre
     private static final String WIDGET_ICON_URL = "/related-elements/arrow_downward_black_24dp.svg";
 
     private static final String FOLDER_ICON_URL = "/related-elements/folder_black_24dp.svg";
-
-    private static final String DIAGRAM_ICON_URL = "/diagram-images/diagram.svg";
 
     private static final String CATEGORY_KIND = "siriusWeb://category";
 
@@ -179,7 +178,7 @@ public class CurrentElementTreeDescriptionProvider implements ICurrentElementTre
         var self = variableManager.get(RepresentationVariables.SELF.name(), Object.class);
         var root = variableManager.get(TreeComponent.ROOT_VARIABLE, EObject.class);
         var ancestors = variableManager.get(TreeComponent.ANCESTORS_VARIABLE, List.class);
-        IEditingContext editingContext = variableManager.get(IEditingContext.EDITING_CONTEXT, IEditingContext.class).orElse(null);
+        IEditingContext editingContext = variableManager.get(CoreVariables.EDITING_CONTEXT.name(), IEditingContext.class).orElse(null);
 
         if (root.isPresent() && self.isPresent() && ancestors.isPresent()) {
             return this.getCurrentChildren(editingContext, self.get(), root.get(), ancestors.get());

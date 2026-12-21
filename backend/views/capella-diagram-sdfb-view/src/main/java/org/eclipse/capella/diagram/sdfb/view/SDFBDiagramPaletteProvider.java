@@ -19,7 +19,7 @@ import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServ
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPaletteProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -67,7 +67,7 @@ public class SDFBDiagramPaletteProvider {
                 .name("Drop from Explorer")
                 .body(new ViewBuilders().newChangeContext()
                         .expression(ServiceMethod.of4(SARepresentationDropServices::dropIntoDiagramFromExplorer)
-                                .aqlSelf(Node.SELECTED_NODE, IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
+                                .aqlSelf(Node.SELECTED_NODE, CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                         ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build())
                 .build();

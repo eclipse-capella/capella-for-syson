@@ -19,7 +19,7 @@ import org.eclipse.capella.diagram.oaib.view.nodes.activity.OperationalActivityT
 import org.eclipse.capella.diagram.oaib.view.nodes.process.OperationalProcessToolProvider;
 import org.eclipse.capella.diagram.oaib.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -69,7 +69,7 @@ public class OAIBDiagramPaletteProvider {
                 .name("Drop from Explorer")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of4(OARepresentationDropServices::dropIntoDiagramFromExplorer)
-                                .aqlSelf(Node.SELECTED_NODE, IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
+                                .aqlSelf(Node.SELECTED_NODE, CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                         ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build())
                 .build();

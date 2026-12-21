@@ -24,7 +24,7 @@ import org.eclipse.capella.common.view.diagram.services.OARepresentationDropServ
 import org.eclipse.capella.diagram.ocb.view.edges.componentexchange.CommunicationMeanComponentExchangeToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -102,7 +102,7 @@ public class ComponentPaletteProvider {
         var dropElementFromDiagram = this.viewBuilderHelper.newChangeContext()
                 .expression(ServiceMethod.of6(OARepresentationDropServices::dropIntoComponentFromDiagram)
                         .aql("droppedElement",
-                                "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
+                                "droppedNode", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE
                         ));
         return this.diagramBuilderHelper.newDropNodeTool()
