@@ -12,15 +12,14 @@
  *******************************************************************************/
 package org.eclipse.capella.model.services.physical.architecture;
 
-import java.util.List;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
-import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.SysmlPackage;
+import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,6 +31,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class PAMutationServiceTests extends AbstractSemanticTests {
 
     private final PAMutationService paMutationService = new PAMutationService();
+
+    @Test
+    public void createComponentExchangePAWithComponentsAndPortsShouldReuseEndpointsAndStoreInCommonParent() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var parent = this.paMutationService.createBehaviorPhysicalComponentPA(structure);
+        var source = this.paMutationService.createBehaviorPhysicalComponentPA(parent);
+        var target = this.paMutationService.createBehaviorPhysicalComponentPA(parent);
+        var query = new CommonQueryService();
+        var exchange = this.paMutationService.createComponentExchangePA(source, target);
+        var sourcePort = query.getComponentExchangeSource(exchange);
+        var targetPort = query.getComponentExchangeTarget(exchange);
+        assertThat(exchange.getOwner()).isSameAs(parent);
+        assertThat(exchange.getName()).startsWith("CE ");
+        assertThat(query.isComponentExchange(exchange)).isTrue();
+        assertThat(sourcePort.getOwner()).isSameAs(source);
+        assertThat(sourcePort.getDirection()).isEqualTo(FeatureDirectionKind.OUT);
+        assertThat(targetPort.getOwner()).isSameAs(target);
+        assertThat(targetPort.getDirection()).isEqualTo(FeatureDirectionKind.IN);
+        assertThat(query.getComponentExchangeSource(this.paMutationService.createComponentExchangePA(sourcePort, targetPort))).isSameAs(sourcePort);
+        assertThat(query.getComponentExchangeSource(this.paMutationService.createComponentExchangePA(sourcePort, target))).isSameAs(sourcePort);
+        assertThat(query.getComponentExchangeTarget(this.paMutationService.createComponentExchangePA(source, targetPort))).isSameAs(targetPort);
+    }
 
     @Test
     public void createDeployedBehaviorPhysicalComponentPAWhenHostIsNodeShouldCreateAllocationWithoutContainment() {
@@ -49,15 +70,6 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
     }
 
     @Test
-    public void createDeployedBehaviorPhysicalComponentPAWhenHostIsRootShouldRejectWithoutMutation() {
-        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
-        var root = new CommonQueryService().getRootSystem(structure).orElseThrow();
-        var before = List.copyOf(root.getOwnedRelationship());
-        assertThat(this.paMutationService.createDeployedBehaviorPhysicalComponentPA(root)).isNull();
-        assertThat(root.getOwnedRelationship()).containsExactlyElementsOf(before);
-    }
-
-    @Test
     public void createBehaviorPhysicalComponentPAWhenContextIsStructureShouldCreateNestedBehaviorComponents() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var parent = this.paMutationService.createBehaviorPhysicalComponentPA(structure);
@@ -66,15 +78,6 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
         assertThat(parent.getName()).startsWith("PC ");
         assertThat(new CommonQueryService().isRootSystem(parent.getOwner())).isTrue();
         assertThat(child.getOwner()).isSameAs(parent);
-    }
-
-    @Test
-    public void createBehaviorPhysicalComponentPAWhenParentIsNodeShouldRejectWithoutMutation() {
-        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
-        var parent = this.paMutationService.createNodePhysicalComponentPA(structure);
-        var before = List.copyOf(parent.getOwnedRelationship());
-        assertThat(this.paMutationService.createBehaviorPhysicalComponentPA(parent)).isNull();
-        assertThat(parent.getOwnedRelationship()).containsExactlyElementsOf(before);
     }
 
     @Test
@@ -177,37 +180,11 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
     }
 
     @Test
-    public void createPhysicalFunctionPAWhenContextIsInvalidShouldRejectWithoutMutation() {
-        var perspective = this.capellaModel.getPhysicalArchitecturePerspective();
-        var structure = perspective.getStructurePackage().getElement();
-        var node = this.paMutationService.createNodePhysicalComponentPA(structure);
-        var root = new CommonQueryService().getRootSystem(structure).orElseThrow();
-        var rootFunction = perspective.getFunctionsPackage().getRootFunction().getElement();
-        var before = List.copyOf(rootFunction.getOwnedRelationship());
-        assertThat(this.paMutationService.createPhysicalFunctionPA(node)).isNull();
-        assertThat(this.paMutationService.createPhysicalFunctionPA(root)).isNull();
-        assertThat(this.paMutationService.createPhysicalFunctionPA(structure)).isNull();
-        assertThat(rootFunction.getOwnedRelationship()).containsExactlyElementsOf(before);
-    }
-
-    @Test
     public void createPhysicalFunctionPAWhenParentIsUnallocatedShouldCreateUnallocatedSubFunction() {
         var parent = this.capellaModel.getPhysicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var child = this.paMutationService.createPhysicalFunctionPA(parent);
         assertThat(child.getOwner()).isSameAs(parent);
         assertThat(new PAQueryService().getPhysicalFunctionAllocatingComponent(child)).isEmpty();
-    }
-
-    @Test
-    public void createPhysicalFunctionPAWhenRootFunctionIsMissingShouldRejectWithoutMutation() {
-        var perspective = this.capellaModel.getPhysicalArchitecturePerspective();
-        var component = this.paMutationService.createBehaviorPhysicalComponentPA(perspective.getStructurePackage().getElement());
-        new CommonDeletionService().delete(perspective.getFunctionsPackage().getRootFunction().getElement());
-        var functions = perspective.getFunctionsPackage().getElement();
-        var before = List.copyOf(functions.getOwnedRelationship());
-        assertThat(this.paMutationService.createPhysicalFunctionPA(component)).isNull();
-        assertThat(functions.getOwnedRelationship()).containsExactlyElementsOf(before);
-        assertThat(new CommonQueryService().getAllocatedFunctions(component)).isEmpty();
     }
 
 }

@@ -66,6 +66,7 @@ public class BehaviorComponentNodeDescriptionProvider extends AbstractNodeDescri
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedBorderNodeDescriptions()::add);
             nodeDescription.setPalette(new BehaviorComponentPaletteProvider().createNodePalette(cache));
+            nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(new BehaviorComponentPaletteProvider().createEdgeTools(cache)));
         });
     }
 }

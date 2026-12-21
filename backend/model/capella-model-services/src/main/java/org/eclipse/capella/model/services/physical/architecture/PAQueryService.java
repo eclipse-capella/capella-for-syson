@@ -25,10 +25,11 @@ import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.LiteralBoolean;
-import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 
 /**
@@ -66,6 +67,43 @@ public class PAQueryService {
                 .map(LiteralBoolean.class::cast)
                 .map(LiteralBoolean::isValue)
                 .orElse(false);
+    }
+
+    /**
+     * Checks PA exchange endpoints, their distinct owners, directions, and common physical Structure package.
+     */
+    public boolean canCreateComponentExchangePA(Feature source, Feature target) {
+        var sourceComponent = this.getComponentExchangeOwner(source);
+        var targetComponent = this.getComponentExchangeOwner(target);
+        boolean validComponents = sourceComponent.isPresent() && targetComponent.isPresent() && !sourceComponent.equals(targetComponent);
+        boolean validSource = !this.commonQueryService.isComponentPort(source) || !this.commonQueryService.isInFeature(source);
+        boolean validTarget = !this.commonQueryService.isComponentPort(target) || !this.commonQueryService.isOutFeature(target);
+        return validComponents && validSource && validTarget;
+    }
+
+    private Optional<PartUsage> getComponentExchangeOwner(Feature endpoint) {
+        if (this.isPhysicalPortPA(endpoint)) {
+            return Optional.empty();
+        }
+        Element owner = endpoint;
+        if (endpoint instanceof PortUsage && this.commonQueryService.isComponentPort(endpoint)) {
+            owner = endpoint.getOwner();
+        }
+        return Optional.ofNullable(owner)
+                .filter(PartUsage.class::isInstance)
+                .map(PartUsage.class::cast)
+                .filter(component -> this.commonQueryService.isBehaviorComponent(component)
+                        || this.commonQueryService.isRootSystem(component) || this.isNodePhysicalActor(component))
+                .filter(component -> this.getPhysicalStructurePackage(component)
+                        .filter(structure -> EcoreUtil.isAncestor(structure, component)).isPresent());
+    }
+
+    /**
+     * Checks the container kinds accepted when locating the owner of a PA Component Exchange.
+     */
+    public boolean canContainComponentExchange(EObject element) {
+        return this.commonQueryService.isRootSystem(element) || this.commonQueryService.isNodeComponent(element)
+                || this.commonQueryService.isBehaviorComponent(element) || this.commonQueryService.isStructurePackage(element);
     }
 
     /**

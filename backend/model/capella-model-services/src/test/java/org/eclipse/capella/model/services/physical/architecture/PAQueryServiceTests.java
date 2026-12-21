@@ -14,6 +14,8 @@ package org.eclipse.capella.model.services.physical.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
 import org.eclipse.capella.model.transverse.services.ArcadiaElementContentAdapter;
 import org.eclipse.capella.model.transverse.services.ArcadiaLibraryServices;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
@@ -21,6 +23,8 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.syson.sysml.SysmlPackage;
+import org.eclipse.syson.sysml.LiteralBoolean;
+import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -35,6 +39,28 @@ public class PAQueryServiceTests extends AbstractSemanticTests {
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
     private final CommonCreationService creationService = new CommonCreationService();
+
+    @Test
+    public void canCreatePhysicalFunctionWhenContextIsInvalidShouldReturnFalse() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var node = new PAMutationService().createNodePhysicalComponentPA(structure);
+        assertThat(this.paQueryService.canCreatePhysicalFunction(node)).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalFunction(this.commonQueryService.getRootSystem(structure).orElseThrow())).isFalse();
+        assertThat(this.paQueryService.canCreatePhysicalFunction(structure)).isFalse();
+    }
+
+    @Test
+    public void canCreateComponentExchangePAWhenActorPortIsPhysicalShouldRejectEitherEnd() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var source = mutations.createNodePhysicalActorPA(structure);
+        var target = mutations.createNodePhysicalActorPA(structure);
+        var physical = mutations.createPhysicalPortPA(source);
+        var component = this.creationService.createComponentPort(target, FeatureDirectionKind.INOUT);
+        assertThat(this.paQueryService.canCreateComponentExchangePA(physical, component)).isFalse();
+        assertThat(this.paQueryService.canCreateComponentExchangePA(component, physical)).isFalse();
+        assertThat(this.paQueryService.canCreateComponentExchangePA(source, component)).isTrue();
+    }
 
     @Test
     public void canCreatePhysicalBehaviorComponentWhenParentNatureVariesShouldAllowOnlyValidContainment() {
