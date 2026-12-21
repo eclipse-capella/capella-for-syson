@@ -81,7 +81,7 @@ public class InvolvedFunctionalExchangesReferenceWidgetProvider implements ICape
 
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof EObject eObject && this.commonQueryService.isFunctionalChain(eObject)) {
             return this.commonQueryService.getInvolvedFunctionalExchanges((ActionUsage) object);
         }

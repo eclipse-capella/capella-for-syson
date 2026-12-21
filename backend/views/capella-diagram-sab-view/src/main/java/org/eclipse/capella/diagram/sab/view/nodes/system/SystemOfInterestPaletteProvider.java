@@ -24,7 +24,7 @@ import org.eclipse.capella.diagram.sab.view.nodes.componentport.ComponentPortToo
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -91,7 +91,7 @@ public class SystemOfInterestPaletteProvider {
     private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {
         var dropElementFromDiagram = this.viewBuilderHelper.newChangeContext()
                 .expression(ServiceMethod.of6(SARepresentationDropServices::dropIntoComponentFromDiagram)
-                        .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
+                        .aql("droppedElement", "droppedNode", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(),
                                 DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")

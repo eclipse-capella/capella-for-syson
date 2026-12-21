@@ -13,6 +13,7 @@
 package org.eclipse.capella.table.view.providers;
 
 import org.eclipse.sirius.components.core.api.IIdentityService;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 
 import java.util.Objects;
@@ -33,7 +34,7 @@ public class TableTargetObjectIdProvider implements Function<VariableManager, St
 
     @Override
     public String apply(VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, Object.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .map(this.identityService::getId)
                 .orElse(null);
     }

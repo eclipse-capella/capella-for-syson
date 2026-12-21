@@ -19,6 +19,7 @@ import org.eclipse.capella.diagram.lab.view.LABViewConstants;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.ArrowStyle;
@@ -60,7 +61,7 @@ public class FunctionalExchangeEdgeStyleProvider {
     public ConditionalEdgeStyle createSeveralFCImpliedInConditionalEdgeStyle() {
         return this.diagramBuilderHelper.newConditionalEdgeStyle()
                 .condition(ServiceMethod.<TransverseRepresentationQueryService, FlowUsage, IEditingContext, DiagramContext> of2(TransverseRepresentationQueryService::getImpliedInFunctionalChainIndex)
-                        .aqlSelf(IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT) + " = 99")
+                        .aqlSelf(CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT) + " = 99")
                 .edgeWidth(3)
                 .fontSize(12)
                 .borderSize(0)
@@ -74,7 +75,7 @@ public class FunctionalExchangeEdgeStyleProvider {
     public ConditionalEdgeStyle createFCImpliedInConditionalEdgeStyle(int index) {
         return this.diagramBuilderHelper.newConditionalEdgeStyle()
                 .condition(ServiceMethod.<TransverseRepresentationQueryService, FlowUsage, IEditingContext, DiagramContext> of2(TransverseRepresentationQueryService::getImpliedInFunctionalChainIndex)
-                        .aqlSelf(IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT) + " = " + index)
+                        .aqlSelf(CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT) + " = " + index)
                 .edgeWidth(3)
                 .fontSize(12)
                 .borderSize(0)

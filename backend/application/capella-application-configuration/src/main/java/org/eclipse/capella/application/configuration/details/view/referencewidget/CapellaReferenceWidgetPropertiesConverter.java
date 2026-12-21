@@ -27,6 +27,7 @@ import org.eclipse.sirius.components.forms.WidgetIdProvider;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.interpreter.Result;
 import org.eclipse.sirius.components.interpreter.StringValueProvider;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.emf.widget.reference.ReferenceWidgetPropertiesConverter;
 import org.eclipse.sirius.components.view.emf.widget.reference.ReferenceWidgetStyleProvider;
@@ -75,7 +76,7 @@ public class CapellaReferenceWidgetPropertiesConverter extends ReferenceWidgetPr
     public void convert(Builder referenceWidgetDescriptionBuilder, ReferenceWidgetDescription viewReferenceWidgetDescription, AQLInterpreter interpreter) {
         if (viewReferenceWidgetDescription.getName().startsWith(ICapellaReferenceWidgetProvider.CAPELLA_REF_WIDGET_PREFIX)) {
 
-            Function<VariableManager, String> semanticTargetIdProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class)
+            Function<VariableManager, String> semanticTargetIdProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                     .map(this.identityService::getId)
                     .orElse(null);
             var referenceNameProvider = new StringValueProvider(interpreter, viewReferenceWidgetDescription.getReferenceNameExpression());
@@ -124,7 +125,7 @@ public class CapellaReferenceWidgetPropertiesConverter extends ReferenceWidgetPr
 
     private Function<VariableManager, Boolean> getReadOnlyValueProvider(AQLInterpreter interpreter, String expression) {
         return variableManager -> {
-            boolean isReadOnly = variableManager.get(VariableManager.SELF, Object.class)
+            boolean isReadOnly = variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                     .filter(this.readOnlyObjectPredicate)
                     .isPresent();
 
@@ -141,7 +142,7 @@ public class CapellaReferenceWidgetPropertiesConverter extends ReferenceWidgetPr
     private List<?> getReferenceValue(AQLInterpreter interpreter, ReferenceWidgetDescription referenceDescription, VariableManager variableManager) {
         EObject owner = this.getReferenceOwner(interpreter, variableManager, referenceDescription.getReferenceOwnerExpression());
         VariableManager childVariableManager = variableManager.createChild();
-        childVariableManager.put(VariableManager.SELF, owner);
+        childVariableManager.put(RepresentationVariables.SELF.name(), owner);
         return this.capellaReferenceWidgetProviders.stream()
                 .filter(provider -> provider.canHandle(referenceDescription))
                 .findFirst()
@@ -153,7 +154,7 @@ public class CapellaReferenceWidgetPropertiesConverter extends ReferenceWidgetPr
     private List<?> getReferenceOptions(AQLInterpreter interpreter, ReferenceWidgetDescription referenceDescription, VariableManager variableManager) {
         EObject owner = this.getReferenceOwner(interpreter, variableManager, referenceDescription.getReferenceOwnerExpression());
         VariableManager childVariableManager = variableManager.createChild();
-        childVariableManager.put(VariableManager.SELF, owner);
+        childVariableManager.put(RepresentationVariables.SELF.name(), owner);
         return this.capellaReferenceWidgetProviders.stream()
                 .filter(provider -> provider.canHandle(referenceDescription))
                 .findFirst()
@@ -163,7 +164,7 @@ public class CapellaReferenceWidgetPropertiesConverter extends ReferenceWidgetPr
 
     private EObject getReferenceOwner(AQLInterpreter interpreter, VariableManager variableManager, String referenceOwnerExpression) {
         String safeValueExpression = Optional.ofNullable(referenceOwnerExpression).orElse("");
-        EObject referenceOwner = variableManager.get(VariableManager.SELF, EObject.class).orElse(null);
+        EObject referenceOwner = variableManager.get(RepresentationVariables.SELF.name(), EObject.class).orElse(null);
         if (!safeValueExpression.isBlank()) {
             Result result = interpreter.evaluateExpression(variableManager.getVariables(), safeValueExpression);
             referenceOwner = result.asObject()
@@ -195,7 +196,7 @@ public class CapellaReferenceWidgetPropertiesConverter extends ReferenceWidgetPr
     }
 
     private String getOwnerKind(VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, EObject.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), EObject.class)
                 .map(self -> this.emfKindService.getKind(self.eClass()))
                 .orElse("");
     }

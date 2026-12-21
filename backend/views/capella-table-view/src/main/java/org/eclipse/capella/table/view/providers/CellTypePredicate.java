@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.tables.IconLabelCell;
 import org.eclipse.sirius.components.tables.descriptions.ColumnDescription;
@@ -33,7 +34,7 @@ public class CellTypePredicate {
     private String getCellType(VariableManager variableManager) {
         String type = IconLabelCell.TYPE;
 
-        Optional<EObject> optionalEObject = variableManager.get(VariableManager.SELF, EObject.class);
+        Optional<EObject> optionalEObject = variableManager.get(RepresentationVariables.SELF.name(), EObject.class);
         Optional<EObject> optionalColumnTargetObject = variableManager
                 .get(ColumnDescription.COLUMN_TARGET_OBJECT, Object.class)
                 .filter(EObject.class::isInstance)

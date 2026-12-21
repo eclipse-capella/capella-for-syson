@@ -25,7 +25,7 @@ import org.eclipse.capella.diagram.ocb.view.nodes.component.ComponentToolProvide
 import org.eclipse.capella.diagram.ocb.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.ocb.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -76,7 +76,7 @@ public class OCBDiagramPaletteProvider {
 
     public DropTool createDropFromExplorerTool() {
         var dropElementFromExplorer = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of4(OARepresentationDropServices::dropIntoDiagramFromExplorer).aqlSelf(Node.SELECTED_NODE, IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
+                .expression(ServiceMethod.of4(OARepresentationDropServices::dropIntoDiagramFromExplorer).aqlSelf(Node.SELECTED_NODE, CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                         ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
 
         return this.diagramBuilderHelper.newDropTool()
@@ -89,7 +89,7 @@ public class OCBDiagramPaletteProvider {
         var dropElementFromDiagram = this.viewBuilderHelper.newChangeContext()
                 .expression(ServiceMethod.of5(OARepresentationDropServices::dropIntoDiagram)
                         .aql("droppedElement",
-                                "droppedNode", "targetNode", IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
+                                "droppedNode", "targetNode", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")

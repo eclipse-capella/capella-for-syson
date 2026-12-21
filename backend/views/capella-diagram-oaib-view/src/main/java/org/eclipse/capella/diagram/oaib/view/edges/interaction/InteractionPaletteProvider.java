@@ -15,7 +15,7 @@ package org.eclipse.capella.diagram.oaib.view.edges.interaction;
 import org.eclipse.capella.diagram.oaib.view.nodes.process.OperationalProcessToolProvider;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.services.operational.analysis.OARepresentationReconnectToolServices;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -67,10 +67,10 @@ public class InteractionPaletteProvider {
     private EdgeReconnectionTool[] createReconnectionTools() {
         SourceEdgeEndReconnectionTool sourceTool = this.diagramBuilderHelper.newSourceEdgeEndReconnectionTool().name("interactionSourceReconnectionTool")
                 .body(this.viewBuilderHelper.newChangeContext().expression(ServiceMethod.of3(OARepresentationReconnectToolServices::reconnectInteractionSource)
-                        .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, IEditingContext.EDITING_CONTEXT, AQLConstants.DIAGRAM)).build()).build();
+                        .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, CoreVariables.EDITING_CONTEXT.name(), AQLConstants.DIAGRAM)).build()).build();
         TargetEdgeEndReconnectionTool targetTool = this.diagramBuilderHelper.newTargetEdgeEndReconnectionTool().name("interactionTargetReconnectionTool")
                 .body(this.viewBuilderHelper.newChangeContext().expression(ServiceMethod.of3(OARepresentationReconnectToolServices::reconnectInteractionTarget)
-                        .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, IEditingContext.EDITING_CONTEXT, AQLConstants.DIAGRAM)).build()).build();
+                        .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, CoreVariables.EDITING_CONTEXT.name(), AQLConstants.DIAGRAM)).build()).build();
         return new EdgeReconnectionTool[] { sourceTool, targetTool };
     }
 }

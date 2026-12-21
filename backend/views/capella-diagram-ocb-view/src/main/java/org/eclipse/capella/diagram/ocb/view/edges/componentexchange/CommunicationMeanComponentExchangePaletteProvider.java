@@ -14,7 +14,7 @@ package org.eclipse.capella.diagram.ocb.view.edges.componentexchange;
 
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.EdgePalette;
@@ -73,14 +73,14 @@ public class CommunicationMeanComponentExchangePaletteProvider {
                 .name("componentExchangeSourceReconnectionTool")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of3(TransverseRepresentationReconnectToolServices::reconnectComponentExchangeSource)
-                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, IEditingContext.EDITING_CONTEXT, AQLConstants.DIAGRAM)).build())
+                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, CoreVariables.EDITING_CONTEXT.name(), AQLConstants.DIAGRAM)).build())
                 .build();
 
         var targetEdgeEndReconnectionTool = this.diagramBuilderHelper.newTargetEdgeEndReconnectionTool()
                 .name("componentExchangeTargetReconnectionTool")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of3(TransverseRepresentationReconnectToolServices::reconnectComponentExchangeTarget)
-                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, IEditingContext.EDITING_CONTEXT, AQLConstants.DIAGRAM))
+                                .aql(AQLConstants.EDGE_SEMANTIC_ELEMENT, AQLConstants.SEMANTIC_RECONNECTION_TARGET, CoreVariables.EDITING_CONTEXT.name(), AQLConstants.DIAGRAM))
                         .build())
                 .build();
 

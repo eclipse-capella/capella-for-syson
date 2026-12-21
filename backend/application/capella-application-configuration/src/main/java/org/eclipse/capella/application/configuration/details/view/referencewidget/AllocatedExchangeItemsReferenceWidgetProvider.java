@@ -30,6 +30,7 @@ import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.Failure;
 import org.eclipse.sirius.components.representations.IStatus;
 import org.eclipse.sirius.components.representations.Success;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
 import org.eclipse.syson.sysml.Feature;
@@ -71,7 +72,7 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
 
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof EObject eObject) {
             var allExchangeItems = new ArrayList<>(this.commonQueryService.getExchangeItems(eObject));
             allExchangeItems.removeIf(this.commonQueryService::isFunctionPort);
@@ -82,7 +83,7 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
 
     @Override
     public List<?> getReferenceValue(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
-        Object object = variableManager.getVariables().get(VariableManager.SELF);
+        Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
         if (object instanceof InterfaceUsage interfaceUsage) {
             return this.commonQueryService.getFeatureReferenceValue(interfaceUsage, ARCADIA_ALLOCATED_EXCHANGE_ITEMS);
         }

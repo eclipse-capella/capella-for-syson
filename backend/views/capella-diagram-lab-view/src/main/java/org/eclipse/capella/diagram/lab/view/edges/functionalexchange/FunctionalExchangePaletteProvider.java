@@ -15,7 +15,7 @@ package org.eclipse.capella.diagram.lab.view.edges.functionalexchange;
 import org.eclipse.capella.diagram.lab.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
@@ -83,7 +83,7 @@ public class FunctionalExchangePaletteProvider {
                                         AQLConstants.SEMANTIC_RECONNECTION_SOURCE,
                                         AQLConstants.RECONNECTION_TARGET_VIEW,
                                         AQLConstants.OTHER_END,
-                                        IEditingContext.EDITING_CONTEXT,
+                                        CoreVariables.EDITING_CONTEXT.name(),
                                         AQLConstants.DIAGRAM))
                         .build())
                 .build();
@@ -98,7 +98,7 @@ public class FunctionalExchangePaletteProvider {
                                         AQLConstants.SEMANTIC_RECONNECTION_SOURCE,
                                         AQLConstants.OTHER_END,
                                         AQLConstants.RECONNECTION_TARGET_VIEW,
-                                        IEditingContext.EDITING_CONTEXT,
+                                        CoreVariables.EDITING_CONTEXT.name(),
                                         AQLConstants.DIAGRAM))
                         .build())
                 .build();

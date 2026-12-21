@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
@@ -39,7 +40,7 @@ public class CellStringValueProvider implements BiFunction<VariableManager, Obje
 
     @Override
     public String apply(VariableManager variableManager, Object columnTargetObject) {
-        EObject self = variableManager.get(VariableManager.SELF, EObject.class).orElse(null);
+        EObject self = variableManager.get(RepresentationVariables.SELF.name(), EObject.class).orElse(null);
         if (self == null || columnTargetObject == null) {
             return "";
         }
