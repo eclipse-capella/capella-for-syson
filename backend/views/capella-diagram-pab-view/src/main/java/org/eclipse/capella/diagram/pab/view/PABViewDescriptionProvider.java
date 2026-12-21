@@ -63,6 +63,7 @@ public class PABViewDescriptionProvider implements IDiagramViewDescriptionProvid
         palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_PORT_BACKGROUND_COLOR, "#FFFFFF"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_PORT_BORDER_COLOR, "#1C2A3F"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.PHYSICAL_PORT_BACKGROUND_COLOR, "#ffff80"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.PHYSICAL_LINK_COLOR, "#ef2929"));
         return palette;
     }
 

@@ -24,6 +24,7 @@ import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PartUsage;
 
 /**
@@ -41,6 +42,18 @@ public class PABDiagramSemanticCandidatesService {
 
     public PABDiagramSemanticCandidatesService(IIdentityService identityService) {
         this.identityService = Objects.requireNonNull(identityService);
+    }
+
+    public List<InterfaceUsage> getPhysicalLinkCandidates(Element self) {
+        return this.commonQueryService.getComponentExchanges(self).stream()
+                .filter(this.paQueryService::isPhysicalLink)
+                .toList();
+    }
+
+    public List<InterfaceUsage> getComponentExchangeCandidates(Element self) {
+        return this.commonQueryService.getComponentExchanges(self).stream()
+                .filter(exchange -> !this.paQueryService.isPhysicalLink(exchange))
+                .toList();
     }
 
     public List<ActionUsage> getFunctionCandidates(Element self) {

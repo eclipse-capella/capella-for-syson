@@ -50,6 +50,8 @@ public final class PABViewConstants {
 
     public static final String PHYSICAL_PORT_BACKGROUND_COLOR = "PHYSICAL_PORT_BACKGROUND_COLOR";
 
+    public static final String PHYSICAL_LINK_COLOR = "PHYSICAL_LINK_COLOR";
+
     private PABViewConstants() {
         // Prevent instantiation.
     }

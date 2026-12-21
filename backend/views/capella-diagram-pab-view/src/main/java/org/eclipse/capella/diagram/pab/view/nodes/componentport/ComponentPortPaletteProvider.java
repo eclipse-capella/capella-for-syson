@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.pab.view.nodes.componentport;
 import java.util.List;
 
 import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeToolProvider;
+import org.eclipse.capella.diagram.pab.view.edges.physicallink.PhysicalLinkToolProvider;
 import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
@@ -66,7 +67,7 @@ public class ComponentPortPaletteProvider {
         return nodeToolSection;
     }
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache), new PhysicalLinkToolProvider().createNewPhysicalLinkTool(cache));
     }
 
 }

@@ -73,15 +73,39 @@ public class PAMutationService {
             return null;
         }
         var port = this.commonCreationService.createComponentPort(component, FeatureDirectionKind.INOUT);
+        this.addPhysicalMarker(port, PAQueryService.PAB_PHYSICAL_PORT);
+        return port;
+    }
+
+    /**
+     * Creates a marked Component Exchange as a temporary Physical Link, with missing physical ports.
+     */
+    public InterfaceUsage createPhysicalLinkPA(Feature source, Feature target) {
+        if (this.paQueryService.canCreatePhysicalLink(source, target)) {
+            var parent = this.commonQueryService.findClosestCommonAncestor(source, target, this.paQueryService::canContainComponentExchange);
+            if (parent.isPresent()) {
+                var sourcePort = this.getOrCreatePhysicalPort(source);
+                var targetPort = this.getOrCreatePhysicalPort(target);
+                var link = this.metamodelMutationElementService.createInterfaceUsage(sourcePort, targetPort, source, target, parent.get());
+                this.metamodelMutationElementService.initialize(link);
+                this.arcadiaLibraryServices.typeWithArcadiaComponentExchange(link);
+                this.commonNamingService.setElementDefaultDeclaredName(link, "PL ");
+                this.addPhysicalMarker(link, PAQueryService.PAB_PHYSICAL_LINK);
+                return link;
+            }
+        }
+        return null;
+    }
+
+    private void addPhysicalMarker(Feature element, String name) {
         var marker = SysmlFactory.eINSTANCE.createAttributeUsage();
-        this.metamodelMutationElementService.addChildInParent(port, marker);
-        marker.setDeclaredName(PAQueryService.PAB_PHYSICAL_PORT);
+        this.metamodelMutationElementService.addChildInParent(element, marker);
+        marker.setDeclaredName(name);
         var value = SysmlFactory.eINSTANCE.createFeatureValue();
         marker.getOwnedRelationship().add(value);
         var literal = SysmlFactory.eINSTANCE.createLiteralBoolean();
         literal.setValue(true);
         value.getOwnedRelatedElement().add(literal);
-        return port;
     }
 
     /**
@@ -102,6 +126,13 @@ public class PAMutationService {
             }
         }
         return null;
+    }
+
+    private PortUsage getOrCreatePhysicalPort(Feature endpoint) {
+        if (endpoint instanceof PartUsage component) {
+            return this.createPhysicalPortPA(component);
+        }
+        return (PortUsage) endpoint;
     }
 
     private PortUsage getOrCreateComponentPort(Feature feature, FeatureDirectionKind direction) {

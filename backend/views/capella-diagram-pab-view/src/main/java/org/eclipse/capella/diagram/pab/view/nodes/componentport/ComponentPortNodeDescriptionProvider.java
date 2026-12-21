@@ -91,7 +91,7 @@ public class ComponentPortNodeDescriptionProvider extends AbstractNodeDescriptio
         var borderColor = this.colorProvider.getColor(PABViewConstants.COMPONENT_PORT_BORDER_COLOR);
         return List.of(
                 this.diagramBuilderHelper.newConditionalNodeStyle()
-                        .condition(ServiceMethod.of0(PAQueryService::isPhysicalPortPA).aqlSelf())
+                        .condition(ServiceMethod.of0(PAQueryService::isPhysicalPort).aqlSelf())
                         .style(this.createPhysicalPortNodeStyle())
                         .build(),
                 this.diagramBuilderHelper.newConditionalNodeStyle()
