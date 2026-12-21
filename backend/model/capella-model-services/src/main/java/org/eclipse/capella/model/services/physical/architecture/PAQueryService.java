@@ -26,11 +26,13 @@ import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Feature;
+import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.LiteralBoolean;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
+import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
 
 /**
  * Physical Architecture (PA) related query service. It is important to note that this service must retain its empty constructor and should not have constructors with parameters.
@@ -40,6 +42,8 @@ import org.eclipse.syson.sysml.SysmlPackage;
 public class PAQueryService {
 
     public static final String PAB_PHYSICAL_PORT = "_pabPhysicalPort";
+
+    public static final String PAB_PHYSICAL_LINK = "_pabPhysicalLink";
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
@@ -61,12 +65,43 @@ public class PAQueryService {
      * Identifies temporary physical ports by their persisted product marker until Arcadia provides PhysicalPort. Unmarked Component Ports remain behavioral, independently of their owner and
      * connections.
      */
-    public boolean isPhysicalPortPA(EObject element) {
+    public boolean isPhysicalPort(EObject element) {
         return element instanceof PortUsage port && this.commonQueryService.getFeatureReferenceExpression(port, PAB_PHYSICAL_PORT)
                 .filter(LiteralBoolean.class::isInstance)
                 .map(LiteralBoolean.class::cast)
                 .map(LiteralBoolean::isValue)
                 .orElse(false);
+    }
+
+    /**
+     * Identifies Component Exchanges used as temporary Physical Links by their persisted marker.
+     */
+    public boolean isPhysicalLink(EObject element) {
+        return element instanceof InterfaceUsage link && this.commonQueryService.isComponentExchange(link)
+                && this.commonQueryService.getFeatureReferenceExpression(link, PAB_PHYSICAL_LINK)
+                .filter(LiteralBoolean.class::isInstance)
+                .map(LiteralBoolean.class::cast)
+                .map(LiteralBoolean::isValue)
+                .orElse(false);
+    }
+
+    /**
+     * Accepts distinct Node owners in the same physical Structure, using marked ports or creating missing ports.
+     */
+    public boolean canCreatePhysicalLink(Feature source, Feature target) {
+        var sourceOwner = this.getPhysicalLinkOwner(source);
+        var targetOwner = this.getPhysicalLinkOwner(target);
+        return sourceOwner.isPresent() && targetOwner.isPresent() && !sourceOwner.equals(targetOwner)
+                && this.getPhysicalStructurePackage(sourceOwner.get()).equals(this.getPhysicalStructurePackage(targetOwner.get()));
+    }
+
+    private Optional<PartUsage> getPhysicalLinkOwner(Feature endpoint) {
+        if (!(endpoint instanceof PartUsage) && !this.isPhysicalPort(endpoint)) {
+            return Optional.empty();
+        }
+        return EMFUtils.getFirstAncestor(PartUsage.class, endpoint, null)
+                .filter(this.commonQueryService::isNodeComponent)
+                .filter(this::canCreatePhysicalPort);
     }
 
     /**
@@ -82,7 +117,7 @@ public class PAQueryService {
     }
 
     private Optional<PartUsage> getComponentExchangeOwner(Feature endpoint) {
-        if (this.isPhysicalPortPA(endpoint)) {
+        if (this.isPhysicalPort(endpoint)) {
             return Optional.empty();
         }
         Element owner = endpoint;

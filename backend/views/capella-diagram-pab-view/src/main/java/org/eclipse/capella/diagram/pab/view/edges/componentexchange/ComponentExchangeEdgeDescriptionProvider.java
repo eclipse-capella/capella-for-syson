@@ -14,6 +14,7 @@ package org.eclipse.capella.diagram.pab.view.edges.componentexchange;
 
 import org.eclipse.capella.common.view.diagram.edges.AbstractEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
@@ -44,7 +45,7 @@ public class ComponentExchangeEdgeDescriptionProvider extends AbstractEdgeDescri
                 .domainType(domainType)
                 .isDomainBasedEdge(true)
                 .name(EDGE_DESCRIPTION_NAME)
-                .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getComponentExchanges).aqlSelf())
+                .semanticCandidatesExpression(ServiceMethod.of0(PABDiagramSemanticCandidatesService::getComponentExchangeCandidates).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getComponentExchangeSource).aqlSelf())
                 .style(new ComponentExchangeEdgeStyleProvider(this.colorProvider).createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)

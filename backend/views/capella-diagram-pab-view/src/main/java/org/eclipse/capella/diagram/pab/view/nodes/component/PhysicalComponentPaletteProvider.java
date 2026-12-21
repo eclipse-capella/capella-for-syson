@@ -21,6 +21,7 @@ import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
 import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeToolProvider;
+import org.eclipse.capella.diagram.pab.view.edges.physicallink.PhysicalLinkToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolSectionProvider;
@@ -79,7 +80,7 @@ public class PhysicalComponentPaletteProvider {
         return nodeToolSection;
     }
     public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
-        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache), new PhysicalLinkToolProvider().createNewPhysicalLinkTool(cache));
     }
 
 }

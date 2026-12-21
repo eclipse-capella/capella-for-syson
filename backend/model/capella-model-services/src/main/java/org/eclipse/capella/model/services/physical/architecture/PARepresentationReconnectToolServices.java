@@ -67,6 +67,30 @@ public class PARepresentationReconnectToolServices {
         return newTarget;
     }
 
+    /**
+     * Reconnects a temporary Physical Link to an existing Physical Port, preserving ports and the marker.
+     */
+    public Element reconnectPhysicalLinkSource(InterfaceUsage link, Element newSource, IEditingContext editingContext, Diagram diagram) {
+        var target = this.commonQueryService.getComponentExchangeTarget(link);
+        if (newSource instanceof PortUsage port && this.paQueryService.isPhysicalLink(link)
+                && this.paQueryService.canCreatePhysicalLink(port, target) && this.updateComponentExchangeOwner(link, port, target)) {
+            this.diagramMutationElementService.reconnectSource(link, port, null, null, editingContext, diagram);
+        }
+        return newSource;
+    }
+
+    /**
+     * Reconnects a temporary Physical Link target without moving ports or removing allocations.
+     */
+    public Element reconnectPhysicalLinkTarget(InterfaceUsage link, Element newTarget, IEditingContext editingContext, Diagram diagram) {
+        var source = this.commonQueryService.getComponentExchangeSource(link);
+        if (newTarget instanceof PortUsage port && this.paQueryService.isPhysicalLink(link)
+                && this.paQueryService.canCreatePhysicalLink(source, port) && this.updateComponentExchangeOwner(link, source, port)) {
+            this.diagramMutationElementService.reconnectTarget(link, port, null, null, editingContext, diagram);
+        }
+        return newTarget;
+    }
+
     private boolean updateComponentExchangeOwner(InterfaceUsage exchange, PortUsage source, PortUsage target) {
         return this.commonQueryService.findClosestCommonAncestor(source, target,
                 this.paQueryService::canContainComponentExchange)
