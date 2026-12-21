@@ -13,6 +13,7 @@
 
 package org.eclipse.capella.diagram.pab.view.nodes.behavior;
 
+import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortToolProvider;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.services.physical.architecture.PARepresentationQueryService;
@@ -22,6 +23,7 @@ import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuild
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.NodeContainmentKind;
 import org.eclipse.sirius.components.view.diagram.NodeTool;
+import org.eclipse.sirius.components.view.diagram.NodeToolSection;
 import org.eclipse.syson.util.AQLConstants;
 import org.eclipse.syson.util.ServiceMethod;
 
@@ -35,6 +37,15 @@ public class BehaviorComponentToolProvider {
     private final DiagramBuilders diagramBuilderHelper = new DiagramBuilders();
 
     private final ViewBuilders viewBuilderHelper = new ViewBuilders();
+
+    public NodeToolSection createPortToolSection(IViewDiagramElementFinder cache) {
+        var tools = new ComponentPortToolProvider();
+        return this.diagramBuilderHelper.newNodeToolSection()
+                .name("Ports")
+                .nodeTools(tools.createNewInputComponentPortNodeTool(cache), tools.createNewOutputComponentPortNodeTool(cache),
+                        tools.createNewInOutComponentPortNodeTool(cache))
+                .build();
+    }
 
     public NodeTool createNewBehaviorComponentTool(IViewDiagramElementFinder cache) {
         var nodeDescription = cache.getNodeDescription(BehaviorComponentNodeDescriptionProvider.NODE_DESCRIPTION_NAME).orElseThrow();
