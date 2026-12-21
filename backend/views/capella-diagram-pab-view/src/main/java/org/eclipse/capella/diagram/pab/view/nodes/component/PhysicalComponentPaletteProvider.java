@@ -14,19 +14,23 @@
 
 package org.eclipse.capella.diagram.pab.view.nodes.component;
 
+import java.util.List;
+
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
+import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolSectionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
-import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.sirius.components.view.diagram.NodePalette;
 import org.eclipse.sirius.components.view.diagram.NodeToolSection;
 import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
@@ -74,4 +78,8 @@ public class PhysicalComponentPaletteProvider {
         nodeToolSection.getNodeTools().add(new AllConnectedElementsToolProvider().createConnectedElementsTool());
         return nodeToolSection;
     }
+    public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
+    }
+
 }

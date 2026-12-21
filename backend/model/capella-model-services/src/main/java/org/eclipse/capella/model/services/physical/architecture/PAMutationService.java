@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.capella.model.services.physical.architecture;
 
+import static org.eclipse.capella.model.transverse.services.CommonNamingService.COMPONENT_EXCHANGE_DEFAULT_DECLAREDNAME_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_ACTOR;
@@ -30,10 +31,12 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
-import org.eclipse.syson.sysml.PortUsage;
+import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
@@ -79,6 +82,33 @@ public class PAMutationService {
         literal.setValue(true);
         value.getOwnedRelatedElement().add(literal);
         return port;
+    }
+
+    /**
+     * Creates a PA Component Exchange and any missing OUT/IN ports. Invalid endpoints leave the model unchanged.
+     */
+    public InterfaceUsage createComponentExchangePA(Feature source, Feature target) {
+        if (this.paQueryService.canCreateComponentExchangePA(source, target)) {
+            var parent = this.commonQueryService.findClosestCommonAncestor(source, target,
+                    this.paQueryService::canContainComponentExchange);
+            if (parent.isPresent()) {
+                var sourcePort = this.getOrCreateComponentPort(source, FeatureDirectionKind.OUT);
+                var targetPort = this.getOrCreateComponentPort(target, FeatureDirectionKind.IN);
+                var componentExchange = this.metamodelMutationElementService.createInterfaceUsage(sourcePort, targetPort, source, target, parent.get());
+                this.metamodelMutationElementService.initialize(componentExchange);
+                this.arcadiaLibraryServices.typeWithArcadiaComponentExchange(componentExchange);
+                this.commonNamingService.setElementDefaultDeclaredName(componentExchange, COMPONENT_EXCHANGE_DEFAULT_DECLAREDNAME_PREFIX);
+                return componentExchange;
+            }
+        }
+        return null;
+    }
+
+    private PortUsage getOrCreateComponentPort(Feature feature, FeatureDirectionKind direction) {
+        if (feature instanceof PartUsage component) {
+            return this.commonCreationService.createComponentPort(component, direction);
+        }
+        return (PortUsage) feature;
     }
 
     /**

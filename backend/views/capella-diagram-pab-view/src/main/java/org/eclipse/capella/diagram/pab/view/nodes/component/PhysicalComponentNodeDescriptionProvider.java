@@ -70,6 +70,7 @@ public class PhysicalComponentNodeDescriptionProvider extends AbstractNodeDescri
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription.getBorderNodesDescriptions()::add);
             nodeDescription.setPalette(new PhysicalComponentPaletteProvider().createNodePalette(cache));
+            nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(new PhysicalComponentPaletteProvider().createEdgeTools(cache)));
         });
     }
 }

@@ -15,6 +15,8 @@ package org.eclipse.capella.diagram.pab.view;
 
 import java.util.List;
 
+import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeEdgeDescriptionProvider;
+
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
@@ -72,7 +74,8 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
                 new FunctionNodeDescriptionProvider(colorProvider),
                 new FunctionPortNodeDescriptionProvider(colorProvider),
                 new ComponentPortNodeDescriptionProvider(colorProvider),
-                new FunctionalExchangeEdgeDescriptionProvider(colorProvider)
+                new FunctionalExchangeEdgeDescriptionProvider(colorProvider),
+                new ComponentExchangeEdgeDescriptionProvider(colorProvider)
         );
 
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);

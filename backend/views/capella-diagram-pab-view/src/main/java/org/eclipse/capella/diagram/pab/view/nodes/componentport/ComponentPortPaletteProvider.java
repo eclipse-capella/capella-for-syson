@@ -12,6 +12,10 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.pab.view.nodes.componentport;
 
+import java.util.List;
+
+import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeToolProvider;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
@@ -61,4 +65,8 @@ public class ComponentPortPaletteProvider {
         nodeToolSection.getNodeTools().add(new AllConnectedElementsToolProvider().createConnectedElementsTool());
         return nodeToolSection;
     }
+    public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
+    }
+
 }

@@ -67,6 +67,7 @@ public class ComponentPortNodeDescriptionProvider extends AbstractNodeDescriptio
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             ComponentPortPaletteProvider componentPortPaletteProvider = new ComponentPortPaletteProvider();
             nodeDescription.setPalette(componentPortPaletteProvider.createNodePalette(nodeDescription, cache));
+            nodeDescription.getEdgeTools().addAll(this.edgeToolConverter.convertToEdgeToolsWithPalette(new ComponentPortPaletteProvider().createEdgeTools(cache)));
         });
     }
 
