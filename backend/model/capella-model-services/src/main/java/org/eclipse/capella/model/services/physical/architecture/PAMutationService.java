@@ -30,6 +30,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.FeatureDirectionKind;
+import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
@@ -58,6 +60,26 @@ public class PAMutationService {
     private final ArcadiaLibraryServices arcadiaLibraryServices = new ArcadiaLibraryServices();
 
     private final MetamodelMutationElementService metamodelMutationElementService = new MetamodelMutationElementService();
+
+    /**
+     * Creates a marked Component Port as a temporary Physical Port.
+     * The marker must be migrated when native Physical Ports become available.
+     */
+    public PortUsage createPhysicalPortPA(PartUsage component) {
+        if (!this.paQueryService.canCreatePhysicalPort(component)) {
+            return null;
+        }
+        var port = this.commonCreationService.createComponentPort(component, FeatureDirectionKind.INOUT);
+        var marker = SysmlFactory.eINSTANCE.createAttributeUsage();
+        this.metamodelMutationElementService.addChildInParent(port, marker);
+        marker.setDeclaredName(PAQueryService.PAB_PHYSICAL_PORT);
+        var value = SysmlFactory.eINSTANCE.createFeatureValue();
+        marker.getOwnedRelationship().add(value);
+        var literal = SysmlFactory.eINSTANCE.createLiteralBoolean();
+        literal.setValue(true);
+        value.getOwnedRelatedElement().add(literal);
+        return port;
+    }
 
     /**
      * Creates a physical function and inherits its parent's allocation when available. Returns null without mutation for an invalid context.

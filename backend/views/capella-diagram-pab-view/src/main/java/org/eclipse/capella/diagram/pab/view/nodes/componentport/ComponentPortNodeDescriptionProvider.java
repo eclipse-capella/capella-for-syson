@@ -17,6 +17,7 @@ import java.util.List;
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.ImageNodeStyleDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.PABViewConstants;
+import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
@@ -89,7 +90,7 @@ public class ComponentPortNodeDescriptionProvider extends AbstractNodeDescriptio
         var borderColor = this.colorProvider.getColor(PABViewConstants.COMPONENT_PORT_BORDER_COLOR);
         return List.of(
                 this.diagramBuilderHelper.newConditionalNodeStyle()
-                        .condition(ServiceMethod.of0(CommonQueryService::isNodeComponent).aql("self.owningUsage"))
+                        .condition(ServiceMethod.of0(PAQueryService::isPhysicalPortPA).aqlSelf())
                         .style(this.createPhysicalPortNodeStyle())
                         .build(),
                 this.diagramBuilderHelper.newConditionalNodeStyle()

@@ -25,6 +25,8 @@ import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.LiteralBoolean;
+import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -36,11 +38,35 @@ import org.eclipse.syson.sysml.SysmlPackage;
  */
 public class PAQueryService {
 
+    public static final String PAB_PHYSICAL_PORT = "_pabPhysicalPort";
+
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
     private final TypeQueryService typeQueryService = new TypeQueryService();
 
     private final ModelQueryAQLService modelQueryService = new ModelQueryAQLService();
+
+    /**
+     * Checks whether a Node Physical Component, Physical Actor, or root Physical System can own a Physical Port.
+     */
+    public boolean canCreatePhysicalPort(Element component) {
+        return this.getPhysicalStructurePackage(component)
+                .filter(structure -> EcoreUtil.isAncestor(structure, component))
+                .filter(structure -> this.commonQueryService.isNodeComponent(component) || this.commonQueryService.isRootSystem(component))
+                .isPresent();
+    }
+
+    /**
+     * Identifies temporary physical ports by their persisted product marker until Arcadia provides PhysicalPort. Unmarked Component Ports remain behavioral, independently of their owner and
+     * connections.
+     */
+    public boolean isPhysicalPortPA(EObject element) {
+        return element instanceof PortUsage port && this.commonQueryService.getFeatureReferenceExpression(port, PAB_PHYSICAL_PORT)
+                .filter(LiteralBoolean.class::isInstance)
+                .map(LiteralBoolean.class::cast)
+                .map(LiteralBoolean::isValue)
+                .orElse(false);
+    }
 
     /**
      * Checks allocation eligibility for the PAB function increment, excluding the root system.
