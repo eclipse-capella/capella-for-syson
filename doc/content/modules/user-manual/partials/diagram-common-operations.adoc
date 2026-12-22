@@ -10,6 +10,8 @@ The following operations are available on the elements of this diagram unless st
 * *Reconnect*: move the source or target end of an exchange or link to another element.
 {product} keeps the model consistent and refuses a reconnection that breaks the rules described for the diagram.
 
+
+
 === Requirements
 
 * Use *New Requirement* on the diagram background to create a requirement.

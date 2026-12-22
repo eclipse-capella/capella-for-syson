@@ -6,26 +6,30 @@
 Use a PAB to describe the physical solution, including components, deployments, and connections.
 It answers the question: how is the solution implemented and deployed?
 
+.Physical components of the In-Flight Entertainment System sample model, with the Diagrams Options menu open
+image::pab-ife.png[PAB showing the physical components]
+
 == Position in Arcadia
 
 Physical Architecture, after the logical architecture has been described.
 The xref:features/lab.adoc[LAB] describes the logical architecture that the physical solution implements.
+The diagram combines physical components, allocated functions, and their exchanges.
 
 == Main concepts
 
 [cols="1,2",options="header"]
 |===
 |Concept |Role
-|Node Physical Component |A resource, such as hardware, on which Behavior Components are deployed.
-|Behavior Physical Component |A component carrying the functions of the physical solution, such as software.
-|Physical Actor |A participant outside the system boundary.
-|Deployment |The placement of a Behavior Component on a Node Component.
-|Physical Function |A function of the physical solution, allocated to a Behavior Component or a Physical Actor.
-|Component Port |A port of a Behavior Component or a Physical Actor, used by Component Exchanges.
-|Physical Port |A port of a Node Component, a Physical Actor, or the Physical System, used by Physical Links.
-|Functional Exchange |Information, material, or energy exchanged between functions.
-|Component Exchange |An exchange between Behavior Components or Physical Actors.
-|Physical Link |A physical connection between Node Components or Physical Actors.
+| Behavior Physical Component |A component carrying the functions of the physical solution, such as software.
+| Node Physical Component |A resource, such as hardware, on which Behavior Components are deployed.
+| Physical Actor |A participant outside the system boundary.
+| Deployment |The placement of a Behavior Component on a Node Component.
+| Physical Function |A function of the physical solution, allocated to a Behavior Component or a Physical Actor.
+| Component Port |A port of a Behavior Component or a Physical Actor, used by Component Exchanges.
+| Physical Port |A port of a Node Component, a Physical Actor, or the Physical System, used by Physical Links.
+| Functional Exchange |Information, material, or energy exchanged between functions.
+| Component Exchange |An exchange between Behavior Components or Physical Actors.
+| Physical Link |A physical connection between Node Components or Physical Actors.
 |===
 
 == Create the diagram
@@ -60,6 +64,26 @@ When the link starts or ends on a component, the missing Physical Port is create
 Exchanges between ports with incompatible directions are rejected.
 A Component Exchange or a Physical Link always connects two distinct components.
 
+== Reorganize the model from the diagram
+
+Moving nodes in the PAB changes the model:
+
+* Drop a function on a component to allocate it; the previous allocation is removed.
+* Drop a function on another function to make it a sub-function.
+* Drop a component on another component to nest it, or on the diagram background to move it back to the model element containing the diagram.
+
+When a component is dropped from the explorer, it is not displayed twice, and its sub-components already displayed are moved inside it.
+The same behavior applies to functions.
+
+== Reuse and visibility
+
+Use the explorer to locate components already present in the model and show them in another PAB.
+Multiple diagrams can refer to the same component.
+Use the *Show Functions* filter, available from the *Diagrams Options* menu (filter icon) of the diagram, to control the visibility of functions without changing their allocation in the model.
+The filter is enabled by default.
+
+include::user-manual:partial$diagram-common-operations.adoc[]
+
 == Diagram operations
 
 * *Rename*: edit the label of a component, an actor, or a function directly in the diagram.
@@ -73,6 +97,10 @@ Dragging elements from the explorer is not yet available in the PAB.
 Physical Paths and requirements are not yet represented.
 
 == Related guidance
+
+The xref:user-manual:hands-on/tutorials/toy-catapult.adoc[Toy Catapult tutorial] does not yet describe interactions using the PAB diagram.
+
+== Related diagrams
 
 * xref:features/pa-pcbd.adoc[]
 * xref:features/pa-pdfb.adoc[]

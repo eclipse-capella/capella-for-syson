@@ -6,10 +6,13 @@
 Use an SDFB to describe the functions of the system and its actors together with their functional exchanges.
 It answers the question: what flows between the system functions?
 
+.System functions of the In-Flight Entertainment System sample model
+image::sdfb-ife.png[SDFB showing the logical components Aircraft Front Servers,Seat TV,Cabin Terminal,and Cabin Screen,with the Show Functions filter in the Diagrams Options menu]
+
 == Position in Arcadia
 
 System Analysis, describing the exchanges between the functions performed by the system and its actors.
-The xref:features/sfbd.adoc[SFBD] describes the breakdown of these functions.
+The xref:features/sfbd.adoc[SFBD] describes the breakdown of these functions, functional chains and functional exchanges.
 
 == Main concepts
 
@@ -51,12 +54,24 @@ When the exchange starts or ends on a function, the missing port is created auto
 A Functional Exchange cannot link a function to itself, to one of its ancestors, or to one of its descendants.
 Dragging a Functional Exchange from the explorer displays it together with the functions it connects.
 
-== Describe functional chains
 
-* Use *New Functional Chain* on the background and select the Functional Exchanges involved in the chain.
-* Alternatively, select one or more Functional Exchanges in the diagram and use *New Functional Chain* in the selection palette.
+== Describe a functional chain
 
-Existing Functional Chains can be dragged from the explorer.
+Functional chain creation can be done using the diagram background creation tool or from a selection of functional exchanges.
+
+Using selected functional exchanges:
+
+. Select multiple functional exchanges on the diagram.
+. Use *New Functional Chain* on one of the selected functional exchanges.
+
+Alternatively, using the diagram background tool:
+
+. Use *New Functional Chain* on the diagram background.
+. Select the exchanges to include in the *Functional Exchanges* dialog.
+. Name the chain for the behavior it describes.
+
+The chain is represented by its own node.
+Its involved functions and exchanges receive a chain-specific visual style.
 
 == Represent requirements
 
@@ -65,18 +80,18 @@ Existing Functional Chains can be dragged from the explorer.
 
 Existing requirements can be dragged from the explorer.
 
-== Diagram operations
+== Reuse and visibility
 
-* *Rename*: edit the label of a function, a Functional Chain, or a requirement directly in the diagram.
-* *Delete from Model*: delete the model element and its graphical representations.
-* *Delete from Diagram*: remove a node from the diagram without deleting the model element.
-* *Show all contained elements* and *Show all contained elements (recursive)*: display the sub-functions of the diagram's System Function or of the selected function.
-* *Show all connected elements*: display the elements connected to the selected node.
-* *Collapse*: reduce a function, Functional Chain, or requirement node to its header.
+Use the explorer to locate functions already present in the model and show them in another SDFB.
+Multiple diagrams can refer to the same function.
+
+include::user-manual:partial$diagram-common-operations.adoc[]
 
 == Related guidance
 
-The xref:user-manual:hands-on/tutorials/toy-catapult.adoc[Toy Catapult tutorial] uses an SDFB to describe the energy flowing between the System Functions of the toy catapult.
+The xref:user-manual:hands-on/tutorials/toy-catapult.adoc[Toy Catapult tutorial] creates Functional Exchanges between `Release energy` context functions.
+
+== Related diagrams
 
 * xref:features/sfbd.adoc[]
 * xref:features/sab.adoc[]
