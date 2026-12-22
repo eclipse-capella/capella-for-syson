@@ -15,7 +15,6 @@ package org.eclipse.capella.diagram.pab.view.nodes.componentport;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
-import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -66,8 +65,7 @@ public class ComponentPortToolProvider {
 
     private NodeTool createComponentPortTool(IViewDiagramElementFinder cache, String name, String icon, String expression) {
         var nodeToolBuilder = this.diagramBuilderHelper.newNodeTool()
-                .preconditionExpression(ServiceMethod.of0(CommonQueryService::isBehaviorComponent).aqlSelf()
-                        + " or self." + ServiceMethod.of0(PAQueryService::isNodePhysicalActor).name() + "()")
+                .preconditionExpression(ServiceMethod.of0(PAQueryService::canCreateComponentPort).aqlSelf())
                 .elementsToSelectExpression("aql:newElement").name(name).iconURLsExpression(icon);
         cache.getNodeDescription(ComponentPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             ChangeContextBuilder changeContextBuilder = this.viewBuilderHelper.newChangeContext()

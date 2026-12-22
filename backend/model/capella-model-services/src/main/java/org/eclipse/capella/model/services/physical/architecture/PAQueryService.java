@@ -134,6 +134,13 @@ public class PAQueryService {
     }
 
     /**
+     * Checks whether a Behavior Component, Physical Actor, or root Physical System can own a Component Port.
+     */
+    public boolean canCreateComponentPort(Element component) {
+        return component instanceof PartUsage part && this.getComponentExchangeOwner(part).isPresent();
+    }
+
+    /**
      * Checks the container kinds accepted when locating the owner of a PA Component Exchange.
      */
     public boolean canContainComponentExchange(EObject element) {
@@ -142,12 +149,13 @@ public class PAQueryService {
     }
 
     /**
-     * Checks allocation eligibility for the PAB function increment, excluding the root system.
+     * Checks whether a Behavior Component, Physical Actor, or root Physical System can allocate Physical Functions.
      */
     public boolean canAllocatePhysicalFunction(Element component) {
         return this.getPhysicalStructurePackage(component)
                 .filter(structure -> EcoreUtil.isAncestor(structure, component))
-                .filter(structure -> this.commonQueryService.isBehaviorComponent(component) || this.isNodePhysicalActor(component))
+                .filter(structure -> this.commonQueryService.isBehaviorComponent(component) || this.isNodePhysicalActor(component)
+                        || this.commonQueryService.isRootSystem(component))
                 .isPresent();
     }
 

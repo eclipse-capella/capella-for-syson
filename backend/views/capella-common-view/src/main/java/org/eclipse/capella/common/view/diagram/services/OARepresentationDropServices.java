@@ -127,7 +127,7 @@ public class OARepresentationDropServices {
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var previousOwner = activity.getOwner();
         if (previousOwner == targetActivity || this.moveService.moveSemanticElement(activity, targetActivity).isSuccess()) {
-            if (!this.diagramRepresentationDropService.moveFunctionView(activity, targetNode, editingContext, diagramContext, convertedNodes) && previousOwner != targetActivity) {
+            if (!this.diagramRepresentationDropService.moveView(activity, targetNode, editingContext, diagramContext, convertedNodes) && previousOwner != targetActivity) {
                 this.moveService.moveSemanticElement(activity, previousOwner);
             }
         }

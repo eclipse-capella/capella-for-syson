@@ -158,8 +158,9 @@ public class PAMutationService {
 
         var function = commonCreationService.createFunction(parent);
         if (function != null) {
-            component.ifPresent(allocatingComponent -> new CommonUpdateService()
-                    .setPerformAction(allocatingComponent, function));
+            component.filter(allocatingComponent -> !this.commonQueryService.getAllocatedFunctions(allocatingComponent).contains(function))
+                    .ifPresent(allocatingComponent -> new CommonUpdateService()
+                            .setPerformAction(allocatingComponent, function));
         }
         return function;
     }

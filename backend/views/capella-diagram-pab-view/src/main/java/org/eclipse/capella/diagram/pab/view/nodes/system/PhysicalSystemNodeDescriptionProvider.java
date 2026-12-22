@@ -75,7 +75,7 @@ public class PhysicalSystemNodeDescriptionProvider extends AbstractNodeDescripti
             cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME)
                     .ifPresent(nodeDescription.getReusedChildNodeDescriptions()::add);
             PhysicalSystemPaletteProvider physicalSystemPaletteProvider = new PhysicalSystemPaletteProvider();
-            nodeDescription.setPalette(physicalSystemPaletteProvider.createNodePalette());
+            nodeDescription.setPalette(physicalSystemPaletteProvider.createNodePalette(cache));
         });
     }
 }
