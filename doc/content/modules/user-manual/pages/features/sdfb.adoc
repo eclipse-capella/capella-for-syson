@@ -1,30 +1,96 @@
 = SDFB — System Data Flow Blank
-
-[NOTE]
-====
-*Not yet available* in {product}.
-====
+:page-feature-status: experimental
 
 == Purpose
 
 Describe the functions of the system and its actors together with their functional exchanges.
 It answers the question: What flows between the system functions?
 
+.System functions of the In-Flight Entertainment System sample model
+image::sdfb-ife.png[SDFB showing the logical components Aircraft Front Servers,Seat TV,Cabin Terminal,and Cabin Screen,with the Show Functions filter in the Diagrams Options menu]
+
 == Position in Arcadia
 
 System Analysis.
+The diagram displays function hierarchy, functional chains and functional exchanges.
 
 == Main concepts
 
-* *System Function*: A function participating in the functional description.
-* *Function Port*: An input or output endpoint of a Functional Exchange.
-* *Functional Exchange*: Information, material, or energy exchanged between functions.
-* *Functional Chain*: A grouping of exchanges and functions that contribute to a behavior.
+[cols="1,2",options="header"]
+|===
+|Concept |Role
+| System Function | A function participating in the functional description.
+| Function Port | An input or output endpoint of a Functional Exchange.
+| Functional Exchange | Information, material, or energy exchanged between functions.
+| Functional Chain | A grouping of exchanges and functions that contribute to a behavior.
+|===
+
+== Create the diagram
+
+Use the *SDFB* shortcut in the xref:user-manual:features/editor.adoc[Capella project welcome area], or create a SDFB from the explorer on a function, the `Functions` package, or one of its sub-packages, in System Analysys.
+
+xref:user-manual:concepts.adoc#synchronization[Synchronization]: Functions, and Requirements are unsynchronized; ports, exchanges, and Describes links between displayed elements are synchronized.
+
+== Build the system analysis
+
+. Use *New Function* on the background to create a System Function.
+. Name the function for its responsibility in the solution.
+. Select a function and use *New Function* to create a nested function.
+. Use *New Functional Exchange* for an exchange between functions.
+
+Nested functions express the corresponding model hierarchy:
+
+* Use *New Function* on a function to create a sub-function.
+* Use *New Input Function Port* or *New Output Function Port* on a function to create a Function Port.
+
+Functional Exchanges connect output and input Function Ports.
+The exchange creation tools create the required ports when a function is used as an endpoint.
+Both ends of Functional Exchanges can be reconnected.
+
+Requirement nodes in a SDFB display *assume constraints* and *require constraints* compartments.
+Use *New Assume constraint* and *New Require constraint* to add constraints, and the *Manage Visibility* action (eye icon) of the requirement node to choose the compartments to display.
+
+== Reorganize the model from the diagram
+
+Moving nodes in the SDFB changes the model:
+
+* Drop a function on another function to make it a sub-function.
+* Drop a function on the diagram background to move it back to the diagram parent element.
+This parent might be a function or a package.
+
+When a function is dropped from the explorer, it is not displayed twice, and its sub-functions already displayed are moved inside it.
+
+== Describe a functional chain
+
+Functional chain creation can be done using the diagram background creation tool or from a selection of functional exchanges.
+
+Using selected functional exchanges:
+
+. Select multiple functional exchanges on the diagram.
+. Use *New Functional Chain* on one of the selected functional exchanges.
+
+Alternatively, using the diagram background tool:
+
+. Use *New Functional Chain* on the diagram background.
+. Select the exchanges to include in the *Functional Exchanges* dialog.
+. Name the chain for the behavior it describes.
+
+The chain is represented by its own node.
+Its involved functions and exchanges receive a chain-specific visual style.
+
+== Reuse and visibility
+
+Use the explorer to locate functions already present in the model and show them in another SDFB.
+Multiple diagrams can refer to the same function.
+
+include::user-manual:partial$diagram-common-operations.adoc[]
+
+== Related guidance
+
+The xref:user-manual:hands-on/tutorials/toy-catapult.adoc[Toy Catapult tutorial] creates Functional Exchanges between `Release energy` context functions.
 
 == Related diagrams
 
 * xref:features/sfbd.adoc[]
 * xref:features/sab.adoc[]
 * xref:features/common-fcd.adoc[]
-
-The xref:user-manual:hands-on/tutorials/toy-catapult.adoc[Toy Catapult tutorial] includes this diagram in its complete modeling path and marks the corresponding step as coming soon.

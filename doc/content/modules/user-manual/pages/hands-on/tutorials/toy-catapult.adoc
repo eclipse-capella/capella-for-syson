@@ -106,11 +106,6 @@ Where reverse navigation is available, inspect *Realizing System Functions* on `
 
 == Step 8: Describe system functional exchanges
 
-[NOTE]
-====
-*Coming soon — SDFB.* The System Data Flow Blank representation described in this step is not yet available.
-====
-
 . Create an SDFB (System Data Flow Blank) centered on `Release energy`.
 . Add the existing neighboring System Functions involved in the exchange.
 . Create Functional Exchanges between their output and input Function Ports.
