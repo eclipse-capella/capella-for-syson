@@ -27,7 +27,7 @@ The table below gives these names; the definitions follow in alphabetical order.
 |Operational Process
 |Functional Chain
 |Functional Chain
-|Functional Chain
+|Functional Chain and Physical Path
 
 |Component
 |Operational Entity

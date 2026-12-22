@@ -163,7 +163,7 @@ extensionRegistry.addComponent(navigationBarIconExtensionPoint, {
 });
 extensionRegistry.putData(navigationBarMenuHelpURLExtensionPoint, {
   identifier: `capella_${navigationBarMenuHelpURLExtensionPoint.identifier}`,
-  data: 'https://mbse-capella.org',
+  data: 'https://eclipse-capella.github.io/capella-for-syson/capella-for-syson/index.html',
 });
 
 const omniboxCommandOverrides: OmniboxCommandOverrideContribution[] = [
