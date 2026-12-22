@@ -26,6 +26,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNode
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionPortNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.system.PhysicalSystemNodeDescriptionProvider;
 import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -70,6 +71,7 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
         var cache = new DefaultViewDiagramElementFinder();
         List<IDiagramElementDescriptionProvider> diagramElementDescriptionProviders = List.of(
                 new PhysicalComponentNodeDescriptionProvider(colorProvider),
+                new PhysicalSystemNodeDescriptionProvider(colorProvider),
                 new BehaviorComponentNodeDescriptionProvider(colorProvider),
                 new DeployedBehaviorComponentNodeDescriptionProvider(colorProvider),
                 new FunctionNodeDescriptionProvider(colorProvider),

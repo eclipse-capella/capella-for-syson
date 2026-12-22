@@ -24,6 +24,7 @@ import org.eclipse.capella.model.services.physical.architecture.PAMutationServic
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
+import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
@@ -52,6 +53,17 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
             return ((Element) object).getElementId();
         }
     });
+
+    @Test
+    public void getPhysicalSystemCandidateShouldResolvePhysicalRootFromDiagramContexts() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var system = new CommonQueryService().getRootSystem(structure).orElseThrow();
+        var component = new PAMutationService().createNodePhysicalComponentPA(structure);
+
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(structure)).contains(system);
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(system)).contains(system);
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(component)).contains(system);
+    }
 
     @Test
     public void getBehaviorComponentCandidatesShouldIncludeNestedComponentsAndExcludeNodes() {
