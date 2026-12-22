@@ -19,6 +19,7 @@ import org.eclipse.capella.diagram.sdfb.view.edges.describes.DescribesEdgeDescri
 import org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPortNodeDescriptionProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.functionalchain.FunctionalChainNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.compartment.SDFBCompartmentItemNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.compartment.SDFBCompartmentNodeDescriptionProvider;
@@ -73,11 +74,14 @@ public class SDFBViewDiagramDescriptionProvider implements IRepresentationDescri
                 new SDFBCompartmentNodeDescriptionProvider(SysmlPackage.eINSTANCE.getRequirementUsage(),
                         SysmlPackage.eINSTANCE.getElement_Documentation(), colorProvider),
                 new RequirementNodeDescriptionProvider(colorProvider),
-                new DescribesEdgeDescriptionProvider(colorProvider)
+                new DescribesEdgeDescriptionProvider(colorProvider),
+                new FunctionalChainNodeDescriptionProvider(colorProvider)
         );
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
         diagramElementDescriptionProviders.forEach(provider -> provider.link(diagramDescription, cache));
         diagramDescription.setPalette(new SDFBDiagramPaletteProvider().createDiagramPalette(cache));
+        var groupPalette = new SDFBGroupPaletteProvider().createGroupPalette(cache);
+        diagramDescription.setGroupPalette(groupPalette);
 
         return diagramDescription;
     }
