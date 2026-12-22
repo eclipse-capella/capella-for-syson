@@ -30,6 +30,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class SDFBViewDescriptionProvider implements IDiagramViewDescriptionProvider {
 
+    private static final String BLACK_COLOR = "#000000";
+
     @Override
     public String getViewDiagramId() {
         return "SystemDataFlowBlank";
@@ -53,6 +55,11 @@ public class SDFBViewDescriptionProvider implements IDiagramViewDescriptionProvi
         colorPalette.getColors().add(this.createColor(SDFBViewConstants.REQUIREMENT_BORDER_COLOR, "#72496E"));
         colorPalette.getColors().add(this.createColor(SDFBViewConstants.REQUIREMENT_LABEL_COLOR, "#72496E"));
         colorPalette.getColors().add(this.createColor(SDFBViewConstants.DESCRIBES_BACKGROUND_COLOR, "#72496E"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTIONAL_CHAIN_BACKGROUND_COLOR_0, "#FF2F1A"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTIONAL_CHAIN_BACKGROUND_COLOR_1, "#079459"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTIONAL_CHAIN_BACKGROUND_COLOR_2, "#01C1FF"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTIONAL_CHAIN_BORDER_COLOR, "#18340E"));
+        colorPalette.getColors().add(this.createColor(SDFBViewConstants.FUNCTIONAL_CHAIN_LABEL_COLOR, BLACK_COLOR));
         view.getColorPalettes().add(colorPalette);
         return new ColorProvider(view);
     }

@@ -18,6 +18,7 @@ import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvide
 import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPaletteProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -49,10 +50,12 @@ public class SDFBDiagramPaletteProvider {
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
         var functionPaletteProvider = new FunctionPaletteProvider();
-        var requirementPaletteProvider = new RequirementToolProvider();
+        var requirementToolProvider = new RequirementToolProvider();
+        var functionalChainToolProvider = new FunctionalChainToolProvider();
         return this.diagramBuilderHelper.newDiagramPalette()
                 .nodeTools(functionPaletteProvider.createNewFunctionOnDiagramTool(cache),
-                        requirementPaletteProvider.createNewRequirementNodeTool(cache))
+                        requirementToolProvider.createNewRequirementNodeTool(cache),
+                        functionalChainToolProvider.createNewFunctionalChainNodeTool(cache))
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropTool(this.createDropFromExplorerTool())
                 .dropNodeTool(this.createDropFromDiagramTool(cache))

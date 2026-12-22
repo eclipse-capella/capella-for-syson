@@ -17,10 +17,13 @@ import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
+import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramCreationService;
+import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.TransverseRepresentationQueryService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
@@ -55,7 +58,10 @@ public class SDFBViewJavaServiceProvider implements IJavaServiceProvider {
                     DiagramQueryLabelService.class,
                     ViewLabelService.class,
                     ShowRelatedElementsService.class,
-                    TransverseRepresentationReconnectToolServices.class);
+                    TransverseRepresentationReconnectToolServices.class,
+                    SDFBDiagramCreationService.class,
+                    SDFBDiagramSemanticCandidatesService.class,
+                    TransverseRepresentationQueryService.class);
 
         }
         return List.of();

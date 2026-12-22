@@ -40,14 +40,15 @@ public class FunctionalExchangeEdgeDescriptionProvider extends AbstractEdgeDescr
     @Override
     public EdgeDescription create() {
         String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getFlowUsage());
-        FunctionalExchangeEdgeStyleProvider styleProvider = new FunctionalExchangeEdgeStyleProvider(this.colorProvider);
+        FunctionalExchangeEdgeStyleProvider functionalExchangeEdgeStyleProvider = new FunctionalExchangeEdgeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newEdgeDescription()
                 .domainType(domainType)
                 .isDomainBasedEdge(true)
                 .name(EDGE_DESCRIPTION_NAME)
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchanges).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeSource).aqlSelf())
-                .style(styleProvider.createEdgeStyle())
+                .style(functionalExchangeEdgeStyleProvider.createEdgeStyle())
+                .conditionalStyles(functionalExchangeEdgeStyleProvider.createConditionalEdgeStyles())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeTarget).aqlSelf())
                 .build();

@@ -47,6 +47,7 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
 
     @Override
     public NodeDescription create() {
+        FunctionNodeStyleProvider functionNodeStyleProvider = new FunctionNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage()))
@@ -55,7 +56,8 @@ public class FunctionNodeDescriptionProvider extends AbstractNodeDescriptionProv
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)
                 .insideLabel(new FunctionLabelProvider(this.colorProvider).createInsideLabelDescription())
-                .style(new FunctionNodeStyleProvider(this.colorProvider).createNodeStyle())
+                .style(functionNodeStyleProvider.createNodeStyle())
+                .conditionalStyles(functionNodeStyleProvider.createFunctionConditionalNodeStyles())
                 .build();
     }
 
