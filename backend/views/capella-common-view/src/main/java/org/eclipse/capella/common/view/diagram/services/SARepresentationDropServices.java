@@ -116,7 +116,7 @@ public class SARepresentationDropServices {
             Object targetView = Optional.<Object>ofNullable(targetNode)
                     .or(() -> this.findView(diagramContext, diagramContext.diagram().getTargetObjectId()))
                     .orElse(diagramContext.diagram());
-            if (!this.diagramRepresentationDropService.moveFunctionView(function, targetView, editingContext, diagramContext, convertedNodes) && previousOwner != targetFunction) {
+            if (!this.diagramRepresentationDropService.moveView(function, targetView, editingContext, diagramContext, convertedNodes) && previousOwner != targetFunction) {
                 this.moveService.moveSemanticElement(function, previousOwner);
             }
         }

@@ -15,7 +15,6 @@ package org.eclipse.capella.diagram.pab.view.services;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
@@ -45,9 +44,10 @@ public class PABDiagramSemanticCandidatesService {
         this.identityService = Objects.requireNonNull(identityService);
     }
 
-    public Optional<PartUsage> getPhysicalSystemCandidate(Element self) {
+    public PartUsage getPhysicalSystemCandidate(Element self) {
         return this.paQueryService.getPhysicalStructurePackage(self)
-                .flatMap(this.commonQueryService::getRootSystem);
+                .flatMap(this.commonQueryService::getRootSystem)
+                .orElse(null);
     }
 
     public List<InterfaceUsage> getPhysicalLinkCandidates(Element self) {
@@ -130,7 +130,7 @@ public class PABDiagramSemanticCandidatesService {
      * @return the matching Node Physical Components and Actors
      */
     public List<PartUsage> getPhysicalComponentCandidates(Element self, DiagramContext diagramContext) {
-        if (diagramContext != null && this.isDiagramTarget(self, diagramContext)) {
+        if (this.isDiagramTarget(self, diagramContext)) {
             return this.commonQueryService.getNodeComponents(self);
         }
         return this.paQueryService.getPhysicalStructurePackage(self)
@@ -143,6 +143,6 @@ public class PABDiagramSemanticCandidatesService {
     }
 
     private boolean isDiagramTarget(Element self, DiagramContext diagramContext) {
-        return Objects.equals(this.identityService.getId(self), diagramContext.diagram().getTargetObjectId());
+        return diagramContext != null && Objects.equals(this.identityService.getId(self), diagramContext.diagram().getTargetObjectId());
     }
 }

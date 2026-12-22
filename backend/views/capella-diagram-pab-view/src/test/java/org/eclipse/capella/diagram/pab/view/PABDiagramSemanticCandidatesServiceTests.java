@@ -60,9 +60,9 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var system = new CommonQueryService().getRootSystem(structure).orElseThrow();
         var component = new PAMutationService().createNodePhysicalComponentPA(structure);
 
-        assertThat(this.candidatesService.getPhysicalSystemCandidate(structure)).contains(system);
-        assertThat(this.candidatesService.getPhysicalSystemCandidate(system)).contains(system);
-        assertThat(this.candidatesService.getPhysicalSystemCandidate(component)).contains(system);
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(structure)).isSameAs(system);
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(system)).isSameAs(system);
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(component)).isSameAs(system);
     }
 
     @Test
@@ -75,6 +75,17 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         assertThat(this.candidatesService.getBehaviorComponentCandidates(structure, this.createDiagramContext(structure))).containsExactly(component, child);
         assertThat(this.candidatesService.getBehaviorComponentCandidates(component, this.createDiagramContext(structure))).containsExactly(component, child);
         assertThat(this.candidatesService.getBehaviorComponentCandidates(node, this.createDiagramContext(structure))).isEmpty();
+    }
+
+    @Test
+    public void getBehaviorComponentCandidatesWhenDiagramContextIsNullShouldExcludeSiblingBranches() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var branch = mutations.createBehaviorPhysicalComponentPA(structure);
+        var child = mutations.createBehaviorPhysicalComponentPA(branch);
+        mutations.createBehaviorPhysicalComponentPA(structure);
+
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(branch, null)).containsExactly(branch, child);
     }
 
     @Test
@@ -103,6 +114,7 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
 
         assertThat(service.getPhysicalComponentCandidates(structure, this.createDiagramContext(structure))).containsExactly(branch, child, nested, actor, sibling, siblingChild);
         assertThat(service.getPhysicalComponentCandidates(branch, this.createDiagramContext(structure))).containsExactly(branch, child, nested, actor);
+        assertThat(service.getPhysicalComponentCandidates(branch, null)).containsExactly(branch, child, nested, actor);
     }
 
     @Test

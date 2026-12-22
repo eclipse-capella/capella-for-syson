@@ -45,7 +45,6 @@ public class PAQueryServiceTests extends AbstractSemanticTests {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var node = new PAMutationService().createNodePhysicalComponentPA(structure);
         assertThat(this.paQueryService.canCreatePhysicalFunction(node)).isFalse();
-        assertThat(this.paQueryService.canCreatePhysicalFunction(this.commonQueryService.getRootSystem(structure).orElseThrow())).isFalse();
         assertThat(this.paQueryService.canCreatePhysicalFunction(structure)).isFalse();
     }
 

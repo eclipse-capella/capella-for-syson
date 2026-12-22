@@ -20,6 +20,7 @@ import org.eclipse.capella.model.services.physical.architecture.PARepresentation
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
+import org.eclipse.capella.diagram.pab.view.services.PABRepresentationDropService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.capella.model.services.physical.architecture.PARepresentationQueryService;
@@ -53,6 +54,7 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
                     DiagramQueryLabelService.class,
                     DiagramQueryAQLService.class,
                     PABDiagramService.class,
+                    PABRepresentationDropService.class,
                     PABDiagramSemanticCandidatesService.class,
                     PAMutationService.class,
                     PARepresentationReconnectToolServices.class,
