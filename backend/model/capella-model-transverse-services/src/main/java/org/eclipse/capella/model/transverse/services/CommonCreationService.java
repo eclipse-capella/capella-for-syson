@@ -36,6 +36,7 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.P
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
@@ -43,6 +44,7 @@ import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.Expression;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FlowUsage;
@@ -55,8 +57,12 @@ import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.RequirementUsage;
+import org.eclipse.syson.sysml.Succession;
+import org.eclipse.syson.sysml.SuccessionAsUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.SysmlPackage;
+import org.eclipse.syson.sysml.TransitionFeatureKind;
+import org.eclipse.syson.sysml.TransitionUsage;
 import org.eclipse.syson.sysml.Usage;
 import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
@@ -479,4 +485,82 @@ public class CommonCreationService {
         }
         return allocatingComponent;
     }
+
+    /**
+     * Creates and returns a succession between performances or control nodes directly owned by the functional chain.
+     * <p>
+     * Existing involvements and successions are preserved.
+     *
+     * @param functionalChain
+     *            The owner of the succession
+     * @param source
+     *            The source element
+     * @param target
+     *            The target element
+     * @return The new succession, or {@code null} if the owner is not a functional chain or either endpoint is invalid
+     *
+     */
+    public SuccessionAsUsage createFunctionalChainSuccession(ActionUsage functionalChain, ActionUsage source, ActionUsage target) {
+        SuccessionAsUsage succession = null;
+        if (this.commonQueryService.canCreateFunctionalChainSuccession(functionalChain, source, target)) {
+            succession = SysmlFactory.eINSTANCE.createSuccessionAsUsage();
+            this.metamodelMutationElementService.addChildInParent(functionalChain, succession);
+            this.metamodelMutationElementService.initialize(succession);
+            this.createSuccessionEnds(succession, source, target);
+        }
+        return succession;
+    }
+
+    /**
+     * Creates a guarded succession between performances or control nodes directly owned by the functional chain.
+     * <p>
+     * The returned transition owns the supplied guard expression. Existing sequencing is preserved.
+     *
+     * @param functionalChain
+     *            The owner of the succession
+     * @param source
+     *            The source of the succession
+     * @param target
+     *            The target of the succession
+     * @param guardExpression
+     *            The guardExpression
+     * @return The new succession, or {@code null} if the owner is not a functional chain, either endpoint is invalid,
+     *         or the guard expression is missing
+     */
+    public TransitionUsage createFunctionalChainGuardedSuccession(ActionUsage functionalChain, ActionUsage source, ActionUsage target, Expression guardExpression) {
+        TransitionUsage transition = null;
+        if (this.commonQueryService.canCreateFunctionalChainSuccession(functionalChain, source, target) && guardExpression != null) {
+            transition = SysmlFactory.eINSTANCE.createTransitionUsage();
+            this.metamodelMutationElementService.addChildInParent(functionalChain, transition);
+            var sourceMembership = SysmlFactory.eINSTANCE.createMembership();
+            sourceMembership.setMemberElement(source);
+            transition.getOwnedRelationship().add(sourceMembership);
+
+            var succession = SysmlFactory.eINSTANCE.createSuccession();
+            this.metamodelMutationElementService.addChildInParent(transition, succession);
+            this.metamodelMutationElementService.initialize(succession);
+            this.createSuccessionEnds(succession, source, target);
+
+            var guardMembership = SysmlFactory.eINSTANCE.createTransitionFeatureMembership();
+            guardMembership.setKind(TransitionFeatureKind.GUARD);
+            guardMembership.getOwnedRelatedElement().add(guardExpression);
+            transition.getOwnedRelationship().add(guardMembership);
+            this.metamodelMutationElementService.initialize(transition);
+        }
+        return transition;
+    }
+
+    private void createSuccessionEnds(Succession succession, ActionUsage source, ActionUsage target) {
+        Stream.of(source, target).forEachOrdered(endpoint -> {
+            var membership = SysmlFactory.eINSTANCE.createEndFeatureMembership();
+            var end = SysmlFactory.eINSTANCE.createReferenceUsage();
+            end.setIsEnd(true);
+            var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+            reference.setReferencedFeature(endpoint);
+            end.getOwnedRelationship().add(reference);
+            membership.getOwnedRelatedElement().add(end);
+            succession.getOwnedRelationship().add(membership);
+        });
+    }
+
 }

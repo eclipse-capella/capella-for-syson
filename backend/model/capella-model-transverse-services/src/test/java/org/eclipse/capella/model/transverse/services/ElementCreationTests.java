@@ -28,8 +28,10 @@ import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.Subsetting;
+import org.eclipse.syson.sysml.SuccessionAsUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
+import org.eclipse.syson.sysml.metamodel.services.MetamodelQueryElementService;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -44,6 +46,62 @@ public class ElementCreationTests extends AbstractSemanticTests {
     private final CommonUpdateService commonUpdateService = new CommonUpdateService();
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
+
+    @Test
+    public void createFunctionalChainSuccessionsShouldConnectPerformancesAndControlNodesAndPreserveExistingLinks() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var function = this.commonCreationService.createFunction(root);
+        var source = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function);
+        var target = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function);
+        var decision = SysmlFactory.eINSTANCE.createDecisionNode();
+        new MetamodelMutationElementService().addChildInParent(chain, decision);
+
+        var direct = this.commonCreationService.createFunctionalChainSuccession(chain, source, target);
+        var incoming = this.commonCreationService.createFunctionalChainSuccession(chain, source, decision);
+        var outgoing = this.commonCreationService.createFunctionalChainSuccession(chain, decision, target);
+
+        this.assertSuccession(direct, chain, source, target);
+        this.assertSuccession(incoming, chain, source, decision);
+        this.assertSuccession(outgoing, chain, decision, target);
+        assertThat(chain.getOwnedFeature()).containsExactly(source, target, decision, direct, incoming, outgoing);
+    }
+
+    @Test
+    public void createFunctionalChainGuardedSuccessionShouldOwnTheGuardAndPreserveExistingSequencing() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.commonCreationService.createFunctionalChain(root, List.of());
+        var decision = SysmlFactory.eINSTANCE.createDecisionNode();
+        new MetamodelMutationElementService().addChildInParent(chain, decision);
+        var function = this.commonCreationService.createFunction(root);
+        var target = this.commonCreationService.createFunctionalChainInvolvementFunction(chain, function);
+        var plainSuccession = this.commonCreationService.createFunctionalChainSuccession(chain, decision, target);
+        var guard = SysmlFactory.eINSTANCE.createLiteralBoolean();
+
+        var transition = this.commonCreationService.createFunctionalChainGuardedSuccession(chain, decision, target, guard);
+
+        assertThat(transition.getOwner()).isSameAs(chain);
+        assertThat(transition.getElementId()).isNotBlank();
+        assertThat(transition.getSource()).isSameAs(decision);
+        assertThat(transition.getTarget()).isSameAs(target);
+        assertThat(transition.getGuardExpression()).containsExactly(guard);
+        assertThat(guard.getOwner()).isSameAs(transition);
+        var succession = transition.getSuccession();
+        assertThat(succession.getOwner()).isSameAs(transition);
+        assertThat(new MetamodelQueryElementService().getConnectorSource(succession)).isSameAs(decision);
+        assertThat(new MetamodelQueryElementService().getConnectorTarget(succession)).containsExactly(target);
+        this.assertSuccession(plainSuccession, chain, decision, target);
+        assertThat(chain.getOwnedFeature()).containsExactly(decision, target, plainSuccession, transition);
+    }
+
+    private void assertSuccession(SuccessionAsUsage succession, ActionUsage chain, ActionUsage source, ActionUsage target) {
+        assertThat(succession.getOwner()).isSameAs(chain);
+        assertThat(succession.getElementId()).isNotBlank();
+        assertThat(new MetamodelQueryElementService().getConnectorSource(succession)).isSameAs(source);
+        assertThat(new MetamodelQueryElementService().getConnectorTarget(succession)).containsExactly(target);
+        assertThat(source.getOwner()).isSameAs(chain);
+        assertThat(target.getOwner()).isSameAs(chain);
+    }
 
     @Test
     public void createFunctionalChainInvolvementFunctionShouldCreatePerformanceOfExistingFunction() {

@@ -38,6 +38,32 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
     @Test
+    public void canCreateFunctionalChainSuccessionShouldRequireAFunctionalChainAndOwnedPerformancesOrControlNodes() {
+        var creationService = new CommonCreationService();
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = creationService.createFunctionalChain(root, List.of());
+        var otherChain = creationService.createFunctionalChain(root, List.of());
+        var function = creationService.createFunction(root);
+        var source = creationService.createFunctionalChainInvolvementFunction(chain, function);
+        var target = creationService.createFunctionalChainInvolvementFunction(chain, function);
+        var foreignPerformance = creationService.createFunctionalChainInvolvementFunction(otherChain, function);
+        var decision = SysmlFactory.eINSTANCE.createDecisionNode();
+        var localAction = SysmlFactory.eINSTANCE.createActionUsage();
+        var mutationService = new MetamodelMutationElementService();
+        mutationService.addChildInParent(chain, decision);
+        mutationService.addChildInParent(chain, localAction);
+
+        assertThat(this.commonQueryService.canCreateFunctionalChainSuccession(chain, source, target)).isTrue();
+        assertThat(this.commonQueryService.canCreateFunctionalChainSuccession(chain, source, decision)).isTrue();
+        assertThat(this.commonQueryService.canCreateFunctionalChainSuccession(chain, decision, target)).isTrue();
+        assertThat(this.commonQueryService.canCreateFunctionalChainSuccession(root, source, target)).isFalse();
+        for (var invalidEndpoint : List.of(foreignPerformance, localAction)) {
+            assertThat(this.commonQueryService.canCreateFunctionalChainSuccession(chain, invalidEndpoint, target)).isFalse();
+            assertThat(this.commonQueryService.canCreateFunctionalChainSuccession(chain, source, invalidEndpoint)).isFalse();
+        }
+    }
+
+    @Test
     public void isMissionShouldRecognizeOnlyArcadiaMissions() {
         var creationService = new CommonCreationService();
         var capabilities = this.capellaModel.getSystemAnalysisPerspective().getCapabilitiesPackage().getElement();
