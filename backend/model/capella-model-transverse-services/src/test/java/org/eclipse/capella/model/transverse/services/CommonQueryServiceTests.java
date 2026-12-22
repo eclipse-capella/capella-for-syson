@@ -13,6 +13,7 @@
 package org.eclipse.capella.model.transverse.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -37,12 +38,13 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
+    private final CommonCreationService creationService = new CommonCreationService();
+
     @Test
     public void isMissionShouldRecognizeOnlyArcadiaMissions() {
-        var creationService = new CommonCreationService();
         var capabilities = this.capellaModel.getSystemAnalysisPerspective().getCapabilitiesPackage().getElement();
-        var mission = creationService.createMission(capabilities);
-        var capability = creationService.createCapability(capabilities);
+        var mission = this.creationService.createMission(capabilities);
+        var capability = this.creationService.createCapability(capabilities);
 
         assertThat(this.commonQueryService.isMission(mission)).isTrue();
         assertThat(this.commonQueryService.isMission(capability)).isFalse();
@@ -87,17 +89,16 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getMissionsShouldReturnMissionsRegardlessOfPerspectiveIncludingNestedPackages() {
-        var creationService = new CommonCreationService();
         var capabilitiesPackage = this.capellaModel.getSystemAnalysisPerspective().getCapabilitiesPackage().getElement();
-        var mission = creationService.createMission(capabilitiesPackage);
+        var mission = this.creationService.createMission(capabilitiesPackage);
         var subPackage = SysmlFactory.eINSTANCE.createPackage();
         var mutationService = new MetamodelMutationElementService();
         mutationService.addChildInParent(capabilitiesPackage, subPackage);
-        var nestedMission = creationService.createMission(subPackage);
-        var capability = creationService.createCapability(capabilitiesPackage);
+        var nestedMission = this.creationService.createMission(subPackage);
+        var capability = this.creationService.createCapability(capabilitiesPackage);
         var unrelatedOccurrence = SysmlFactory.eINSTANCE.createOccurrenceUsage();
         mutationService.addChildInParent(capabilitiesPackage, unrelatedOccurrence);
-        var otherPerspectiveMission = creationService.createMission(this.capellaModel.getOperationalAnalysisPerspective().getCapabilitiesPackage().getElement());
+        var otherPerspectiveMission = this.creationService.createMission(this.capellaModel.getOperationalAnalysisPerspective().getCapabilitiesPackage().getElement());
 
         assertThat(this.commonQueryService.getMissions(capabilitiesPackage)).containsExactlyInAnyOrder(mission, nestedMission, otherPerspectiveMission);
         assertThat(this.commonQueryService.getCapabilities(capabilitiesPackage)).contains(capability).doesNotContain(mission, nestedMission);
@@ -106,15 +107,14 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
     @ParameterizedTest
     @EnumSource(value = FeatureDirectionKind.class, names = { "IN", "OUT" })
     public void getFunctionPortExchangeItemsShouldReturnSingleAndMultipleBindings(FeatureDirectionKind direction) {
-        var creationService = new CommonCreationService();
         var updateService = new CommonUpdateService();
         var function = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
-        var port = creationService.createFunctionPort(function, direction);
+        var port = this.creationService.createFunctionPort(function, direction);
         var interfaces = this.capellaModel.getLogicalArchitecturePerspective().getInterfacesPackage().getElement();
-        var firstItem = creationService.createNewExchangeItem(interfaces);
+        var firstItem = this.creationService.createNewExchangeItem(interfaces);
         var nestedPackage = SysmlFactory.eINSTANCE.createPackage();
         new MetamodelMutationElementService().addChildInParent(interfaces, nestedPackage);
-        var secondItem = creationService.createNewExchangeItem(nestedPackage);
+        var secondItem = this.creationService.createNewExchangeItem(nestedPackage);
 
         assertThat(this.commonQueryService.getFunctionPortExchangeItems(port)).isEmpty();
 
@@ -142,12 +142,11 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getFunctionPortExchangeItemsShouldIgnoreUnrelatedValuesAndOtherPerspectives() {
-        var creationService = new CommonCreationService();
         var function = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
-        var port = creationService.createFunctionPort(function, FeatureDirectionKind.IN);
-        var item = creationService.createNewExchangeItem(this.capellaModel.getLogicalArchitecturePerspective().getInterfacesPackage().getElement());
-        var otherPerspectiveItem = creationService.createNewExchangeItem(this.capellaModel.getSystemAnalysisPerspective().getInterfacesPackage().getElement());
-        var outsideInterfacesItem = creationService.createNewExchangeItem(function.getOwner());
+        var port = this.creationService.createFunctionPort(function, FeatureDirectionKind.IN);
+        var item = this.creationService.createNewExchangeItem(this.capellaModel.getLogicalArchitecturePerspective().getInterfacesPackage().getElement());
+        var otherPerspectiveItem = this.creationService.createNewExchangeItem(this.capellaModel.getSystemAnalysisPerspective().getInterfacesPackage().getElement());
+        var outsideInterfacesItem = this.creationService.createNewExchangeItem(function.getOwner());
         var literalValue = SysmlFactory.eINSTANCE.createFeatureValue();
         literalValue.getOwnedRelatedElement().add(SysmlFactory.eINSTANCE.createLiteralBoolean());
         port.getOwnedRelationship().add(literalValue);
@@ -167,11 +166,10 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getRequirementsShouldIncludeNativeRequirementsFromTheSamePerspective() {
-        var creationService = new CommonCreationService();
         var logicalContext = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
-        var first = creationService.createRequirement(logicalContext);
-        var second = creationService.createRequirement(logicalContext);
-        var otherPerspective = creationService.createRequirement(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement());
+        var first = this.creationService.createRequirement(logicalContext);
+        var second = this.creationService.createRequirement(logicalContext);
+        var otherPerspective = this.creationService.createRequirement(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement());
 
         assertThat(this.commonQueryService.getRequirements(logicalContext)).contains(first, second).doesNotContain(otherPerspective);
         assertThat(this.commonQueryService.isRequirement(first)).isTrue();
@@ -180,9 +178,8 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getRealizableElementsShouldFollowCandidateRetypingAndRejectUntypedSource() {
-        var creationService = new CommonCreationService();
-        var source = creationService.createComponent(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
-        var candidate = creationService.createComponent(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement());
+        var source = this.creationService.createComponent(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
+        var candidate = this.creationService.createComponent(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement());
         var typing = candidate.getOwnedRelationship().stream().filter(FeatureTyping.class::isInstance).map(FeatureTyping.class::cast).findFirst().orElseThrow();
         var originalType = typing.getType();
         assertThat(this.commonQueryService.getRealizableElements(source)).contains(candidate);
@@ -198,10 +195,9 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getComponentsWhenIndexInstalledShouldPreserveCandidatesAfterRetyping() {
-        var creationService = new CommonCreationService();
         var parent = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
-        var first = creationService.createComponent(parent);
-        creationService.createComponent(parent);
+        var first = this.creationService.createComponent(parent);
+        this.creationService.createComponent(parent);
         var expected = this.commonQueryService.getComponents(parent);
         var resourceSet = parent.eResource().getResourceSet();
         var adapter = new ArcadiaElementContentAdapter(resourceSet);
@@ -221,10 +217,9 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getAllocatedFunctionsWhenIndexInstalledShouldResolvePerformedFunction() {
-        var creationService = new CommonCreationService();
         var perspective = this.capellaModel.getLogicalArchitecturePerspective();
-        var component = creationService.createComponent(perspective.getStructurePackage().getElement());
-        var function = creationService.createFunction(perspective.getFunctionsPackage().getRootFunction().getElement());
+        var component = this.creationService.createComponent(perspective.getStructurePackage().getElement());
+        var function = this.creationService.createFunction(perspective.getFunctionsPackage().getRootFunction().getElement());
         var resourceSet = component.eResource().getResourceSet();
         var adapter = new ArcadiaElementContentAdapter(resourceSet);
         resourceSet.eAdapters().add(adapter);
@@ -238,14 +233,13 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void isFunctionPortWhenIndexInstalledShouldRecognizeArcadiaExchangeItemInFunction() {
-        var creationService = new CommonCreationService();
         var parent = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var resourceSet = parent.eResource().getResourceSet();
         var adapter = new ArcadiaElementContentAdapter(resourceSet);
         resourceSet.eAdapters().add(adapter);
         try {
-            var port = creationService.createFunctionPort(parent, FeatureDirectionKind.IN);
-            var exchangeItem = creationService.createNewExchangeItem(this.commonQueryService.getFunctionsPackage(parent).orElseThrow());
+            var port = this.creationService.createFunctionPort(parent, FeatureDirectionKind.IN);
+            var exchangeItem = this.creationService.createNewExchangeItem(this.commonQueryService.getFunctionsPackage(parent).orElseThrow());
             assertThat(adapter.getType(port)).contains(CommonQueryService.ARCADIA_PREFIX + CommonQueryService.ARCADIA_EXCHANGE_ITEM);
             assertThat(this.commonQueryService.isFunctionPort(port)).isTrue();
             assertThat(this.commonQueryService.isFunctionPort(exchangeItem)).isFalse();
@@ -286,35 +280,32 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getRealizableElementsWhenSourceIsActorShouldOnlyReturnActors() {
-        var creationService = new CommonCreationService();
-        var source = creationService.createActor(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
+        var source = this.creationService.createActor(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
         var targetPackage = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
-        var actor = creationService.createActor(targetPackage);
-        var component = creationService.createComponent(targetPackage);
+        var actor = this.creationService.createActor(targetPackage);
+        var component = this.creationService.createComponent(targetPackage);
 
         assertThat(this.commonQueryService.getRealizableElements(source)).contains(actor).doesNotContain(component);
     }
 
     @Test
     public void getRealizableElementsWhenSourceIsComponentShouldExcludeActors() {
-        var creationService = new CommonCreationService();
-        var source = creationService.createComponent(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
+        var source = this.creationService.createComponent(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
         var targetPackage = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
-        var actor = creationService.createActor(targetPackage);
-        var component = creationService.createComponent(targetPackage);
+        var actor = this.creationService.createActor(targetPackage);
+        var component = this.creationService.createComponent(targetPackage);
 
         assertThat(this.commonQueryService.getRealizableElements(source)).contains(component).doesNotContain(actor);
     }
 
     @Test
     public void getRealizableElementsWhenSourceIsFunctionPortShouldExcludeExchangeItemsOutsideFunctions() {
-        var creationService = new CommonCreationService();
         var logicalFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var systemFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var sourcePort = creationService.createFunctionPort(logicalFunction, FeatureDirectionKind.IN);
-        var candidatePort = creationService.createFunctionPort(systemFunction, FeatureDirectionKind.IN);
+        var sourcePort = this.creationService.createFunctionPort(logicalFunction, FeatureDirectionKind.IN);
+        var candidatePort = this.creationService.createFunctionPort(systemFunction, FeatureDirectionKind.IN);
         var targetPackage = this.commonQueryService.getFunctionsPackage(systemFunction).orElseThrow();
-        var exchangeItem = creationService.createNewExchangeItem(targetPackage);
+        var exchangeItem = this.creationService.createNewExchangeItem(targetPackage);
         exchangeItem.setDirection(FeatureDirectionKind.IN);
 
         assertThat(this.commonQueryService.getRealizableElements(sourcePort))
@@ -345,19 +336,18 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
     @ParameterizedTest
     @MethodSource
     public void getRealizableElementsForPortsShouldRespectDirectionCompatibility(FeatureDirectionKind sourceDirection, FeatureDirectionKind candidateDirection, boolean compatible) {
-        var creationService = new CommonCreationService();
         var logicalFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var systemFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
         // we cannot pass directly direction variables to createFunctionPort because null value which would raise an NPE.
-        var sourceFunctionPort = creationService.createFunctionPort(logicalFunction, FeatureDirectionKind.IN);
-        var candidateFunctionPort = creationService.createFunctionPort(systemFunction, FeatureDirectionKind.IN);
+        var sourceFunctionPort = this.creationService.createFunctionPort(logicalFunction, FeatureDirectionKind.IN);
+        var candidateFunctionPort = this.creationService.createFunctionPort(systemFunction, FeatureDirectionKind.IN);
         // setDirection allows to unset the direction with a null value.
         sourceFunctionPort.setDirection(sourceDirection);
         candidateFunctionPort.setDirection(candidateDirection);
-        var logicalComponent = creationService.createComponent(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
-        var systemComponent = creationService.createComponent(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement());
-        var sourceComponentPort = creationService.createComponentPort(logicalComponent, FeatureDirectionKind.IN);
-        var candidateComponentPort = creationService.createComponentPort(systemComponent, FeatureDirectionKind.IN);
+        var logicalComponent = this.creationService.createComponent(this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement());
+        var systemComponent = this.creationService.createComponent(this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement());
+        var sourceComponentPort = this.creationService.createComponentPort(logicalComponent, FeatureDirectionKind.IN);
+        var candidateComponentPort = this.creationService.createComponentPort(systemComponent, FeatureDirectionKind.IN);
         sourceComponentPort.setDirection(sourceDirection);
         candidateComponentPort.setDirection(candidateDirection);
 
@@ -368,15 +358,14 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
 
     @Test
     public void getRealizableElementsWhenSourceIsFunctionalExchangeShouldExcludeFunctions() {
-        var creationService = new CommonCreationService();
         var logicalRoot = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var systemRoot = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var logicalSource = creationService.createFunction(logicalRoot);
-        var logicalTarget = creationService.createFunction(logicalRoot);
-        var systemSource = creationService.createFunction(systemRoot);
-        var systemTarget = creationService.createFunction(systemRoot);
-        var logicalExchange = creationService.createFunctionalExchange(logicalSource, logicalTarget);
-        var systemExchange = creationService.createFunctionalExchange(systemSource, systemTarget);
+        var logicalSource = this.creationService.createFunction(logicalRoot);
+        var logicalTarget = this.creationService.createFunction(logicalRoot);
+        var systemSource = this.creationService.createFunction(systemRoot);
+        var systemTarget = this.creationService.createFunction(systemRoot);
+        var logicalExchange = this.creationService.createFunctionalExchange(logicalSource, logicalTarget);
+        var systemExchange = this.creationService.createFunctionalExchange(systemSource, systemTarget);
 
         assertThat(logicalExchange).isNotNull();
         assertThat(systemExchange).isNotNull();
@@ -385,4 +374,34 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
                 .doesNotContain(systemRoot, systemSource, systemTarget);
     }
 
+    @Test
+    public void createFunctionalChainInvolvementShouldRejectDirectAndIndirectCyclesAndRejectInvalidEndpoints() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var first = this.creationService.createFunctionalChain(root, List.of());
+        var second = this.creationService.createFunctionalChain(root, List.of());
+        var third = this.creationService.createFunctionalChain(root, List.of());
+
+        assertFalse(this.commonQueryService.canCreateFunctionalChainInvolvement(first, root));
+        assertFalse(this.commonQueryService.canCreateFunctionalChainInvolvement(root, first));
+
+        assertThat(this.creationService.createFunctionalChainInvolvement(first, second)).isNotNull();
+        assertThat(this.creationService.createFunctionalChainInvolvement(second, third)).isNotNull();
+
+        assertFalse(this.commonQueryService.canCreateFunctionalChainInvolvement(third, third));
+        assertFalse(this.commonQueryService.canCreateFunctionalChainInvolvement(second, first));
+        assertFalse(this.commonQueryService.canCreateFunctionalChainInvolvement(third, first));
+    }
+
+    @Test
+    public void canCreateFunctionalChainBindingShouldRequireInvolvementsOfTheSameFunction() {
+        var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
+        var chain = this.creationService.createFunctionalChain(root, List.of());
+        var function = this.creationService.createFunction(root);
+        var source = this.creationService.createFunctionalChainInvolvementFunction(chain, function);
+        var sameFunction = this.creationService.createFunctionalChainInvolvementFunction(chain, function);
+        var otherFunction = this.creationService.createFunctionalChainInvolvementFunction(chain, this.creationService.createFunction(root));
+
+        assertThat(this.commonQueryService.canCreateFunctionalChainBinding(chain, source, sameFunction, null, null)).isTrue();
+        assertThat(this.commonQueryService.canCreateFunctionalChainBinding(chain, source, otherFunction, null, null)).isFalse();
+    }
 }

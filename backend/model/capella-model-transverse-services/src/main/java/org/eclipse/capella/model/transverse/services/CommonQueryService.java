@@ -12,7 +12,9 @@
  *******************************************************************************/
 package org.eclipse.capella.model.transverse.services;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -128,6 +130,8 @@ public class CommonQueryService {
     public static final String ARCADIA_INVOLVED_FUNCTIONAL_EXCHANGES = "involvedFunctionalExchanges";
 
     public static final String ARCADIA_INVOLVED_FUNCTIONS = "involvedFunctions";
+
+    public static final String ARCADIA_REFERENCED_FUNCTIONAL_CHAINS = "referencedFunctionalChains";
 
     public static final String ARCADIA_REALIZATION = "Realization";
 
@@ -1527,5 +1531,74 @@ public class CommonQueryService {
                         .filter(pack -> exchangeItems.stream().allMatch(exchangeItem -> this.isExchangeItem(exchangeItem)
                                 && EcoreUtil.isAncestor(pack, exchangeItem)))
                         .isPresent();
+    }
+
+    /**
+     * Check if an involvement can be created between two functional chains.
+     *
+     * @param functionalChain
+     *            The owner of the involvement
+     * @param referencedFunctionalChain
+     *            The element involved in the functional chain
+     * @return true if both endpoints are functional chains and if no indirect self-references are created.
+     */
+    public boolean canCreateFunctionalChainInvolvement(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        return this.isFunctionalChain(functionalChain) && this.isFunctionalChain(referencedFunctionalChain)
+                && !this.wouldCreateFunctionalChainCycle(functionalChain, referencedFunctionalChain);
+    }
+
+    private boolean wouldCreateFunctionalChainCycle(ActionUsage functionalChain, ActionUsage referencedFunctionalChain) {
+        var pending = new ArrayDeque<ActionUsage>();
+        var visited = new HashSet<ActionUsage>();
+        pending.add(referencedFunctionalChain);
+        while (!pending.isEmpty()) {
+            var chain = pending.removeFirst();
+            if (chain == functionalChain) {
+                return true;
+            }
+            if (visited.add(chain)) {
+                pending.addAll(this.getPerformedActions(chain, this::isFunctionalChain));
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Check if a binding can be created between two involvements of the same function in the supplied functional chain.
+     * <p>
+     * Each chain reference must belong to the supplied owner and reference the corresponding involvement's chain. A
+     * reference may be {@code null} only for an involvement directly owned by the supplied chain.
+     *
+     * @param owningFunctionalChain
+     *            The chain that would own the binding.
+     * @param sourceInvolvement
+     *            The function involvement inside the source chain
+     * @param targetInvolvement
+     *            The function involvement inside the target chain
+     * @param sourceChainReference
+     *            The performance owned by owningFunctionalChain that references the source chain. Can be null
+     * @param targetChainReference
+     *            The performance owned by owningFunctionalChain that references the target chain. Can be null
+     *
+     * @return true if both involvements refer to the same function and their chain references are valid.
+     */
+    public boolean canCreateFunctionalChainBinding(ActionUsage owningFunctionalChain, PerformActionUsage sourceInvolvement, PerformActionUsage targetInvolvement,
+            PerformActionUsage sourceChainReference, PerformActionUsage targetChainReference) {
+        if (!this.isFunctionalChain(owningFunctionalChain)) {
+            return false;
+        }
+
+        var optSourceFunction = this.getPerformedAction(sourceInvolvement).filter(this::isFunction);
+        return optSourceFunction.isPresent() && optSourceFunction.equals(this.getPerformedAction(targetInvolvement))
+                && this.isFunctionalChainBindingReference(owningFunctionalChain, sourceInvolvement.getOwner(), sourceChainReference)
+                && this.isFunctionalChainBindingReference(owningFunctionalChain, targetInvolvement.getOwner(), targetChainReference);
+    }
+
+    private boolean isFunctionalChainBindingReference(ActionUsage owningFunctionalChain, Element involvedChain, PerformActionUsage chainReference) {
+        if (chainReference == null) {
+            return involvedChain == owningFunctionalChain;
+        }
+        return this.isFunctionalChain(involvedChain) && chainReference.getOwner() == owningFunctionalChain
+                && this.getPerformedAction(chainReference).orElse(null) == involvedChain;
     }
 }
