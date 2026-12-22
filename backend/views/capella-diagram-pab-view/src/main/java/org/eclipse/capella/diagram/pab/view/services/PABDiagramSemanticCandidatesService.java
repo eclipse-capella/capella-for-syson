@@ -15,6 +15,7 @@ package org.eclipse.capella.diagram.pab.view.services;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
@@ -42,6 +43,11 @@ public class PABDiagramSemanticCandidatesService {
 
     public PABDiagramSemanticCandidatesService(IIdentityService identityService) {
         this.identityService = Objects.requireNonNull(identityService);
+    }
+
+    public Optional<PartUsage> getPhysicalSystemCandidate(Element self) {
+        return this.paQueryService.getPhysicalStructurePackage(self)
+                .flatMap(this.commonQueryService::getRootSystem);
     }
 
     public List<InterfaceUsage> getPhysicalLinkCandidates(Element self) {
