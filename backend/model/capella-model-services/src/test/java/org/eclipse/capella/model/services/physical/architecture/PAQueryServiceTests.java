@@ -41,6 +41,60 @@ public class PAQueryServiceTests extends AbstractSemanticTests {
     private final CommonCreationService creationService = new CommonCreationService();
 
     @Test
+    public void isPhysicalComponentShouldAcceptRootNodesActorsAndBehaviors() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+
+        assertThat(this.paQueryService.isPhysicalComponent(this.commonQueryService.getRootSystem(structure).orElseThrow())).isTrue();
+        assertThat(this.paQueryService.isPhysicalComponent(mutations.createNodePhysicalComponentPA(structure))).isTrue();
+        assertThat(this.paQueryService.isPhysicalComponent(mutations.createNodePhysicalActorPA(structure))).isTrue();
+        assertThat(this.paQueryService.isPhysicalComponent(mutations.createBehaviorPhysicalComponentPA(structure))).isTrue();
+        assertThat(this.paQueryService.isPhysicalComponent(structure)).isFalse();
+    }
+
+    @Test
+    public void canContainComponentExchangeShouldAcceptPhysicalComponentsAndStructurePackage() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var node = new PAMutationService().createNodePhysicalComponentPA(structure);
+
+        assertThat(this.paQueryService.canContainComponentExchange(node)).isTrue();
+        assertThat(this.paQueryService.canContainComponentExchange(structure)).isTrue();
+    }
+
+    @Test
+    public void getComponentAncestorsPAWhenPhysicalNaturesAreNestedShouldFollowOwnership() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var root = this.commonQueryService.getRootSystem(structure).orElseThrow();
+        var node = mutations.createNodePhysicalComponentPA(structure);
+        var behavior = mutations.createBehaviorPhysicalComponentPA(structure);
+        var childNode = mutations.createNodePhysicalComponentPA(node);
+        var childBehavior = mutations.createBehaviorPhysicalComponentPA(behavior);
+        var actor = mutations.createNodePhysicalActorPA(node);
+
+        assertThat(this.paQueryService.getComponentAncestorsPA(childNode)).containsExactly(node, root);
+        assertThat(this.paQueryService.getComponentAncestorsPA(childBehavior)).containsExactly(behavior, root);
+        assertThat(this.paQueryService.getComponentAncestorsPA(actor)).containsExactly(node, root);
+    }
+
+    @Test
+    public void getComponentAncestorsPAWhenParentIsDeployedShouldFollowHostInsteadOfSemanticParent() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var root = this.commonQueryService.getRootSystem(structure).orElseThrow();
+        var mutations = new PAMutationService();
+        var host = mutations.createNodePhysicalComponentPA(structure);
+        var behavior = mutations.createBehaviorPhysicalComponentPA(structure);
+        var child = mutations.createBehaviorPhysicalComponentPA(behavior);
+
+        assertThat(this.paQueryService.getComponentAncestorsPA(child)).containsExactly(behavior, root);
+        mutations.deployBehaviorComponents(host, List.of(behavior));
+        assertThat(this.paQueryService.getComponentAncestorsPA(child)).containsExactly(behavior, host, root);
+        assertThat(this.paQueryService.getComponentAncestorsPA(root)).isEmpty();
+        assertThat(behavior.getOwner()).isSameAs(root);
+        assertThat(child.getOwner()).isSameAs(behavior);
+    }
+
+    @Test
     public void canCreatePhysicalFunctionWhenContextIsInvalidShouldReturnFalse() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var node = new PAMutationService().createNodePhysicalComponentPA(structure);

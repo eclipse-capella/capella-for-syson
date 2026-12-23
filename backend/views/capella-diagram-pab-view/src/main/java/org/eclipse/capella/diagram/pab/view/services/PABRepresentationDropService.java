@@ -13,11 +13,10 @@
 
 package org.eclipse.capella.diagram.pab.view.services;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
+import java.util.stream.Stream;
 
 import org.eclipse.capella.common.view.diagram.services.DiagramRepresentationDropService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
@@ -28,8 +27,10 @@ import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.diagrams.ViewCreationRequest;
 import org.eclipse.sirius.components.diagrams.description.NodeDescription;
+import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.util.NodeFinder;
 
 /**
  * Service for Dropping elements to PAB diagrams.
@@ -52,8 +53,8 @@ public class PABRepresentationDropService {
     }
 
     /**
-     * Reveals the root Physical System on the diagram background and reparents its displayed components according to
-     * physical placement rules, without changing the semantic model. Ignores node targets, non-root elements, and roots already displayed.
+     * Reveals Physical Components, Actors, and Functions without changing containment, deployment, or allocation.
+     * Component placement follows displayed placement ancestors; Functions use an existing parent or allocating component view.
      *
      * @param droppedElement
      *         the semantic element dragged from the explorer
@@ -70,46 +71,62 @@ public class PABRepresentationDropService {
     public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var isDiagramBackground = !(selectedNode instanceof Node) && !(selectedNode instanceof ViewCreationRequest);
-        if (!isDiagramBackground || !this.commonQueryService.isRootSystem(droppedElement)
-                || this.diagramRepresentationDropService.findView(droppedElement, diagramContext).isPresent()) {
+        if (!isDiagramBackground || this.paQueryService.getPhysicalStructurePackage(droppedElement).isEmpty()) {
             return droppedElement;
         }
-        var components = this.getDisplayedComponents((PartUsage) droppedElement, editingContext, diagramContext);
-        this.diagramRepresentationDropService.revealParentView(droppedElement, components, selectedNode, editingContext, diagramContext, convertedNodes);
+        if (droppedElement instanceof ActionUsage function && this.commonQueryService.isFunction(function)
+                && this.diagramRepresentationDropService.findView(function, diagramContext).isEmpty()) {
+            this.commonQueryService.getParentFunction(function)
+                    .flatMap(parent -> this.diagramRepresentationDropService.findView(parent, diagramContext))
+                    .or(() -> this.paQueryService.getPhysicalFunctionAllocatingComponent(function)
+                            .flatMap(component -> this.diagramRepresentationDropService.findView(component, diagramContext)))
+                    .ifPresent(parentView -> this.diagramRepresentationDropService.moveView(function, parentView, editingContext, diagramContext, convertedNodes));
+        } else if (droppedElement instanceof PartUsage component && this.paQueryService.isPhysicalComponent(component)) {
+            this.revealComponent(component, editingContext, diagramContext, convertedNodes);
+        }
         return droppedElement;
     }
 
-    private List<PartUsage> getDisplayedComponents(PartUsage system, IEditingContext editingContext, DiagramContext diagramContext) {
-        return diagramContext.diagram().getNodes().stream()
-                .map(node -> this.objectSearchService.getObject(editingContext, node.getTargetObjectId()).orElse(null))
+    private void revealComponent(PartUsage component, IEditingContext editingContext, DiagramContext diagramContext,
+            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        if (this.diagramRepresentationDropService.findView(component, diagramContext).isPresent()) {
+            return;
+        }
+
+        var parentView = this.getPossibleParents(component).stream()
+                .flatMap(parent -> this.diagramRepresentationDropService.findView(parent, diagramContext).stream())
+                .findFirst().orElse(diagramContext.diagram());
+        var children = this.getDisplayedChildComponents(component, editingContext, diagramContext);
+        this.diagramRepresentationDropService.revealParentView(component, children, parentView, editingContext, diagramContext, convertedNodes);
+    }
+
+    private List<PartUsage> getPossibleParents(PartUsage component) {
+        if (this.commonQueryService.isBehaviorComponent(component)) {
+            var host = this.paQueryService.getDeployingHost(component);
+            if (host.isPresent()) {
+                // A deployed Behavior stays on the diagram background until its host is visible.
+                return List.of(host.get());
+            }
+        }
+        return this.paQueryService.getComponentAncestorsPA(component);
+    }
+
+    private List<PartUsage> getDisplayedChildComponents(PartUsage parent, IEditingContext editingContext, DiagramContext diagramContext) {
+        var nodes = new NodeFinder(diagramContext.diagram()).getAllNodesMatching(node -> true);
+        var displayedIds = nodes.stream().map(Node::getTargetObjectId);
+        var pendingIds = diagramContext.viewCreationRequests().stream().map(ViewCreationRequest::getTargetObjectId);
+        return Stream.concat(displayedIds, pendingIds).distinct()
+                .flatMap(id -> this.objectSearchService.getObject(editingContext, id).stream())
                 .filter(PartUsage.class::isInstance)
                 .map(PartUsage.class::cast)
-                .filter(component -> this.hasPlacementAncestor(component, system))
+                .filter(component -> this.shouldReparent(component, parent, diagramContext))
                 .toList();
     }
 
-    /**
-     * Checks whether the component's placement chain reaches the given System, including the component itself.
-     * A deploying host takes precedence over semantic containment. Stops if the chain ends or contains a cycle.
-     *
-     * @param component
-     *         the component whose graphical placement is checked
-     * @param system
-     *         the root Physical System being revealed
-     * @return whether the component belongs under the System according to placement rules
-     */
-    private boolean hasPlacementAncestor(PartUsage component, PartUsage system) {
-        Set<PartUsage> visited = new HashSet<>();
-        PartUsage current = component;
-        while (current != null && visited.add(current)) {
-            if (current == system) {
-                return true;
-            }
-            var componentToPlace = current;
-            current = this.paQueryService.getDeployingHost(componentToPlace)
-                    .or(() -> this.commonQueryService.getParentComponent(componentToPlace))
-                    .orElse(null);
-        }
-        return false;
+    private boolean shouldReparent(PartUsage component, PartUsage newParent, DiagramContext diagramContext) {
+        return this.getPossibleParents(component).stream()
+                // Stop at the first visible ancestor because it already contains the component view.
+                .takeWhile(ancestor -> this.diagramRepresentationDropService.findView(ancestor, diagramContext).isEmpty())
+                .anyMatch(newParent::equals);
     }
 }
