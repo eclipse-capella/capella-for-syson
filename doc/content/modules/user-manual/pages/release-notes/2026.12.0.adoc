@@ -1,9 +1,19 @@
 = 2026.12.0
 :page-audience: 🧭 Systems engineers, ⚙️ DevOps, and 💻 developers
 
+[IMPORTANT]
+====
+{product} 2026.12.0 uses version 0.1.0 of the xref:user-manual:features/arcadia-library.adoc[Arcadia library].
+The database must be purged before upgrading to this version.
+====
+
 == Key highlights
 
-* Two System Analysis diagrams are now available: the xref:user-manual:features/mcb.adoc[MCB] and the xref:user-manual:features/sfbd.adoc[SFBD].
+* Three System Analysis diagrams are now available: the xref:user-manual:features/mcb.adoc[MCB], the xref:user-manual:features/sfbd.adoc[SFBD], and the xref:user-manual:features/sdfb.adoc[SDFB].
+* The first Physical Architecture diagram is available: the xref:user-manual:features/pa-pab.adoc[PAB].
+* New tools show the elements contained in or connected to an element in diagrams.
+* Functional Chains and Operational Processes can be created from selected exchanges.
+* A textual editor displays the SysML model containing the Capella data.
 * The conditions for creating each Capella diagram have been aligned on the Arcadia perspectives.
 * The {product} documentation is now published.
 
@@ -19,10 +29,43 @@ image::mcb-ife.png[MCB showing the missions of the In-Flight Entertainment Syste
 It can be created from the Capella project welcome area or on any System Function.
 +
 image::sfbd-ife.png[SFBD showing the breakdown of the Run Services system function,width=75%]
+** The xref:user-manual:features/sdfb.adoc[SDFB — System Data Flow Blank] describes the System Functions and the Functional Exchanges between them.
+It can be created from the Capella project welcome area or on any System Function.
+It supports:
+*** System Functions and sub-functions, created in the diagram or dropped from the explorer, and moved from one parent function to another in the diagram;
+*** input and output Function Ports;
+*** Functional Exchanges;
+*** Functional Chains;
+*** requirements and their Describes links.
+
+* In Physical Architecture:
+
+** The xref:user-manual:features/pa-pab.adoc[PAB — Physical Architecture Blank] describes the physical solution.
+It can be created from the Capella project welcome area or on the Physical System, a component, the Structure package, or one of its sub-packages.
+It supports:
+*** Node and Behavior Physical Components, Physical Actors, and the deployment of Behavior Components on Node Components;
+*** Physical Functions and their ports;
+*** Component Ports and Physical Ports;
+*** Functional Exchanges, Component Exchanges, and Physical Links.
 
 * In Operational Analysis:
 
 ** The xref:user-manual:features/oabd.adoc[OABD] now uses automatic layout until an element is moved.
+
+* In diagrams:
+
+** The *Show all contained elements* tool displays the direct children of the diagram target or of the selected node, and *Show all contained elements (recursive)* displays all its descendants.
+** The *Show all connected elements* tool displays the elements connected to the selected node.
+** In the SAB, the LAB, and the OAIB, a Functional Chain can be created from one or more selected Functional Exchanges, and an Operational Process from one or more selected Operational Interactions.
+** Newly created elements are selected in the diagram.
+
+* In the explorer:
+
+** Capella elements can be created from the contextual menu of the explorer, with the options specific to each Arcadia type.
+** Functional Chains can be created under Capabilities, and Operational Processes under Operational Capabilities.
+** A textual editor is available under each resource root.
+Select it to view the SysML model containing your Capella data.
+If the editor is missing in an older project, right-click any element in the explorer and select *Show in* > *Textual Editor*.
 
 == Bug fixes
 
@@ -30,6 +73,25 @@ image::sfbd-ife.png[SFBD showing the breakdown of the Run Services system functi
 
 ** Operational Activities created from the OAIB background are now placed inside the context activity when it is displayed.
 ** `Contained In` edges can now be deleted in the OABD.
+** `Contained In` edges are displayed for functions located in packages in the OABD and the SFBD.
+** In the MCB, Involvement links are preserved when their source is reconnected to an Actor.
+** A Functional Exchange can no longer link a function to itself, to one of its ancestors, or to one of its descendants, at creation and at reconnection.
+** A Component Exchange can no longer be reconnected between ports with incompatible directions.
+** The function labels of the LAB are positioned correctly.
+** Opening a diagram no longer reloads the project.
+
+* In the Details view:
+
+** The SysON tabs are available again.
+** A function or an activity can no longer be allocated several times, and the root function can no longer be allocated.
+** The allocated function candidates are restricted to the perspective of the selected component, in the drop-down list and in the selection dialog.
+** The selection dialog can be used again for the Allocated Exchange Items and the Involved Functional Exchanges.
+** The *Is Actor* checkbox is disabled for System Analysis actors.
+
+* In Functional Chains:
+
+** The functions involved in a Functional Chain are stored explicitly instead of being deduced from its Functional Exchanges.
+** A Functional Chain only references Functional Exchanges of its own perspective.
 
 == Improvements
 
@@ -39,14 +101,31 @@ image::sfbd-ife.png[SFBD showing the breakdown of the Run Services system functi
 *** OAB, SAB, and LAB: a component, the Structure package, or one of its sub-packages.
 *** OCB and MCB: the Capabilities package or one of its sub-packages.
 *** OABD and OAIB: an Operational Activity.
-*** SFBD: a System Function.
+*** SFBD and SDFB: a System Function.
+*** PAB: the Physical System, a component, the Structure package, or one of its sub-packages.
 +
 See xref:user-manual:hands-on/how-tos/representation-operations.adoc[] for details.
+** The diagrams proposed in the Capella project welcome area are grouped by perspective.
 ** Exchanges between ports with incompatible directions are rejected, and the connector palette only proposes the tools compatible with the selected ports.
+** When only one edge can be created between two elements, it is created directly, without displaying a palette.
+** In the OAB, the SAB, and the LAB, dropping a function from the explorer on a component allocates it if it is not already allocated, dropping it on the diagram background displays it in its parent, and moving it from one component to another in the diagram updates its allocation.
+** Components can no longer be created in the System Analysis perspective.
+** Packages are no longer displayed nor created in the LAB.
+
+* In the Details view and the Semantic Browser:
+
+** The source and target of an exchange are displayed as functions or components instead of ports.
+** The labels of the properties and of the Semantic Browser categories use the vocabulary of the perspective of the selected element.
+** The Semantic Browser displays the source and target functions under each Functional Exchange.
+
+* In the Arcadia library:
+
+** The root function of the Operational Analysis is named `Root Activity`.
 
 == Dependencies
 
-* {product} 2026.12.0 is based on SysON 2026.11.2.
+* {product} 2026.12.0 is based on SysON 2026.12.0 and Sirius Web 2026.12.0.
+* {product} 2026.12.0 uses the Arcadia library 0.1.0.
 
 == Technical details
 
