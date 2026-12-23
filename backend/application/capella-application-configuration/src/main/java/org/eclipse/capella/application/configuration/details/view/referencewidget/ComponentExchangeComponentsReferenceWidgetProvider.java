@@ -76,13 +76,13 @@ public class ComponentExchangeComponentsReferenceWidgetProvider implements ICape
             if (ARCADIA_SOURCE.equals(referenceDescription.getReferenceNameExpression())) {
                 values = Optional.ofNullable(this.commonQueryService.getComponentExchangeSource(interfaceUsage))
                         .map(Element::getOwner)
-                        .filter(this.commonQueryService::isComponent)
+                        .filter(element -> this.commonQueryService.isComponent(element) || this.commonQueryService.isBehaviorComponent(element) || this.commonQueryService.isNodeComponent(element))
                         .stream()
                         .toList();
             } else if (ARCADIA_TARGET.equals(referenceDescription.getReferenceNameExpression())) {
                 values = Optional.ofNullable(this.commonQueryService.getComponentExchangeTarget(interfaceUsage))
                         .map(Element::getOwner)
-                        .filter(this.commonQueryService::isComponent)
+                        .filter(element -> this.commonQueryService.isComponent(element) || this.commonQueryService.isBehaviorComponent(element) || this.commonQueryService.isNodeComponent(element))
                         .stream()
                         .toList();
             }
