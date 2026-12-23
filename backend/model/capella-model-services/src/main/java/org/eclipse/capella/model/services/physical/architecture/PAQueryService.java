@@ -287,13 +287,17 @@ public class PAQueryService {
      * Returns the component's deploying host, if present, across reachable models.
      */
     public Optional<PartUsage> getDeployingHost(PartUsage component) {
-        return this.modelQueryService.getAllReachableAllocateEdges(component).stream()
-                .filter(allocation -> this.commonQueryService.checkType(allocation, CommonQueryService.ARCADIA_PREFIX + "Deployment"))
-                .filter(allocation -> component.equals(this.modelQueryService.getSourceAllocateEdge(allocation)))
+        return this.getDeployments(component)
                 .map(this.modelQueryService::getTargetAllocateEdge)
                 .filter(PartUsage.class::isInstance)
                 .map(PartUsage.class::cast)
                 .findFirst();
+    }
+
+    public Stream<AllocationUsage> getDeployments(PartUsage component) {
+        return this.modelQueryService.getAllReachableAllocateEdges(component).stream()
+                .filter(allocation -> this.commonQueryService.checkType(allocation, CommonQueryService.ARCADIA_PREFIX + "Deployment"))
+                .filter(allocation -> component.equals(this.modelQueryService.getSourceAllocateEdge(allocation)));
     }
 
     /**

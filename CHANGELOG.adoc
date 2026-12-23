@@ -185,6 +185,7 @@ It isn't possible to drop a root function to allocate it.
 - https://github.com/eclipse-capella/capella-for-syson/issues/596[#596] [enh] Add the root Physical System node with actor creation and explorer drop to PAB.
 - https://github.com/eclipse-capella/capella-for-syson/issues/597[#597] [enh] Add PAB root system drop behavior.
 - https://github.com/eclipse-capella/capella-for-syson/issues/466[#466] [enh] Add PAB drop from explorer.
+- https://github.com/eclipse-capella/capella-for-syson/issues/466[#466] [enh] Move Physical Components, Actors and Functions within PAB diagrams and redeploy Behavior Components onto Node or Behavior Components by drag and drop.
 
 == 2026.11.0
 

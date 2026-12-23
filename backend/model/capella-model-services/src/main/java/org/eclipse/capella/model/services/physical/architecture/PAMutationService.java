@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.EndFeatureMembership;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.InterfaceUsage;
@@ -278,6 +279,26 @@ public class PAMutationService {
                 this.arcadiaLibraryServices.typeWithLibrary(allocation, ARCADIA_PREFIX + "Deployment", SysmlPackage.eINSTANCE.getAllocationDefinition());
             }
         }
+        return true;
+    }
+
+    /**
+     * Moves an existing Behavior deployment to another host without changing the component's semantic owner.
+     */
+    public boolean setDeployingHost(PartUsage behavior, PartUsage host) {
+        var deployment = this.paQueryService.getDeployments(behavior)
+                .filter(allocation -> allocation.getOwner() == this.modelQueryService.getTargetAllocateEdge(allocation))
+                .findFirst();
+        boolean validHost = this.paQueryService.canCreateDeployedBehaviorComponent(host)
+                && this.paQueryService.getPhysicalStructurePackage(behavior).filter(structure -> EcoreUtil.isAncestor(structure, host)).isPresent();
+        boolean createsCycle = behavior == host || this.paQueryService.getComponentAncestorsPA(host).contains(behavior);
+        if (deployment.isEmpty() || !this.commonQueryService.isBehaviorComponent(behavior) || !validHost || createsCycle) {
+            return false;
+        }
+        var allocation = deployment.get();
+        var ends = allocation.getOwnedFeatureMembership().stream().filter(EndFeatureMembership.class::isInstance).toList();
+        ends.getLast().getOwnedMemberFeature().getOwnedReferenceSubsetting().setReferencedFeature(host);
+        host.getOwnedRelationship().add(allocation.getOwningRelationship());
         return true;
     }
 

@@ -33,6 +33,35 @@ public class PAMutationServiceTests extends AbstractSemanticTests {
     private final PAMutationService paMutationService = new PAMutationService();
 
     @Test
+    public void setDeployingHostShouldPreserveDeploymentAndSemanticOwner() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var query = new PAQueryService();
+        var host = this.paMutationService.createBehaviorPhysicalComponentPA(structure);
+        var target = this.paMutationService.createNodePhysicalComponentPA(structure);
+        var behavior = this.paMutationService.createDeployedBehaviorPhysicalComponentPA(host);
+        var owner = behavior.getOwner();
+        var deployment = query.getDeploymentAllocations(host).getFirst();
+
+        assertThat(this.paMutationService.setDeployingHost(behavior, target)).isTrue();
+
+        assertThat(query.getDeploymentAllocations(host)).isEmpty();
+        assertThat(query.getDeploymentAllocations(target)).containsExactly(deployment);
+        assertThat(query.getDeployingHost(behavior)).contains(target);
+        assertThat(behavior.getOwner()).isSameAs(owner);
+    }
+
+    @Test
+    public void setDeployingHostWhenTargetIsDeployedOnBehaviorShouldRejectCycle() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var host = this.paMutationService.createNodePhysicalComponentPA(structure);
+        var behavior = this.paMutationService.createDeployedBehaviorPhysicalComponentPA(host);
+        var child = this.paMutationService.createDeployedBehaviorPhysicalComponentPA(behavior);
+
+        assertThat(this.paMutationService.setDeployingHost(behavior, child)).isFalse();
+        assertThat(new PAQueryService().getDeployingHost(behavior)).contains(host);
+    }
+
+    @Test
     public void createComponentExchangePAWithComponentsAndPortsShouldReuseEndpointsAndStoreInCommonParent() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var parent = this.paMutationService.createBehaviorPhysicalComponentPA(structure);
