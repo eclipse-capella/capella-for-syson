@@ -46,6 +46,7 @@ public class PABDiagramPaletteProvider {
         return this.diagramBuilderHelper.newDiagramPalette()
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropTool(this.createDropFromExplorerTool())
+                .dropNodeTool(new PABDropToolProvider().createDiagramDropTool(cache))
                 .nodeTools(new PhysicalComponentToolProvider().createNewNodeComponentTool(cache),
                         new BehaviorComponentToolProvider().createNewBehaviorComponentTool(cache),
                         new PhysicalActorToolProvider().createNewPhysicalActorTool(cache))

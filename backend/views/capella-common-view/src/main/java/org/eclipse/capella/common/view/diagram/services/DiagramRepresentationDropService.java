@@ -184,10 +184,26 @@ public class DiagramRepresentationDropService {
 
     private boolean dropFunctionIntoComponent(ActionUsage function, Node droppedNode, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        if (!this.moveFunctionHierarchy(function, this.commonQueryService.getComponents(function), targetComponent, targetNode, editingContext, diagramContext, convertedNodes)) {
+            return false;
+        }
+        if (droppedNode != null && !this.getViewId(this.findView(function, diagramContext).orElseThrow()).equals(droppedNode.getId())
+                && diagramContext.viewDeletionRequests().stream().noneMatch(request -> request.getElementId().equals(droppedNode.getId()))) {
+            diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
+        }
+        return true;
+    }
+
+    /**
+     * Reallocates the function and its descendants using the components supplied by the diagram.
+     * Restores the previous allocations and view requests if a view cannot be moved.
+     */
+    public boolean moveFunctionHierarchy(ActionUsage function, List<PartUsage> candidates, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
+            DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var hierarchy = new ArrayList<>(List.of(function));
         hierarchy.addAll(this.commonQueryService.getDescendants(function, this.commonQueryService::isFunction).stream()
                 .map(ActionUsage.class::cast).toList());
-        var components = new ArrayList<>(this.commonQueryService.getComponents(function));
+        var components = new ArrayList<>(candidates);
         if (!components.contains(targetComponent)) {
             components.add(targetComponent);
         }
@@ -208,10 +224,6 @@ public class DiagramRepresentationDropService {
             diagramContext.viewDeletionRequests().clear();
             diagramContext.viewDeletionRequests().addAll(previousDeletions);
             return false;
-        }
-        if (droppedNode != null && !this.getViewId(this.findView(function, diagramContext).orElseThrow()).equals(droppedNode.getId())
-                && diagramContext.viewDeletionRequests().stream().noneMatch(request -> request.getElementId().equals(droppedNode.getId()))) {
-            diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
         }
         return true;
     }

@@ -16,6 +16,7 @@ import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
+import org.eclipse.capella.diagram.pab.view.PABDropToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentToolProvider;
@@ -48,6 +49,7 @@ public class PhysicalSystemPaletteProvider {
         var actorTool = new PhysicalActorToolProvider().createNewPhysicalActorTool(cache);
         actorTool.setPreconditionExpression(ServiceMethod.of0(PAQueryService::canCreateNodePhysicalActor).aqlSelf());
         return this.diagramBuilderHelper.newNodePalette()
+                .dropNodeTool(new PABDropToolProvider().createSystemDropTool(cache))
                 .deleteTool(this.diagramBuilderHelper.newDeleteTool()
                         .name("Delete from Model")
                         .preconditionExpression("aql:false")

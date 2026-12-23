@@ -16,6 +16,7 @@ package org.eclipse.capella.diagram.pab.view.nodes.behavior;
 
 import java.util.List;
 
+import org.eclipse.capella.diagram.pab.view.PABDropToolProvider;
 import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeToolProvider;
 import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
@@ -46,6 +47,7 @@ public class BehaviorComponentPaletteProvider {
     public NodePalette createNodePalette(IViewDiagramElementFinder cache) {
         var viewBuilder = new ViewBuilders();
         return this.diagramBuilderHelper.newNodePalette()
+                .dropNodeTool(new PABDropToolProvider().createBehaviorDropTool(cache))
                 .deleteTool(this.diagramBuilderHelper.newDeleteTool().name("Delete from Model")
                         .preconditionExpression("aql:not self.isRootSystem()")
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of0(CommonDeletionService::delete).aqlSelf()).build()).build())
