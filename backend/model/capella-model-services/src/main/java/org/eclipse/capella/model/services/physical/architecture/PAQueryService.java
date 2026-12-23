@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.capella.model.services.physical.architecture;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -141,11 +142,18 @@ public class PAQueryService {
     }
 
     /**
+     * Checks for the root System, a Node Component (including Actors), or a Behavior Component in a PA context.
+     */
+    public boolean isPhysicalComponent(EObject element) {
+        return this.commonQueryService.isRootSystem(element) || this.commonQueryService.isNodeComponent(element)
+                || this.commonQueryService.isBehaviorComponent(element);
+    }
+
+    /**
      * Checks the container kinds accepted when locating the owner of a PA Component Exchange.
      */
     public boolean canContainComponentExchange(EObject element) {
-        return this.commonQueryService.isRootSystem(element) || this.commonQueryService.isNodeComponent(element)
-                || this.commonQueryService.isBehaviorComponent(element) || this.commonQueryService.isStructurePackage(element);
+        return this.isPhysicalComponent(element) || this.commonQueryService.isStructurePackage(element);
     }
 
     /**
@@ -183,6 +191,20 @@ public class PAQueryService {
      */
     public boolean canCreatePhysicalFunction(Element parent) {
         return this.commonQueryService.isFunction(parent) || this.canAllocatePhysicalFunction(parent);
+    }
+
+    /**
+     * Returns component ancestors from nearest to farthest. At each step, the deploying host takes precedence over the semantic parent.
+     * Stops at the end of the chain or on a cycle, without revealing intermediate components.
+     */
+    public List<PartUsage> getComponentAncestorsPA(PartUsage component) {
+        var ancestors = new LinkedHashSet<PartUsage>();
+        Element current = component;
+        while (current instanceof PartUsage part && ancestors.add(part)) {
+            current = this.getDeployingHost(part).<Element>map(host -> host).orElseGet(part::getOwner);
+        }
+        ancestors.remove(component);
+        return List.copyOf(ancestors);
     }
 
     /**

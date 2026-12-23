@@ -173,6 +173,19 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         assertThat(candidates.getFunctionCandidates(actor)).containsExactly(separatelyAllocated);
     }
 
+    @Test
+    public void getBehaviorComponentCandidatesWhenSemanticParentIsDeployedShouldFollowHostPlacement() {
+        var mutations = new PAMutationService();
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var host = mutations.createNodePhysicalComponentPA(structure);
+        var behavior = mutations.createDeployedBehaviorPhysicalComponentPA(host);
+        var child = mutations.createBehaviorPhysicalComponentPA(behavior);
+
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(host, null)).containsExactly(child);
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(behavior, null)).containsExactly(child);
+        assertThat(this.candidatesService.getDeployedBehaviorComponentCandidates(host)).containsExactly(behavior);
+    }
+
     private DiagramContext createDiagramContext(Element target) {
         return new DiagramContext(Diagram.newDiagram("diagram")
                 .targetObjectId(target.getElementId())
