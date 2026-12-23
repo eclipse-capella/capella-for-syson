@@ -55,7 +55,7 @@ Consult each diagram's page for its scope and maturity level.
 |✅ Provided
 
 |xref:user-manual:features/sdfb.adoc[]
-|❌ Not yet available
+|✅ Provided
 
 |xref:user-manual:features/sab.adoc[]
 |✅ Provided
@@ -89,7 +89,7 @@ Consult each diagram's page for its scope and maturity level.
 |❌ Not yet available
 
 |xref:user-manual:features/pa-pab.adoc[]
-|❌ Not yet available
+|✅ Provided
 
 |xref:user-manual:features/pa-ppd.adoc[]
 |❌ Not yet available

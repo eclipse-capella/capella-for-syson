@@ -1,27 +1,78 @@
 = PAB — Physical Architecture Blank
-
-[NOTE]
-====
-*Not yet available* in {product}.
-====
+:page-feature-status: experimental
 
 == Purpose
 
-Describe the physical solution, including components, deployments, and connections.
-It answers the question: How is the solution implemented and deployed?
+Use a PAB to describe the physical solution, including components, deployments, and connections.
+It answers the question: how is the solution implemented and deployed?
 
 == Position in Arcadia
 
-Physical Architecture.
+Physical Architecture, after the logical architecture has been described.
+The xref:features/lab.adoc[LAB] describes the logical architecture that the physical solution implements.
 
 == Main concepts
 
-* *Behavior Physical Component*: A component carrying functions of the physical solution.
-* *Node Physical Component*: A resource on which behavior components are deployed.
-* *Deployment*: The placement of behavior components on node components.
-* *Physical Link and Path*: Connections and routes through the physical architecture.
+[cols="1,2",options="header"]
+|===
+|Concept |Role
+|Node Physical Component |A resource, such as hardware, on which Behavior Components are deployed.
+|Behavior Physical Component |A component carrying the functions of the physical solution, such as software.
+|Physical Actor |A participant outside the system boundary.
+|Deployment |The placement of a Behavior Component on a Node Component.
+|Physical Function |A function of the physical solution, allocated to a Behavior Component or a Physical Actor.
+|Component Port |A port of a Behavior Component or a Physical Actor, used by Component Exchanges.
+|Physical Port |A port of a Node Component, a Physical Actor, or the Physical System, used by Physical Links.
+|Functional Exchange |Information, material, or energy exchanged between functions.
+|Component Exchange |An exchange between Behavior Components or Physical Actors.
+|Physical Link |A physical connection between Node Components or Physical Actors.
+|===
 
-== Related diagrams
+== Create the diagram
+
+Use the *PAB* shortcut in the xref:user-manual:features/editor.adoc[Capella project welcome area], or create a PAB from the explorer on the Physical System, a component, the `Structure` package, or one of its sub-packages, in Physical Architecture.
+
+xref:user-manual:concepts.adoc#synchronization[Synchronization]: components, actors, and functions are unsynchronized: the diagram only shows the elements you create in it.
+Ports, Functional Exchanges, Component Exchanges, and Physical Links are synchronized: they are displayed as soon as the elements they connect are displayed.
+
+== Describe the physical components
+
+. Use *New Physical Component* on the background or on a Node Component to create a Node Component.
+. Use *New Behavior Component* on the background or on a Behavior Component to create a Behavior Component.
+. Use *Deploy Behavior Component* on a Node Component to create a Behavior Component deployed on it.
+. Use *New Physical Actor* on the background or on a Node Component to create a Physical Actor.
+
+== Allocate physical functions
+
+. Use *New Physical Function* on a Behavior Component or a Physical Actor to create a function allocated to it.
+. Use *New Physical Function* on a function to create a sub-function.
+. Use *New Input Function Port* or *New Output Function Port* on a function to create its ports.
+
+== Describe the exchanges and links
+
+. Use the *Ports* section of the palette of a Behavior Component or a Physical Actor to create a Component Port: *New Input Port*, *New Output Port*, or *New InOut Port*.
+. Use *Physical Ports* on a Node Component, a Physical Actor, or the Physical System to create a Physical Port.
+. Use *New Functional Exchange* between two functions or Function Ports.
+. Use *New Component Exchange* between two Behavior Components, Physical Actors, or Component Ports.
+. Use *New Physical Link* between two Node Components, Physical Actors, or Physical Ports.
+When the link starts or ends on a component, the missing Physical Port is created automatically.
+
+Exchanges between ports with incompatible directions are rejected.
+A Component Exchange or a Physical Link always connects two distinct components.
+
+== Diagram operations
+
+* *Rename*: edit the label of a component, an actor, or a function directly in the diagram.
+* *Delete from Model*: delete the model element and its graphical representations.
+* *Delete from Diagram*: remove a node from the diagram without deleting the model element.
+* *Show all contained elements* and *Show all contained elements (recursive)*: display the elements contained in the diagram target or in the selected node.
+* *Show all connected elements*: display the elements connected to the selected node.
+* *Collapse*: reduce a component or function node to its header.
+
+Dragging elements from the explorer is not yet available in the PAB.
+Physical Paths and requirements are not yet represented.
+
+== Related guidance
 
 * xref:features/pa-pcbd.adoc[]
 * xref:features/pa-pdfb.adoc[]

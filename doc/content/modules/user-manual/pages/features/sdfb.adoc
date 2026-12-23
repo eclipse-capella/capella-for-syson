@@ -1,30 +1,83 @@
 = SDFB — System Data Flow Blank
-
-[NOTE]
-====
-*Not yet available* in {product}.
-====
+:page-feature-status: experimental
 
 == Purpose
 
-Describe the functions of the system and its actors together with their functional exchanges.
-It answers the question: What flows between the system functions?
+Use an SDFB to describe the functions of the system and its actors together with their functional exchanges.
+It answers the question: what flows between the system functions?
 
 == Position in Arcadia
 
-System Analysis.
+System Analysis, describing the exchanges between the functions performed by the system and its actors.
+The xref:features/sfbd.adoc[SFBD] describes the breakdown of these functions.
 
 == Main concepts
 
-* *System Function*: A function participating in the functional description.
-* *Function Port*: An input or output endpoint of a Functional Exchange.
-* *Functional Exchange*: Information, material, or energy exchanged between functions.
-* *Functional Chain*: A grouping of exchanges and functions that contribute to a behavior.
+[cols="1,2",options="header"]
+|===
+|Concept |Role
+|System Function |A function performed by the system or its actors, which may contain sub-functions.
+|Function Port |An input or output endpoint of a Functional Exchange.
+|Functional Exchange |Information, material, or energy exchanged between functions.
+|Functional Chain |A set of Functional Exchanges that contributes to a behavior of the system.
+|Requirement |A requirement represented in the diagram, with its documentation.
+|===
 
-== Related diagrams
+== Create the diagram
+
+An SDFB is associated with a System Function and displays the functions it contains.
+Use the *SDFB* shortcut in the xref:user-manual:features/editor.adoc[Capella project welcome area] to create a diagram on the root System Function, or create an SDFB on a System Function from the explorer.
+
+xref:user-manual:concepts.adoc#synchronization[Synchronization]: System Functions, Functional Chains, and requirements are unsynchronized: the diagram opens empty and only shows the elements you create or display.
+Function Ports, Functional Exchanges, and Describes links are synchronized: they are displayed as soon as the elements they connect are displayed.
+
+== Describe the functions
+
+. Use *New Function* on the background to create a function in the diagram's System Function, or on a function to create a sub-function.
+. Drag existing functions from the explorer to display them.
+. Drag a function onto another function in the diagram to make it a sub-function of that function, or onto the background to move it back under the diagram's System Function.
+
+Only the functions contained in the diagram's System Function can be displayed.
+To show functions located in different branches of the function hierarchy, create the SDFB on a function that contains all of them, such as the root System Function.
+The root System Function cannot be moved.
+
+== Describe the functional exchanges
+
+. Use *New Input Function Port* or *New Output Function Port* on a function to create its ports.
+. Use *New Functional Exchange* from a function or an output port to a function or an input port.
+When the exchange starts or ends on a function, the missing port is created automatically.
+. Rename the exchange to describe the information, material, or energy it carries.
+
+A Functional Exchange cannot link a function to itself, to one of its ancestors, or to one of its descendants.
+Dragging a Functional Exchange from the explorer displays it together with the functions it connects.
+
+== Describe functional chains
+
+* Use *New Functional Chain* on the background and select the Functional Exchanges involved in the chain.
+* Alternatively, select one or more Functional Exchanges in the diagram and use *New Functional Chain* in the selection palette.
+
+Existing Functional Chains can be dragged from the explorer.
+
+== Represent requirements
+
+. Use *New Requirement* on the background to represent a requirement and its documentation.
+. Use *New Describes* from a requirement to the element it describes.
+
+Existing requirements can be dragged from the explorer.
+
+== Diagram operations
+
+* *Rename*: edit the label of a function, a Functional Chain, or a requirement directly in the diagram.
+* *Delete from Model*: delete the model element and its graphical representations.
+* *Delete from Diagram*: remove a node from the diagram without deleting the model element.
+* *Show all contained elements* and *Show all contained elements (recursive)*: display the sub-functions of the diagram's System Function or of the selected function.
+* *Show all connected elements*: display the elements connected to the selected node.
+* *Collapse*: reduce a function, Functional Chain, or requirement node to its header.
+
+== Related guidance
+
+The xref:user-manual:hands-on/tutorials/toy-catapult.adoc[Toy Catapult tutorial] uses an SDFB to describe the energy flowing between the System Functions of the toy catapult.
 
 * xref:features/sfbd.adoc[]
 * xref:features/sab.adoc[]
 * xref:features/common-fcd.adoc[]
-
-The xref:user-manual:hands-on/tutorials/toy-catapult.adoc[Toy Catapult tutorial] includes this diagram in its complete modeling path and marks the corresponding step as coming soon.

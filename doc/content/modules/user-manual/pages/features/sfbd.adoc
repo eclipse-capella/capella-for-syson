@@ -36,17 +36,21 @@ When the diagram is created on a System Function other than the root one, that f
 The diagram uses automatic layout until an element is moved.
 
 . Use *New System Function* on the background or on a function to create a sub-function.
+. Use *New Contained In* from a function to another function to make it a sub-function of that function.
+. Use *Remove contained in relation* on a `Contained In` link to move the function back under the root System Function.
 
-The functions are displayed side by side; the containment links between parent and child functions are not yet represented.
-Use the explorer to check the function hierarchy.
+`Contained In` links connect each sub-function to its parent function.
+
+== Represent requirements
+
+. Use *New Requirement* on the background to represent a requirement and its documentation.
+. Use *New Describes* from a requirement to the element it describes.
 
 == Diagram operations
 
 * *Rename*: edit the label of a function directly in the diagram.
 * *Delete from Model*: delete the function and its graphical representations.
 * *Collapse*: reduce a function node to its header.
-
-Requirements are not yet represented in the SFBD.
 
 == Related guidance
 
