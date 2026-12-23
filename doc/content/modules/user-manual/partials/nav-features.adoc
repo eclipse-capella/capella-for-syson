@@ -46,7 +46,7 @@
 *** xref:user-manual:features/sa-cc.adoc[] — Not yet available
 *** xref:user-manual:features/mcb.adoc[]
 *** xref:user-manual:features/sfbd.adoc[]
-*** xref:user-manual:features/sdfb.adoc[] — Not yet available
+*** xref:user-manual:features/sdfb.adoc[]
 *** xref:user-manual:features/sab.adoc[]
 *** xref:user-manual:features/sa-csa.adoc[] — Not yet available
 
@@ -60,7 +60,7 @@
 *** xref:user-manual:features/pa-pfbd.adoc[] — Not yet available
 *** xref:user-manual:features/pa-pdfb.adoc[] — Not yet available
 *** xref:user-manual:features/pa-pcbd.adoc[] — Not yet available
-*** xref:user-manual:features/pa-pab.adoc[] — Not yet available
+*** xref:user-manual:features/pa-pab.adoc[]
 *** xref:user-manual:features/pa-ppd.adoc[] — Not yet available
 
 ** EPBS
