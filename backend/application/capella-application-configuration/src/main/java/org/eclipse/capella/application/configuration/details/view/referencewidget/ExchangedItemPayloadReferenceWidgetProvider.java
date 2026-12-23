@@ -29,6 +29,7 @@ import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.ItemUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -70,10 +71,12 @@ public class ExchangedItemPayloadReferenceWidgetProvider implements ICapellaRefe
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
-        if (object instanceof EObject eObject) {
-            var allExchangeItems = new ArrayList<>(this.commonQueryService.getExchangeItems(eObject));
-            allExchangeItems.removeIf(this.commonQueryService::isFunctionPort);
-            return allExchangeItems;
+        if (object instanceof Element element) {
+            return this.commonQueryService.getArcadiaPerspective(element).stream()
+                    .flatMap(perspective -> this.commonQueryService.getExchangeItems(element).stream()
+                            .filter(ei -> this.commonQueryService.isInPerspective(ei, perspective))
+                            .filter(ei -> !this.commonQueryService.isFunctionPort(ei)))
+                    .toList();
         }
         return List.of();
     }

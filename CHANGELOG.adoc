@@ -104,6 +104,7 @@ If the editor is missing in an older project, right-click any element in the exp
 - https://github.com/eclipse-capella/capella-for-syson/issues/307[#307] [enh] Add Functional and Component Exchanges explorer filter.
 Filter is active by default.
 Set Hide Ports filter active by default.
+- https://github.com/eclipse-capella/capella-for-syson/issues/461[#461] [enh] Hide elements from another perspective in reference widget.
 
 === Improvements
 

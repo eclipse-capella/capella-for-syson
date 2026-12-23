@@ -27,6 +27,7 @@ import org.eclipse.sirius.components.representations.IStatus;
 import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.springframework.stereotype.Service;
@@ -62,8 +63,11 @@ public class FunctionalExchangeFunctionsReferenceWidgetProvider implements ICape
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
-        if (object instanceof EObject eObject) {
-            return this.commonQueryService.getFunctions(eObject);
+        if (object instanceof Element element) {
+            return this.commonQueryService.getArcadiaPerspective(element).stream()
+                    .flatMap(perspective -> this.commonQueryService.getFunctions(element).stream()
+                            .filter(function -> this.commonQueryService.isInPerspective(function, perspective)))
+                    .toList();
         }
         return List.of();
     }
