@@ -39,6 +39,7 @@ Requirements use native SysML `RequirementUsage` elements; `CommonQueryService#i
 === Dependency update
 
 - [releng] Update Sirius Web to `2026.12.0`, SysON to `2026.12.0`, React to `19.2.8`, and Spring Boot to `4.1.3`
+- [releng] Bump to `2026.12.0`
 
 
 === Bug fixes
