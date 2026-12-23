@@ -16,12 +16,6 @@ Design a toy catapult to amuse a four-year-old child safely and give the parent 
 The tutorial covers Operational Analysis (OA), System Analysis (SA), and Logical Architecture (LA).
 Create the elements in each engineering level explicitly; transitions between levels are not part of this exercise.
 
-[NOTE]
-====
-Steps marked *Coming soon* describe the workflow for representations that are not yet available.
-They are included to present the complete learning path.
-====
-
 == Step 1: Create the project
 
 . From the projects browser, create a project using the `Capella` template.
@@ -106,16 +100,13 @@ Where reverse navigation is available, inspect *Realizing System Functions* on `
 
 == Step 8: Describe system functional exchanges
 
-[NOTE]
-====
-*Coming soon — SDFB.* The System Data Flow Blank representation described in this step is not yet available.
-====
+. Create an SDFB (System Data Flow Blank) on the System Function that contains `Store energy`, `Release energy`, and `Guide projectile`.
+The diagram opens empty.
+. Drag `Store energy`, `Release energy`, and `Guide projectile` from the explorer to the diagram.
+. Use *New Functional Exchange* from `Store energy` to `Release energy`, and name the exchange `Stored energy`.
+. Use *New Functional Exchange* from `Release energy` to `Guide projectile`, and name the exchange `Released energy`.
 
-. Create an SDFB (System Data Flow Blank) centered on `Release energy`.
-. Add the existing neighboring System Functions involved in the exchange.
-. Create Functional Exchanges between their output and input Function Ports.
-. Name each exchange to describe the information, material, or energy it carries.
-
+The output and input Function Ports of each exchange are created automatically.
 Check the source and target of each exchange and verify that the displayed functions are the ones already present in System Analysis.
 
 == Step 9: Define the logical architecture
