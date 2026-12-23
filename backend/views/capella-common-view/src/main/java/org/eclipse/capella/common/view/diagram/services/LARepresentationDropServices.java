@@ -21,8 +21,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
-import org.eclipse.capella.model.transverse.services.CommonViewCreationRequestSubtreeService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
@@ -47,6 +47,8 @@ import org.eclipse.syson.util.NodeFinder;
  */
 public class LARepresentationDropServices {
 
+    private final IDiagramViewService diagramViewService;
+
     private final DiagramRepresentationDropService diagramRepresentationDropService;
 
     private final DiagramMutationElementService diagramMutationElementService;
@@ -57,16 +59,14 @@ public class LARepresentationDropServices {
 
     private final CommonQueryService commonQueryService;
 
-    private final CommonViewCreationRequestSubtreeService commonViewCreationRequestSubtreeService;
-
     public LARepresentationDropServices(IObjectSearchService objectSearchService, IIdentityService identityService, ISysMLMoveElementService moveService,
-            DiagramMutationElementService diagramMutationElementService, DiagramRepresentationDropService diagramRepresentationDropService) {
+            DiagramMutationElementService diagramMutationElementService, DiagramRepresentationDropService diagramRepresentationDropService, IDiagramViewService diagramViewService) {
+        this.diagramViewService = Objects.requireNonNull(diagramViewService);
         this.diagramRepresentationDropService = Objects.requireNonNull(diagramRepresentationDropService);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.identityService = Objects.requireNonNull(identityService);
         this.moveService = Objects.requireNonNull(moveService);
         this.commonQueryService = new CommonQueryService();
-        this.commonViewCreationRequestSubtreeService = new CommonViewCreationRequestSubtreeService();
     }
 
     public Element dropIntoComponentFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
@@ -92,9 +92,7 @@ public class LARepresentationDropServices {
             Optional<Package> optionalStructurePackage = this.commonQueryService.getStructurePackage(droppedElement);
             if (optionalStructurePackage.isPresent()) {
                 this.moveService.moveSemanticElement(droppedElement, optionalStructurePackage.get());
-                this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode,
-                        convertedNodes);
-                diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
+                this.diagramViewService.moveView(droppedElement, droppedNode, targetNode, editingContext, diagramContext, convertedNodes);
             }
         }
         return droppedElement;
@@ -122,9 +120,7 @@ public class LARepresentationDropServices {
     private void droppedComponentIntoComponentCase(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         this.moveService.moveSemanticElement(droppedElement, targetElement);
-        this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode,
-                convertedNodes);
-        diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
+        this.diagramViewService.moveView(droppedElement, droppedNode, targetNode, editingContext, diagramContext, convertedNodes);
     }
 
     private boolean isAlreadyContainedInParentNode(Element droppedElement, DiagramContext diagramContext) {
@@ -170,7 +166,7 @@ public class LARepresentationDropServices {
                 .toList());
         // Future node ids from already queued creation requests.
         alreadyCreatedNodeIds.addAll(diagramContext.viewCreationRequests().stream()
-                .map(this.commonViewCreationRequestSubtreeService::getNodeIdFromViewCreationRequest)
+                .map(request -> this.diagramViewService.getViewId(request, diagramContext))
                 .collect(Collectors.toSet()));
 
         var nodeFinder = new NodeFinder(diagramContext.diagram());
@@ -182,10 +178,10 @@ public class LARepresentationDropServices {
                     // Recreate the sub-component under the newly created parent view.
                     ViewCreationRequest movedSubComponentRequest = this.diagramMutationElementService.createView(subComponent, editingContext, diagramContext, parentViewCreationRequest, convertedNodes);
                     if (movedSubComponentRequest != null) {
-                        String movedSubComponentNodeId = this.commonViewCreationRequestSubtreeService.getNodeIdFromViewCreationRequest(movedSubComponentRequest);
+                        String movedSubComponentNodeId = this.diagramViewService.getViewId(movedSubComponentRequest, diagramContext);
                         alreadyCreatedNodeIds.add(movedSubComponentNodeId);
                         // Recreate existing descendants under the new node id to preserve the visible subtree.
-                        this.commonViewCreationRequestSubtreeService.addRecursiveViewCreationRequestsForSubtree(node, movedSubComponentNodeId, diagramContext, alreadyCreatedNodeIds);
+                        this.diagramViewService.addRecursiveViewCreationRequestsForSubtree(node, movedSubComponentNodeId, diagramContext, alreadyCreatedNodeIds);
                         // Remove the old root-level view now that its replacement subtree is queued.
                         diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(node.getId()).build());
                     }

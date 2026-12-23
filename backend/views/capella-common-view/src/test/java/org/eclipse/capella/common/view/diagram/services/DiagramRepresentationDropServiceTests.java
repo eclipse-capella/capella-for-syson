@@ -139,7 +139,8 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> VIEW_PREFIX + ((Element) invocation.getArgument(0)).getElementId());
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.<Object>of(parent).filter(element -> DIAGRAM_TARGET_ID.equals(objectId));
 
-        new DiagramRepresentationDropService(identity, mock(ISysMLMoveElementService.class), diagramServices.elementService, objectSearchService)
+        new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), mock(ISysMLMoveElementService.class), diagramServices.elementService,
+                objectSearchService)
                 .dropFunctionFromExplorer(child, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(child), diagramServices.createdElements);
@@ -169,7 +170,9 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext();
 
-        new OARepresentationDropServices(mock(IIdentityService.class), mock(ISysMLMoveElementService.class), diagramServices.elementService, new IObjectSearchService.NoOp(), mock(DiagramRepresentationDropService.class))
+        new OARepresentationDropServices(mock(IIdentityService.class), mock(ISysMLMoveElementService.class), diagramServices.elementService, new IObjectSearchService.NoOp(),
+                mock(DiagramRepresentationDropService.class),
+                new DiagramViewService(mock(IIdentityService.class), diagramServices.elementService))
                 .dropIntoDiagramFromExplorer(requirement, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(requirement), diagramServices.createdElements);
@@ -295,7 +298,8 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var targetFunction = this.commonCreationService.createFunction(rootFunction);
         var targetNode = this.createNode(targetFunction.getElementId(), TARGET_NODE_ID);
 
-        this.createSADropServices().dropIntoSDFBFunction(rootFunction, targetFunction, targetNode, null, this.createDiagramContext(targetNode), Map.of());
+        this.createSADropServices().dropIntoSDFBFunction(rootFunction, this.createNode(rootFunction.getElementId(), "root-function-node"), targetFunction, targetNode,
+                null, this.createDiagramContext(targetNode), Map.of());
 
         assertEquals(originalOwner, rootFunction.getOwner());
     }
@@ -305,9 +309,11 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
         var function = this.commonCreationService.createFunction(rootFunction);
         var targetFunction = this.commonCreationService.createFunction(rootFunction);
+        var functionNode = this.createNode(function.getElementId(), "function-node");
         var targetNode = this.createNode(targetFunction.getElementId(), TARGET_NODE_ID);
 
-        this.createSADropServices().dropIntoSDFBFunction(function, targetFunction, targetNode, null, this.createDiagramContext(targetNode), Map.of());
+        this.createSADropServices().dropIntoSDFBFunction(function, functionNode, targetFunction, targetNode,
+                null, this.createDiagramContext(targetNode, functionNode), Map.of());
 
         assertEquals(targetFunction, function.getOwner());
     }
@@ -318,10 +324,11 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var contextFunction = this.commonCreationService.createFunction(rootFunction);
         var parent = this.commonCreationService.createFunction(contextFunction);
         var function = this.commonCreationService.createFunction(parent);
+        var functionNode = this.createNode(function.getElementId(), "function-node");
         var contextNode = this.createNode(contextFunction.getElementId(), "context-node");
-        var diagramContext = this.createDiagramContext(contextFunction.getElementId(), contextNode);
+        var diagramContext = this.createDiagramContext(contextFunction.getElementId(), contextNode, functionNode);
 
-        this.createSADropServices().dropIntoSDFBFunction(function, contextFunction, null, null, diagramContext, Map.of());
+        this.createSADropServices().dropIntoSDFBFunction(function, functionNode, contextFunction, null, null, diagramContext, Map.of());
 
         assertEquals(contextFunction, function.getOwner());
     }
@@ -336,7 +343,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var parentNode = this.createNode(parent.getElementId(), PARENT_NODE_ID, "parent-description", List.of(functionNode));
         var diagramContext = this.createDiagramContext(contextFunction.getElementId(), parentNode);
 
-        this.createSADropServices().dropIntoSDFBFunction(function, contextFunction, null, null, diagramContext, Map.of());
+        this.createSADropServices().dropIntoSDFBFunction(function, functionNode, contextFunction, null, null, diagramContext, Map.of());
 
         assertEquals(contextFunction, function.getOwner());
     }
@@ -421,7 +428,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> "view-" + ((Element) invocation.getArgument(0)).getElementId());
         IObjectSearchService objects = (editingContext, id) -> Optional.of(entity).filter(element -> id.equals(identity.getId(element))).map(Object.class::cast);
 
-        new DiagramRepresentationDropService(identity, mock(ISysMLMoveElementService.class), services.elementService, objects)
+        new DiagramRepresentationDropService(new DiagramViewService(identity, services.elementService), mock(ISysMLMoveElementService.class), services.elementService, objects)
                 .dropFunctionFromExplorer(child, entityNode, null, context, Map.of());
 
         assertEquals(List.of(child), services.createdElements);
@@ -718,7 +725,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var services = new RecordingDiagramServices();
         var move = mock(ISysMLMoveElementService.class);
         var context = this.createDiagramContext();
-        var drops = new DiagramRepresentationDropService(mock(IIdentityService.class), move, services.elementService, new IObjectSearchService.NoOp());
+        var drops = new DiagramRepresentationDropService(new DiagramViewService(mock(IIdentityService.class), services.elementService), move, services.elementService, new IObjectSearchService.NoOp());
 
         drops.dropFunctionIntoFunctionFromDiagram(root, this.createNode(root.getElementId(), ACTIVITY_NODE_ID), target,
                 this.createNode(target.getElementId(), TARGET_NODE_ID), null, context, Map.of());
@@ -735,9 +742,10 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var services = new RecordingDiagramServices();
         var move = mock(ISysMLMoveElementService.class);
         var context = this.createDiagramContext();
-        var drops = new DiagramRepresentationDropService(mock(IIdentityService.class), move, services.elementService, new IObjectSearchService.NoOp());
+        var drops = new DiagramRepresentationDropService(new DiagramViewService(mock(IIdentityService.class), services.elementService), move, services.elementService, new IObjectSearchService.NoOp());
 
-        var oaDrops = new OARepresentationDropServices(mock(IIdentityService.class), move, services.elementService, new IObjectSearchService.NoOp(), drops);
+        var oaDrops = new OARepresentationDropServices(mock(IIdentityService.class), move, services.elementService, new IObjectSearchService.NoOp(), drops,
+                new DiagramViewService(mock(IIdentityService.class), services.elementService));
 
         oaDrops.dropIntoOAIBActivity(root, this.createNode(root.getElementId(), ACTIVITY_NODE_ID), target,
                 this.createNode(target.getElementId(), TARGET_NODE_ID), null, context, Map.of());
@@ -912,8 +920,10 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
                 .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        var sharedDropService = new DiagramRepresentationDropService(identity, moveService, diagramServices.elementService, objectSearchService);
-        return new OARepresentationDropServices(identity, moveService, diagramServices.elementService, objectSearchService, sharedDropService);
+        var sharedDropService = new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), moveService,
+                diagramServices.elementService, objectSearchService);
+        return new OARepresentationDropServices(identity, moveService, diagramServices.elementService, objectSearchService, sharedDropService,
+                new DiagramViewService(identity, diagramServices.elementService));
     }
 
     private SARepresentationDropServices createSADropServices() {
@@ -921,8 +931,10 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         ISysMLMoveElementService moveService = mock(ISysMLMoveElementService.class);
         when(moveService.moveSemanticElement(any(Element.class), any(Element.class)))
                 .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
+        var identity = mock(IIdentityService.class);
+        when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
         return new SARepresentationDropServices(moveService, diagramServices.elementService, mock(DiagramMutationExposeService.class), new IObjectSearchService.NoOp(),
-                this.createDropServices(Map.of(), diagramServices));
+                this.createDropServices(Map.of(), diagramServices), new DiagramViewService(identity, diagramServices.elementService));
     }
 
     private DiagramRepresentationDropService createDropServices(Map<String, Object> objectsById, RecordingDiagramServices diagramServices) {
@@ -932,7 +944,8 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
                 .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new DiagramRepresentationDropService(identity, moveService, diagramServices.elementService, objectSearchService);
+        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), moveService,
+                diagramServices.elementService, objectSearchService);
     }
 
     private PartUsage createOperationalEntity() {
@@ -987,6 +1000,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
 
         private RecordingDiagramServices(String idPrefix) {
             this.idPrefix = idPrefix;
+            when(this.elementService.getParentElementId(any(), any())).thenCallRealMethod();
             doAnswer(invocation -> this.recordView(invocation.getArgument(0), invocation.getArgument(2), invocation.getArgument(3)))
                     .when(this.elementService).createView(any(Element.class), any(), any(DiagramContext.class), any(), any());
         }

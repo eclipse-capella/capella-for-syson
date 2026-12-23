@@ -44,8 +44,8 @@ public class PABDropToolProvider {
 
     public DropNodeTool createDiagramDropTool(IViewDiagramElementFinder cache) {
         var drop = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of3(PABRepresentationDropService::dropIntoDiagram)
-                        .aql("droppedElement", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
+                .expression(ServiceMethod.of4(PABRepresentationDropService::dropIntoDiagram)
+                        .aql("droppedElement", "droppedNode", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")
@@ -82,8 +82,8 @@ public class PABDropToolProvider {
 
     private DropNodeTool createNodeDropTool(List<NodeDescription> nodes) {
         var drop = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of5(PABRepresentationDropService::dropIntoComponentFromDiagram)
-                        .aql("droppedElement", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
+                .expression(ServiceMethod.of6(PABRepresentationDropService::dropIntoComponentFromDiagram)
+                        .aql("droppedElement", "droppedNode", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")
