@@ -100,6 +100,28 @@ public class SARepresentationDropServices {
         return droppedElement;
     }
 
+    public ActionUsage dropIntoSDFBFunction(ActionUsage droppedFunction, ActionUsage targetFunction, Node targetNode, IEditingContext editingContext,
+            DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        if (droppedFunction != targetFunction
+                && this.commonQueryService.getFunctionsPackage(droppedFunction).flatMap(this.commonQueryService::getRootFunction).filter(droppedFunction::equals).isEmpty()) {
+            this.dropFunctionIntoSDFBFunction(droppedFunction, targetFunction, targetNode, editingContext, diagramContext, convertedNodes);
+        }
+        return droppedFunction;
+    }
+
+    private void dropFunctionIntoSDFBFunction(ActionUsage function, ActionUsage targetFunction, Node targetNode, IEditingContext editingContext,
+            DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        var previousOwner = function.getOwner();
+        if (previousOwner == targetFunction || this.moveService.moveSemanticElement(function, targetFunction).isSuccess()) {
+            Object targetView = Optional.<Object>ofNullable(targetNode)
+                    .or(() -> this.findView(diagramContext, diagramContext.diagram().getTargetObjectId()))
+                    .orElse(diagramContext.diagram());
+            if (!this.diagramRepresentationDropService.moveView(function, targetView, editingContext, diagramContext, convertedNodes) && previousOwner != targetFunction) {
+                this.moveService.moveSemanticElement(function, previousOwner);
+            }
+        }
+    }
+
     private boolean canReparentComponent(PartUsage droppedComponent, PartUsage targetComponent) {
         boolean isValidContainer = this.commonQueryService.isRootSystem(targetComponent)
                 || this.commonQueryService.isComponentActor(targetComponent);
@@ -198,7 +220,7 @@ public class SARepresentationDropServices {
     }
 
     private Optional<Object> findView(DiagramContext diagramContext, String targetObjectId) {
-        return new NodeFinder(diagramContext.getDiagram()).getOneNodeMatching(node -> targetObjectId.equals(node.getTargetObjectId()))
+        return new NodeFinder(diagramContext.diagram()).getOneNodeMatching(node -> targetObjectId.equals(node.getTargetObjectId()))
                 .<Object>map(node -> node)
                 .or(() -> diagramContext.viewCreationRequests().stream()
                         .filter(viewCreationRequest -> targetObjectId.equals(viewCreationRequest.getTargetObjectId()))
@@ -206,7 +228,7 @@ public class SARepresentationDropServices {
     }
 
     private String getParentElementId(Object parent, DiagramContext diagramContext) {
-        String parentElementId = diagramContext.getDiagram().getId();
+        String parentElementId = diagramContext.diagram().getId();
         if (parent instanceof Node node) {
             parentElementId = node.getId();
         } else if (parent instanceof ViewCreationRequest viewCreationRequest) {

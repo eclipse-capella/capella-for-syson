@@ -13,14 +13,11 @@
 
 package org.eclipse.capella.diagram.pab.view;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.eclipse.capella.tests.diagrams.AbstractEditableDiagramDescriptionTests;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.builder.providers.IRepresentationDescriptionProvider;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
-import org.junit.jupiter.api.Test;
 
 /**
  * Checks the structure of the Physical Architecture Blank diagram.
@@ -44,12 +41,4 @@ public class PABDiagramDescriptionTests extends AbstractEditableDiagramDescripti
         return new PABViewJavaServiceProvider();
     }
 
-    /**
-     * Explorer drop is deliberately outside the current PAB increment.
-     */
-    @Test
-    @Override
-    public void diagramHasSemanticDragAndDropTool() {
-        assertThat(this.diagramDescription.getPalette().getDropTool()).isNull();
-    }
 }

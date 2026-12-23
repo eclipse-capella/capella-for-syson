@@ -137,6 +137,7 @@ public class CapellaExplorerFilterService implements ICapellaExplorerFilterServi
         alteredElements = this.hideSysMLStandardLibraries(alteredElements);
         alteredElements = this.hideUserLibraries(editingContext, alteredElements);
         alteredElements = this.hidePorts(alteredElements, activeFilterIds);
+        alteredElements = this.hideExchanges(alteredElements, activeFilterIds);
         for (var provider : this.explorerFilterServiceProviders) {
             alteredElements.removeIf(provider.getFilter().negate());
         }
@@ -147,6 +148,14 @@ public class CapellaExplorerFilterService implements ICapellaExplorerFilterServi
         var alteredElements = new ArrayList<>(elements);
         if (activeFilterIds.contains(CapellaTreeFilterProvider.HIDE_PORTS_TREE_ITEM_FILTER_ID)) {
             alteredElements.removeIf(object -> object instanceof EObject eObject && (this.commonQueryService.isComponentPort(eObject) || this.commonQueryService.isFunctionPort(eObject)));
+        }
+        return alteredElements;
+    }
+
+    private List<Object> hideExchanges(List<Object> elements, List<String> activeFilterIds) {
+        var alteredElements = new ArrayList<>(elements);
+        if (activeFilterIds.contains(CapellaTreeFilterProvider.HIDE_EXCHANGES_TREE_ITEM_FILTER_ID)) {
+            alteredElements.removeIf(object -> object instanceof EObject eObject && (this.commonQueryService.isComponentExchange(eObject) || this.commonQueryService.isFunctionalExchange(eObject)));
         }
         return alteredElements;
     }

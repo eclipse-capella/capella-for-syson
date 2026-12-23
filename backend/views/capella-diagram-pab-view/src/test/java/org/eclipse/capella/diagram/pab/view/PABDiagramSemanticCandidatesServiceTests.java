@@ -24,6 +24,7 @@ import org.eclipse.capella.model.services.physical.architecture.PAMutationServic
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
+import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
@@ -54,6 +55,17 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
     });
 
     @Test
+    public void getPhysicalSystemCandidateShouldResolvePhysicalRootFromDiagramContexts() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var system = new CommonQueryService().getRootSystem(structure).orElseThrow();
+        var component = new PAMutationService().createNodePhysicalComponentPA(structure);
+
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(structure)).isSameAs(system);
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(system)).isSameAs(system);
+        assertThat(this.candidatesService.getPhysicalSystemCandidate(component)).isSameAs(system);
+    }
+
+    @Test
     public void getBehaviorComponentCandidatesShouldIncludeNestedComponentsAndExcludeNodes() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var mutations = new PAMutationService();
@@ -63,6 +75,17 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         assertThat(this.candidatesService.getBehaviorComponentCandidates(structure, this.createDiagramContext(structure))).containsExactly(component, child);
         assertThat(this.candidatesService.getBehaviorComponentCandidates(component, this.createDiagramContext(structure))).containsExactly(component, child);
         assertThat(this.candidatesService.getBehaviorComponentCandidates(node, this.createDiagramContext(structure))).isEmpty();
+    }
+
+    @Test
+    public void getBehaviorComponentCandidatesWhenDiagramContextIsNullShouldExcludeSiblingBranches() {
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var mutations = new PAMutationService();
+        var branch = mutations.createBehaviorPhysicalComponentPA(structure);
+        var child = mutations.createBehaviorPhysicalComponentPA(branch);
+        mutations.createBehaviorPhysicalComponentPA(structure);
+
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(branch, null)).containsExactly(branch, child);
     }
 
     @Test
@@ -91,6 +114,7 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
 
         assertThat(service.getPhysicalComponentCandidates(structure, this.createDiagramContext(structure))).containsExactly(branch, child, nested, actor, sibling, siblingChild);
         assertThat(service.getPhysicalComponentCandidates(branch, this.createDiagramContext(structure))).containsExactly(branch, child, nested, actor);
+        assertThat(service.getPhysicalComponentCandidates(branch, null)).containsExactly(branch, child, nested, actor);
     }
 
     @Test
@@ -147,6 +171,19 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         assertThat(candidates.getFunctionCandidates(function)).containsExactly(child);
         assertThat(candidates.getFunctionCandidates(child)).containsExactly(grandchild);
         assertThat(candidates.getFunctionCandidates(actor)).containsExactly(separatelyAllocated);
+    }
+
+    @Test
+    public void getBehaviorComponentCandidatesWhenSemanticParentIsDeployedShouldFollowHostPlacement() {
+        var mutations = new PAMutationService();
+        var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
+        var host = mutations.createNodePhysicalComponentPA(structure);
+        var behavior = mutations.createDeployedBehaviorPhysicalComponentPA(host);
+        var child = mutations.createBehaviorPhysicalComponentPA(behavior);
+
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(host, null)).containsExactly(child);
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(behavior, null)).containsExactly(child);
+        assertThat(this.candidatesService.getDeployedBehaviorComponentCandidates(host)).containsExactly(behavior);
     }
 
     private DiagramContext createDiagramContext(Element target) {

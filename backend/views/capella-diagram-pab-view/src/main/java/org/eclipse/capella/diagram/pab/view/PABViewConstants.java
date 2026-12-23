@@ -30,6 +30,10 @@ public final class PABViewConstants {
 
     public static final String COMPONENT_LABEL_COLOR = "COMPONENT_LABEL_COLOR";
 
+    public static final String SYSTEM_BACKGROUND_COLOR = "SYSTEM_BACKGROUND_COLOR";
+
+    public static final String SYSTEM_BORDER_COLOR = "SYSTEM_BORDER_COLOR";
+
     public static final String BEHAVIOR_BACKGROUND_COLOR = "BEHAVIOR_BACKGROUND_COLOR";
 
     public static final String BEHAVIOR_BORDER_COLOR = "BEHAVIOR_BORDER_COLOR";
@@ -49,6 +53,8 @@ public final class PABViewConstants {
     public static final String COMPONENT_PORT_BORDER_COLOR = "COMPONENT_PORT_BORDER_COLOR";
 
     public static final String PHYSICAL_PORT_BACKGROUND_COLOR = "PHYSICAL_PORT_BACKGROUND_COLOR";
+
+    public static final String PHYSICAL_LINK_COLOR = "PHYSICAL_LINK_COLOR";
 
     private PABViewConstants() {
         // Prevent instantiation.

@@ -13,6 +13,7 @@
 package org.eclipse.capella.diagram.pab.view.nodes.function;
 
 import java.util.List;
+import org.eclipse.capella.diagram.pab.view.PABDropToolProvider;
 import org.eclipse.capella.diagram.pab.view.edges.functionalexchange.FunctionalExchangeToolProvider;
 import org.eclipse.sirius.components.view.diagram.EdgeTool;
 
@@ -68,6 +69,7 @@ public class FunctionPaletteProvider {
                 .body(this.viewBuilderHelper.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build());
 
         return this.diagramBuilderHelper.newNodePalette()
+                .dropNodeTool(new PABDropToolProvider().createFunctionDropTool(cache))
                 .deleteTool(deleteTool.build())
                 .labelEditTool(labelEditTool.build())
                 .nodeTools(new FunctionToolProvider().createNewFunctionNodeTool(cache),

@@ -53,6 +53,8 @@ public class PABViewDescriptionProvider implements IDiagramViewDescriptionProvid
         palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_BACKGROUND_COLOR, "#ffffdc"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_BORDER_COLOR, "#7b694f"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_LABEL_COLOR, "#000000"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.SYSTEM_BACKGROUND_COLOR, "#eaeaea"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.SYSTEM_BORDER_COLOR, "#808080"));
         palette.getColors().add(this.createFixedColor("ACTOR_BACKGROUND_COLOR", "#dafdff"));
         palette.getColors().add(this.createFixedColor("ACTOR_BORDER_COLOR", "#4a4a97"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.BEHAVIOR_BACKGROUND_COLOR, "#c3e6ff"));
@@ -63,6 +65,7 @@ public class PABViewDescriptionProvider implements IDiagramViewDescriptionProvid
         palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_PORT_BACKGROUND_COLOR, "#FFFFFF"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.COMPONENT_PORT_BORDER_COLOR, "#1C2A3F"));
         palette.getColors().add(this.createFixedColor(PABViewConstants.PHYSICAL_PORT_BACKGROUND_COLOR, "#ffff80"));
+        palette.getColors().add(this.createFixedColor(PABViewConstants.PHYSICAL_LINK_COLOR, "#ef2929"));
         return palette;
     }
 

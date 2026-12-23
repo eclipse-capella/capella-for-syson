@@ -44,7 +44,7 @@ import org.eclipse.syson.util.NodeFinder;
 import org.springframework.stereotype.Service;
 
 /**
- * Shared function drop services.
+ * Shared diagram drop services.
  *
  * @technical-debt this service should be reworked as part of #552.
  *
@@ -101,7 +101,9 @@ public class DiagramRepresentationDropService {
                     .filter(object -> this.commonQueryService.isFunction((ActionUsage) object))
                     .isPresent()) {
                 // Handle diagrams on a function in a particular way (e.g. OAIB)
-                this.createFunctionViewUnderDisplayedParent(function, selectedNode, editingContext, diagramContext, convertedNodes);
+                if (this.findView(function, diagramContext).isEmpty()) {
+                    this.revealParentView(function, this.commonQueryService.getSubFunctions(function), selectedNode, editingContext, diagramContext, convertedNodes);
+                }
             } else if (this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isPresent()) {
                 return droppedElement;
             } else if (selectedNode == null) {
@@ -112,7 +114,7 @@ public class DiagramRepresentationDropService {
                             .or(() -> this.commonQueryService.getAllocatingComponent(function)
                                     .flatMap(component -> this.findView(component, diagramContext)))
                             .ifPresent(parentView -> {
-                                if (this.moveFunctionView(function, parentView, editingContext, diagramContext, convertedNodes)) {
+                                if (this.moveView(function, parentView, editingContext, diagramContext, convertedNodes)) {
                                     var displayedDescendants = this.commonQueryService.getDescendants(function, this.commonQueryService::isFunction).stream()
                                             .map(ActionUsage.class::cast)
                                             .filter(candidate -> this.findView(candidate, diagramContext).isPresent()).toList();
@@ -155,20 +157,53 @@ public class DiagramRepresentationDropService {
         return droppedElement;
     }
 
-    private void createFunctionViewUnderDisplayedParent(ActionUsage function, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
+    /**
+     * Reveals a parent and reparents its displayed children, restoring graphical requests if a child cannot be moved.
+     */
+    public void revealParentView(Element element, List<? extends Element> children, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        Object parentView = this.commonQueryService.getParentFunction(function)
+        Object parentView = this.commonQueryService.getParentFunction(element)
                 .flatMap(parent -> this.findView(parent, diagramContext))
                 .orElse(selectedNode);
-        this.diagramMutationElementService.createView(function, editingContext, diagramContext, parentView, convertedNodes);
+        var previousCreations = List.copyOf(diagramContext.viewCreationRequests());
+        var previousDeletions = List.copyOf(diagramContext.viewDeletionRequests());
+        var elementView = this.diagramMutationElementService.createView(element, editingContext, diagramContext, parentView, convertedNodes);
+        if (elementView != null) {
+            for (var child : children) {
+                if (this.findView(child, diagramContext).isPresent()
+                        && !this.moveView(child, elementView, editingContext, diagramContext, convertedNodes)) {
+                    diagramContext.viewCreationRequests().clear();
+                    diagramContext.viewCreationRequests().addAll(previousCreations);
+                    diagramContext.viewDeletionRequests().clear();
+                    diagramContext.viewDeletionRequests().addAll(previousDeletions);
+                    break;
+                }
+            }
+        }
     }
 
     private boolean dropFunctionIntoComponent(ActionUsage function, Node droppedNode, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        if (!this.moveFunctionHierarchy(function, this.commonQueryService.getComponents(function), targetComponent, targetNode, editingContext, diagramContext, convertedNodes)) {
+            return false;
+        }
+        if (droppedNode != null && !this.getViewId(this.findView(function, diagramContext).orElseThrow()).equals(droppedNode.getId())
+                && diagramContext.viewDeletionRequests().stream().noneMatch(request -> request.getElementId().equals(droppedNode.getId()))) {
+            diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
+        }
+        return true;
+    }
+
+    /**
+     * Reallocates the function and its descendants using the components supplied by the diagram.
+     * Restores the previous allocations and view requests if a view cannot be moved.
+     */
+    public boolean moveFunctionHierarchy(ActionUsage function, List<PartUsage> candidates, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
+            DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var hierarchy = new ArrayList<>(List.of(function));
         hierarchy.addAll(this.commonQueryService.getDescendants(function, this.commonQueryService::isFunction).stream()
                 .map(ActionUsage.class::cast).toList());
-        var components = new ArrayList<>(this.commonQueryService.getComponents(function));
+        var components = new ArrayList<>(candidates);
         if (!components.contains(targetComponent)) {
             components.add(targetComponent);
         }
@@ -190,10 +225,6 @@ public class DiagramRepresentationDropService {
             diagramContext.viewDeletionRequests().addAll(previousDeletions);
             return false;
         }
-        if (droppedNode != null && !this.getViewId(this.findView(function, diagramContext).orElseThrow()).equals(droppedNode.getId())
-                && diagramContext.viewDeletionRequests().stream().noneMatch(request -> request.getElementId().equals(droppedNode.getId()))) {
-            diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
-        }
         return true;
     }
 
@@ -209,7 +240,7 @@ public class DiagramRepresentationDropService {
         for (var function : functions) {
             var parent = this.getFunctionParent(function, component, diagramContext);
             var parentView = this.findView(parent, diagramContext).orElse(targetView);
-            if (!this.moveFunctionView(function, parentView, editingContext, diagramContext, convertedNodes)) {
+            if (!this.moveView(function, parentView, editingContext, diagramContext, convertedNodes)) {
                 return false;
             }
         }
@@ -217,10 +248,10 @@ public class DiagramRepresentationDropService {
     }
 
     /**
-     * Moves a function view while preserving its displayed descendants.
+     * Moves an element view while preserving its displayed descendants and border nodes, and removes duplicate views.
      *
-     * @param function
-     *         the function to display
+     * @param element
+     *         the semantic element to display
      * @param parentView
      *         the target graphical parent
      * @param editingContext
@@ -231,10 +262,10 @@ public class DiagramRepresentationDropService {
      *         the converted node descriptions
      * @return whether the view could be created or reused
      */
-    public boolean moveFunctionView(ActionUsage function, Object parentView, IEditingContext editingContext, DiagramContext diagramContext,
+    public boolean moveView(Element element, Object parentView, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var finder = new NodeFinder(diagramContext.diagram());
-        Object view = this.findView(function, diagramContext).orElse(null);
+        Object view = this.findView(element, diagramContext).orElse(null);
         String parentId = this.getViewId(parentView);
         String previousParentId = null;
         if (view instanceof Node node) {
@@ -244,19 +275,19 @@ public class DiagramRepresentationDropService {
         }
         if (!parentId.equals(previousParentId)) {
             Object previousView = view;
-            view = this.diagramMutationElementService.createView(function, editingContext, diagramContext, parentView, convertedNodes);
+            view = this.diagramMutationElementService.createView(element, editingContext, diagramContext, parentView, convertedNodes);
             if (previousView instanceof Node previousNode && view != null) {
-                this.recreateFunctionSubtreeViews(previousNode, this.getViewId(view), finder, diagramContext);
+                this.recreateSubtreeViews(previousNode, this.getViewId(view), finder, diagramContext);
             }
         }
         if (view == null) {
             return false;
         }
         String retainedNodeId = this.getViewId(view);
-        String functionId = this.identityService.getId(function);
+        String elementId = this.identityService.getId(element);
         Object retainedView = view;
-        diagramContext.viewCreationRequests().removeIf(request -> functionId.equals(request.getTargetObjectId()) && request != retainedView);
-        finder.getAllNodesMatching(node -> functionId.equals(node.getTargetObjectId()) && !retainedNodeId.equals(node.getId())).forEach(node -> {
+        diagramContext.viewCreationRequests().removeIf(request -> elementId.equals(request.getTargetObjectId()) && request != retainedView);
+        finder.getAllNodesMatching(node -> elementId.equals(node.getTargetObjectId()) && !retainedNodeId.equals(node.getId())).forEach(node -> {
             if (diagramContext.viewDeletionRequests().stream().noneMatch(request -> request.getElementId().equals(node.getId()))) {
                 diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(node.getId()).build());
             }
@@ -264,7 +295,7 @@ public class DiagramRepresentationDropService {
         return true;
     }
 
-    private void recreateFunctionSubtreeViews(Node previousNode, String parentViewId, NodeFinder finder, DiagramContext diagramContext) {
+    private void recreateSubtreeViews(Node previousNode, String parentViewId, NodeFinder finder, DiagramContext diagramContext) {
         Set<String> existingNodeIds = new HashSet<>(finder.getAllNodesMatching(node -> true).stream().map(Node::getId).toList());
         diagramContext.viewCreationRequests().stream().map(this::getViewId).forEach(existingNodeIds::add);
         this.commonViewCreationRequestSubtreeService.addRecursiveViewCreationRequestsForSubtree(previousNode, parentViewId, diagramContext, existingNodeIds);
@@ -283,7 +314,7 @@ public class DiagramRepresentationDropService {
         return component;
     }
 
-    private Optional<Object> findView(Element element, DiagramContext diagramContext) {
+    public Optional<Object> findView(Element element, DiagramContext diagramContext) {
         String elementId = this.identityService.getId(element);
         return diagramContext.viewCreationRequests().stream()
                 .filter(request -> elementId.equals(request.getTargetObjectId())).findFirst().map(Object.class::cast)

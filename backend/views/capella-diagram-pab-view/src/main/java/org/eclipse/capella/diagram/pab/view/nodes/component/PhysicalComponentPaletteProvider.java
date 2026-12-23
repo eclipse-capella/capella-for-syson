@@ -14,20 +14,25 @@
 
 package org.eclipse.capella.diagram.pab.view.nodes.component;
 
+import java.util.List;
+
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
+import org.eclipse.capella.diagram.pab.view.PABDropToolProvider;
+import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeToolProvider;
+import org.eclipse.capella.diagram.pab.view.edges.physicallink.PhysicalLinkToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorToolProvider;
-import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolSectionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
-import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.sirius.components.view.diagram.NodePalette;
 import org.eclipse.sirius.components.view.diagram.NodeToolSection;
 import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
@@ -49,11 +54,9 @@ public class PhysicalComponentPaletteProvider {
         creationTool.setPreconditionExpression(ServiceMethod.of0(PAQueryService::canCreatePhysicalNodeComponent).aqlSelf());
         var actorTool = new PhysicalActorToolProvider().createNewPhysicalActorTool(cache);
         actorTool.setPreconditionExpression(ServiceMethod.of0(PAQueryService::canCreateNodePhysicalActor).aqlSelf());
-        var physicalPortTool = new ComponentPortToolProvider().createNewInOutComponentPortNodeTool(cache);
-        physicalPortTool.setName("Physical Ports");
-        physicalPortTool.setIconURLsExpression("/icons/full/obj16/PhysicalPort.svg");
         var viewBuilder = new ViewBuilders();
         return this.diagramBuilderHelper.newNodePalette()
+                .dropNodeTool(new PABDropToolProvider().createComponentDropTool(cache))
                 .deleteTool(this.diagramBuilderHelper.newDeleteTool().name("Delete from Model")
                         .preconditionExpression("aql:not self.isRootSystem()")
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of0(CommonDeletionService::delete).aqlSelf()).build()).build())
@@ -62,11 +65,11 @@ public class PhysicalComponentPaletteProvider {
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build()).build())
                 .quickAccessTools(new NodeDeleteFromDiagramToolProvider().getDeleteFromDiagramTool())
                 .nodeTools(creationTool, actorTool,
-                        physicalPortTool,
                         new FunctionToolProvider().createNewFunctionNodeTool(cache),
                         new BehaviorComponentToolProvider().createDirectNewBehaviorComponentTool(cache),
                         new BehaviorComponentToolProvider().createDirectDeployBehaviorComponentTool(cache))
-                .toolSections(new BehaviorComponentToolSectionProvider().createNodeToolSection(cache), this.createRelatedElementsToolSection())
+                .toolSections(new PhysicalComponentToolProvider().createPortToolSection(cache),
+                        new BehaviorComponentToolSectionProvider().createNodeToolSection(cache), this.createRelatedElementsToolSection())
                 .build();
     }
 
@@ -78,4 +81,8 @@ public class PhysicalComponentPaletteProvider {
         nodeToolSection.getNodeTools().add(new AllConnectedElementsToolProvider().createConnectedElementsTool());
         return nodeToolSection;
     }
+    public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache), new PhysicalLinkToolProvider().createNewPhysicalLinkTool(cache));
+    }
+
 }

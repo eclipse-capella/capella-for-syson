@@ -43,6 +43,7 @@ import org.eclipse.sirius.components.diagrams.components.NodeContainmentKind;
 import org.eclipse.sirius.components.diagrams.components.NodeIdProvider;
 import org.eclipse.sirius.components.diagrams.layoutdata.DiagramLayoutData;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
+import org.eclipse.syson.diagram.services.DiagramMutationExposeService;
 import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
@@ -285,6 +286,59 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
                 childView.getParentElementId());
         assertEquals(new NodeIdProvider().getNodeId(childView.getParentElementId(), childView.getDescriptionId(), childView.getContainmentKind(), childView.getTargetObjectId()),
                 grandchildView.getParentElementId());
+    }
+
+    @Test
+    public void moveSemanticElementRootFunctionWhenDroppedOnSDFBFunctionShouldPreserveOwner() {
+        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var originalOwner = rootFunction.getOwner();
+        var targetFunction = this.commonCreationService.createFunction(rootFunction);
+        var targetNode = this.createNode(targetFunction.getElementId(), TARGET_NODE_ID);
+
+        this.createSADropServices().dropIntoSDFBFunction(rootFunction, targetFunction, targetNode, null, this.createDiagramContext(targetNode), Map.of());
+
+        assertEquals(originalOwner, rootFunction.getOwner());
+    }
+
+    @Test
+    public void moveSemanticElementFunctionWhenDroppedOnSDFBFunctionShouldUpdateParent() {
+        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var function = this.commonCreationService.createFunction(rootFunction);
+        var targetFunction = this.commonCreationService.createFunction(rootFunction);
+        var targetNode = this.createNode(targetFunction.getElementId(), TARGET_NODE_ID);
+
+        this.createSADropServices().dropIntoSDFBFunction(function, targetFunction, targetNode, null, this.createDiagramContext(targetNode), Map.of());
+
+        assertEquals(targetFunction, function.getOwner());
+    }
+
+    @Test
+    public void moveSemanticElementFunctionWhenDroppedOnSDFBBackgroundWithVisibleContextFunctionShouldMoveUnderContextView() {
+        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var contextFunction = this.commonCreationService.createFunction(rootFunction);
+        var parent = this.commonCreationService.createFunction(contextFunction);
+        var function = this.commonCreationService.createFunction(parent);
+        var contextNode = this.createNode(contextFunction.getElementId(), "context-node");
+        var diagramContext = this.createDiagramContext(contextFunction.getElementId(), contextNode);
+
+        this.createSADropServices().dropIntoSDFBFunction(function, contextFunction, null, null, diagramContext, Map.of());
+
+        assertEquals(contextFunction, function.getOwner());
+    }
+
+    @Test
+    public void moveSemanticElementFunctionWhenDroppedOnSDFBBackgroundWithoutVisibleContextFunctionShouldMoveToContextFunction() {
+        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
+        var contextFunction = this.commonCreationService.createFunction(rootFunction);
+        var parent = this.commonCreationService.createFunction(contextFunction);
+        var function = this.commonCreationService.createFunction(parent);
+        var functionNode = this.createNode(function.getElementId(), "function-node");
+        var parentNode = this.createNode(parent.getElementId(), PARENT_NODE_ID, "parent-description", List.of(functionNode));
+        var diagramContext = this.createDiagramContext(contextFunction.getElementId(), parentNode);
+
+        this.createSADropServices().dropIntoSDFBFunction(function, contextFunction, null, null, diagramContext, Map.of());
+
+        assertEquals(contextFunction, function.getOwner());
     }
 
     @Test
@@ -862,6 +916,15 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         return new OARepresentationDropServices(identity, moveService, diagramServices.elementService, objectSearchService, sharedDropService);
     }
 
+    private SARepresentationDropServices createSADropServices() {
+        var diagramServices = new RecordingDiagramServices();
+        ISysMLMoveElementService moveService = mock(ISysMLMoveElementService.class);
+        when(moveService.moveSemanticElement(any(Element.class), any(Element.class)))
+                .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
+        return new SARepresentationDropServices(moveService, diagramServices.elementService, mock(DiagramMutationExposeService.class), new IObjectSearchService.NoOp(),
+                this.createDropServices(Map.of(), diagramServices));
+    }
+
     private DiagramRepresentationDropService createDropServices(Map<String, Object> objectsById, RecordingDiagramServices diagramServices) {
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.ofNullable(objectsById.get(objectId));
         ISysMLMoveElementService moveService = mock(ISysMLMoveElementService.class);
@@ -878,9 +941,13 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
     }
 
     private DiagramContext createDiagramContext(Node... nodes) {
+        return this.createDiagramContext(DIAGRAM_TARGET_ID, nodes);
+    }
+
+    private DiagramContext createDiagramContext(String targetObjectId, Node... nodes) {
         var diagramLayoutData = new DiagramLayoutData(Map.of(), Map.of(), Map.of(), false);
         return new DiagramContext(Diagram.newDiagram("diagram")
-                .targetObjectId("diagram-target")
+                .targetObjectId(targetObjectId)
                 .descriptionId("diagram-description")
                 .nodes(List.of(nodes))
                 .edges(List.of())

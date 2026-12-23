@@ -15,7 +15,6 @@ package org.eclipse.capella.diagram.pab.view.services;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
@@ -24,6 +23,7 @@ import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PartUsage;
 
 /**
@@ -41,6 +41,24 @@ public class PABDiagramSemanticCandidatesService {
 
     public PABDiagramSemanticCandidatesService(IIdentityService identityService) {
         this.identityService = Objects.requireNonNull(identityService);
+    }
+
+    public PartUsage getPhysicalSystemCandidate(Element self) {
+        return this.paQueryService.getPhysicalStructurePackage(self)
+                .flatMap(this.commonQueryService::getRootSystem)
+                .orElse(null);
+    }
+
+    public List<InterfaceUsage> getPhysicalLinkCandidates(Element self) {
+        return this.commonQueryService.getComponentExchanges(self).stream()
+                .filter(this.paQueryService::isPhysicalLink)
+                .toList();
+    }
+
+    public List<InterfaceUsage> getComponentExchangeCandidates(Element self) {
+        return this.commonQueryService.getComponentExchanges(self).stream()
+                .filter(exchange -> !this.paQueryService.isPhysicalLink(exchange))
+                .toList();
     }
 
     public List<ActionUsage> getFunctionCandidates(Element self) {
@@ -75,7 +93,7 @@ public class PABDiagramSemanticCandidatesService {
 
     /**
      * Returns all Behavior Components in the model resource when {@code self} identifies the diagram target, including deployed components.
-     * Otherwise, returns the non-deployed Behavior Components among {@code self} and its semantic descendants, without searching sibling branches.
+     * Otherwise, returns the non-deployed Behavior Components among {@code self} and its placement descendants, without searching sibling branches.
      * Within a node, deployed Behavior Components are excluded from the regular description;
      * {@link #getDeployedBehaviorComponentCandidates(PartUsage)} supplies them separately for their host.
      *
@@ -90,10 +108,8 @@ public class PABDiagramSemanticCandidatesService {
             return this.commonQueryService.getBehaviorComponents(self);
         }
         return this.paQueryService.getPhysicalStructurePackage(self)
-                .map(structure -> Stream.concat(Stream.of(self),
-                                this.commonQueryService.getDescendants(self, this.commonQueryService::isBehaviorComponent).stream())
-                        .filter(this.commonQueryService::isBehaviorComponent)
-                        .map(PartUsage.class::cast)
+                .map(structure -> this.commonQueryService.getBehaviorComponents(structure).stream()
+                        .filter(component -> component == self || this.paQueryService.getComponentAncestorsPA(component).contains(self))
                         .filter(component -> EcoreUtil.isAncestor(structure, component))
                         .filter(component -> this.paQueryService.getDeployingHost(component).isEmpty())
                         .toList())
@@ -102,7 +118,7 @@ public class PABDiagramSemanticCandidatesService {
 
     /**
      * Returns all Node Physical Components and Node Physical Actors in the model resource when {@code self} identifies the diagram target.
-     * Otherwise, returns only matching components among {@code self} and its semantic descendants. Both deployed and non-deployed Nodes are eligible.
+     * Otherwise, returns only matching components among {@code self} and its placement descendants. Both deployed and non-deployed Nodes are eligible.
      *
      * @param self
      *         the semantic element defining the subtree to search, included if it is a Node Physical Component or Actor
@@ -111,19 +127,18 @@ public class PABDiagramSemanticCandidatesService {
      * @return the matching Node Physical Components and Actors
      */
     public List<PartUsage> getPhysicalComponentCandidates(Element self, DiagramContext diagramContext) {
-        if (diagramContext != null && this.isDiagramTarget(self, diagramContext)) {
+        if (this.isDiagramTarget(self, diagramContext)) {
             return this.commonQueryService.getNodeComponents(self);
         }
         return this.paQueryService.getPhysicalStructurePackage(self)
-                .map(structure -> Stream.concat(Stream.of(self), this.commonQueryService.getDescendants(self, this.commonQueryService::isNodeComponent).stream())
-                        .filter(this.commonQueryService::isNodeComponent)
-                        .map(PartUsage.class::cast)
+                .map(structure -> this.commonQueryService.getNodeComponents(structure).stream()
+                        .filter(component -> component == self || this.paQueryService.getComponentAncestorsPA(component).contains(self))
                         .filter(component -> EcoreUtil.isAncestor(structure, component))
                         .toList())
                 .orElse(List.of());
     }
 
     private boolean isDiagramTarget(Element self, DiagramContext diagramContext) {
-        return Objects.equals(this.identityService.getId(self), diagramContext.diagram().getTargetObjectId());
+        return diagramContext != null && Objects.equals(this.identityService.getId(self), diagramContext.diagram().getTargetObjectId());
     }
 }

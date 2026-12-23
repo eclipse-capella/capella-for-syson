@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.capella.model.services.physical.architecture;
 
+import static org.eclipse.capella.model.transverse.services.CommonNamingService.COMPONENT_EXCHANGE_DEFAULT_DECLAREDNAME_PREFIX;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_BEHAVIOR_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_IS_ACTOR;
@@ -30,8 +31,13 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
+import org.eclipse.syson.sysml.EndFeatureMembership;
+import org.eclipse.syson.sysml.Feature;
+import org.eclipse.syson.sysml.FeatureDirectionKind;
+import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
@@ -60,6 +66,84 @@ public class PAMutationService {
     private final MetamodelMutationElementService metamodelMutationElementService = new MetamodelMutationElementService();
 
     /**
+     * Creates a marked Component Port as a temporary Physical Port.
+     * The marker must be migrated when native Physical Ports become available.
+     */
+    public PortUsage createPhysicalPortPA(PartUsage component) {
+        if (!this.paQueryService.canCreatePhysicalPort(component)) {
+            return null;
+        }
+        var port = this.commonCreationService.createComponentPort(component, FeatureDirectionKind.INOUT);
+        this.addPhysicalMarker(port, PAQueryService.PAB_PHYSICAL_PORT);
+        return port;
+    }
+
+    /**
+     * Creates a marked Component Exchange as a temporary Physical Link, with missing physical ports.
+     */
+    public InterfaceUsage createPhysicalLinkPA(Feature source, Feature target) {
+        if (this.paQueryService.canCreatePhysicalLink(source, target)) {
+            var parent = this.commonQueryService.findClosestCommonAncestor(source, target, this.paQueryService::canContainComponentExchange);
+            if (parent.isPresent()) {
+                var sourcePort = this.getOrCreatePhysicalPort(source);
+                var targetPort = this.getOrCreatePhysicalPort(target);
+                var link = this.metamodelMutationElementService.createInterfaceUsage(sourcePort, targetPort, source, target, parent.get());
+                this.metamodelMutationElementService.initialize(link);
+                this.arcadiaLibraryServices.typeWithArcadiaComponentExchange(link);
+                this.commonNamingService.setElementDefaultDeclaredName(link, "PL ");
+                this.addPhysicalMarker(link, PAQueryService.PAB_PHYSICAL_LINK);
+                return link;
+            }
+        }
+        return null;
+    }
+
+    private void addPhysicalMarker(Feature element, String name) {
+        var marker = SysmlFactory.eINSTANCE.createAttributeUsage();
+        this.metamodelMutationElementService.addChildInParent(element, marker);
+        marker.setDeclaredName(name);
+        var value = SysmlFactory.eINSTANCE.createFeatureValue();
+        marker.getOwnedRelationship().add(value);
+        var literal = SysmlFactory.eINSTANCE.createLiteralBoolean();
+        literal.setValue(true);
+        value.getOwnedRelatedElement().add(literal);
+    }
+
+    /**
+     * Creates a PA Component Exchange and any missing OUT/IN ports. Invalid endpoints leave the model unchanged.
+     */
+    public InterfaceUsage createComponentExchangePA(Feature source, Feature target) {
+        if (this.paQueryService.canCreateComponentExchangePA(source, target)) {
+            var parent = this.commonQueryService.findClosestCommonAncestor(source, target,
+                    this.paQueryService::canContainComponentExchange);
+            if (parent.isPresent()) {
+                var sourcePort = this.getOrCreateComponentPort(source, FeatureDirectionKind.OUT);
+                var targetPort = this.getOrCreateComponentPort(target, FeatureDirectionKind.IN);
+                var componentExchange = this.metamodelMutationElementService.createInterfaceUsage(sourcePort, targetPort, source, target, parent.get());
+                this.metamodelMutationElementService.initialize(componentExchange);
+                this.arcadiaLibraryServices.typeWithArcadiaComponentExchange(componentExchange);
+                this.commonNamingService.setElementDefaultDeclaredName(componentExchange, COMPONENT_EXCHANGE_DEFAULT_DECLAREDNAME_PREFIX);
+                return componentExchange;
+            }
+        }
+        return null;
+    }
+
+    private PortUsage getOrCreatePhysicalPort(Feature endpoint) {
+        if (endpoint instanceof PartUsage component) {
+            return this.createPhysicalPortPA(component);
+        }
+        return (PortUsage) endpoint;
+    }
+
+    private PortUsage getOrCreateComponentPort(Feature feature, FeatureDirectionKind direction) {
+        if (feature instanceof PartUsage component) {
+            return this.commonCreationService.createComponentPort(component, direction);
+        }
+        return (PortUsage) feature;
+    }
+
+    /**
      * Creates a physical function and inherits its parent's allocation when available. Returns null without mutation for an invalid context.
      */
     public ActionUsage createPhysicalFunctionPA(Element parent) {
@@ -75,8 +159,9 @@ public class PAMutationService {
 
         var function = commonCreationService.createFunction(parent);
         if (function != null) {
-            component.ifPresent(allocatingComponent -> new CommonUpdateService()
-                    .setPerformAction(allocatingComponent, function));
+            component.filter(allocatingComponent -> !this.commonQueryService.getAllocatedFunctions(allocatingComponent).contains(function))
+                    .ifPresent(allocatingComponent -> new CommonUpdateService()
+                            .setPerformAction(allocatingComponent, function));
         }
         return function;
     }
@@ -194,6 +279,26 @@ public class PAMutationService {
                 this.arcadiaLibraryServices.typeWithLibrary(allocation, ARCADIA_PREFIX + "Deployment", SysmlPackage.eINSTANCE.getAllocationDefinition());
             }
         }
+        return true;
+    }
+
+    /**
+     * Moves an existing Behavior deployment to another host without changing the component's semantic owner.
+     */
+    public boolean setDeployingHost(PartUsage behavior, PartUsage host) {
+        var deployment = this.paQueryService.getDeployments(behavior)
+                .filter(allocation -> allocation.getOwner() == this.modelQueryService.getTargetAllocateEdge(allocation))
+                .findFirst();
+        boolean validHost = this.paQueryService.canCreateDeployedBehaviorComponent(host)
+                && this.paQueryService.getPhysicalStructurePackage(behavior).filter(structure -> EcoreUtil.isAncestor(structure, host)).isPresent();
+        boolean createsCycle = behavior == host || this.paQueryService.getComponentAncestorsPA(host).contains(behavior);
+        if (deployment.isEmpty() || !this.commonQueryService.isBehaviorComponent(behavior) || !validHost || createsCycle) {
+            return false;
+        }
+        var allocation = deployment.get();
+        var ends = allocation.getOwnedFeatureMembership().stream().filter(EndFeatureMembership.class::isInstance).toList();
+        ends.getLast().getOwnedMemberFeature().getOwnedReferenceSubsetting().setReferencedFeature(host);
+        host.getOwnedRelationship().add(allocation.getOwningRelationship());
         return true;
     }
 

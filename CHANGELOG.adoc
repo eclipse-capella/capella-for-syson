@@ -75,7 +75,10 @@ INOUT and unset port directions remain supported, as does Communication Mean rec
 
 - https://github.com/eclipse-capella/capella-for-syson/issues/183[#183] [enh] Initialize MCB diagram.
 - https://github.com/eclipse-capella/capella-for-syson/issues/379[#379] [enh] Activate auto layout on OABD diagram.
-- https://github.com/eclipse-capella/capella-for-syson/issues/185[#185] [enh] Initialize SFBD diagram.
+- https://github.com/eclipse-capella/capella-for-syson/issues/186[#186] [enh] Initialize SFBD diagram.
+- https://github.com/eclipse-capella/capella-for-syson/issues/239[#209] [diagrams] Add show all contained elements tool in diagrams.
+The tool is only defined on diagrams (not on individual nodes), and shows direct children, not recursive ones.
+- https://github.com/eclipse-capella/capella-for-syson/issues/402[#402] [doc] Add the Antora user, installation, and developer documentation.
 - https://github.com/eclipse-capella/capella-for-syson/issues/239[#239] [diagrams] Add show all contained elements tool in diagrams.
 The tool is available on diagrams and nodes with child node descriptions.
 There is a non-recursive version that only shows direct children, and a recursive one that shows all the children of the selected element.
@@ -97,6 +100,10 @@ This allows to re-run publication jobs independently when they fail (e.g the mav
 A textual editor is now available under each resource root in the explorer.
 Select it to view the SysML model containing your Capella data.
 If the editor is missing in an older project, right-click any element in the explorer and select _Show in_, _Textual Editor_ to enable it.
+- https://github.com/eclipse-capella/capella-for-syson/issues/186[#186] [enh] Add Functional Chains in SFBD diagram.
+- https://github.com/eclipse-capella/capella-for-syson/issues/307[#307] [enh] Add Functional and Component Exchanges explorer filter.
+Filter is active by default.
+Set Hide Ports filter active by default.
 
 === Improvements
 
@@ -125,7 +132,7 @@ An MCB diagram can be created on the capabilities package or any of its sub-pack
 - https://github.com/eclipse-capella/capella-for-syson/issues/375[#375] [diagrams] Rework component and function semantic candidate expressions.
 Semantic candidate expressions used by the view DSL to retrieve components and functions are now defined in a dedicated diagram-level service (`XXXDiagramSemanticCandidatesService`).
 Perspective query services now redefine common query services and restrict their result to elements of the perspective, for example, `LAQueryService#getComponents` returns the components in the LA perspective.
-- https://github.com/eclipse-capella/capella-for-syson/issues/186[#186] [enh] Add System Function nodes to SFBD diagram.
+- https://github.com/eclipse-capella/capella-for-syson/issues/185[#185] [enh] Add System Function nodes to SFBD diagram.
 - https://github.com/eclipse-capella/capella-for-syson/issues/185[#185] [enh] Add SFBD Requirement nodes.
 - https://github.com/eclipse-capella/capella-for-syson/issues/228[#228] [table] Fix function table precondition and semantic candidates.
 - [releng] Add missing coverage checks.
@@ -175,6 +182,14 @@ It isn't possible to drop a root function to allocate it.
 - https://github.com/eclipse-capella/capella-for-syson/issues/476[#476] [pab] Add PAB Node component ports.
 - https://github.com/eclipse-capella/capella-for-syson/issues/571[#571] [enh] Add Functional Exchange edges to PAB.
 - https://github.com/eclipse-capella/capella-for-syson/issues/519[#519] [enh] Update the usage of a deprecated SELF variable
+- https://github.com/eclipse-capella/capella-for-syson/issues/186[#186] [enh] Add Function drop from diagram in SDFB to change containment.
+- https://github.com/eclipse-capella/capella-for-syson/issues/585[#585] [enh] Add Component Ports to Physical Actors in PAB, distinguish them from temporary Physical Ports, and group port creation tools into sections.
+- https://github.com/eclipse-capella/capella-for-syson/issues/572[#572] [enh] Add Component Exchange edges and editing tools to PAB, distinguishing Component Ports from temporary Physical Ports.
+- https://github.com/eclipse-capella/capella-for-syson/issues/573[#573] [enh] Add Physical Links to PAB.
+- https://github.com/eclipse-capella/capella-for-syson/issues/596[#596] [enh] Add the root Physical System node with actor creation and explorer drop to PAB.
+- https://github.com/eclipse-capella/capella-for-syson/issues/597[#597] [enh] Add PAB root system drop behavior.
+- https://github.com/eclipse-capella/capella-for-syson/issues/466[#466] [enh] Add PAB drop from explorer.
+- https://github.com/eclipse-capella/capella-for-syson/issues/466[#466] [enh] Move Physical Components, Actors and Functions within PAB diagrams and redeploy Behavior Components onto Node or Behavior Components by drag and drop.
 
 == 2026.11.0
 

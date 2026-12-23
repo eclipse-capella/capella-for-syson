@@ -14,12 +14,16 @@
 
 package org.eclipse.capella.diagram.pab.view.nodes.behavior;
 
+import java.util.List;
+
+import org.eclipse.capella.diagram.pab.view.PABDropToolProvider;
+import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeToolProvider;
+import org.eclipse.sirius.components.view.diagram.EdgeTool;
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
-import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionToolProvider;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -43,6 +47,7 @@ public class BehaviorComponentPaletteProvider {
     public NodePalette createNodePalette(IViewDiagramElementFinder cache) {
         var viewBuilder = new ViewBuilders();
         return this.diagramBuilderHelper.newNodePalette()
+                .dropNodeTool(new PABDropToolProvider().createBehaviorDropTool(cache))
                 .deleteTool(this.diagramBuilderHelper.newDeleteTool().name("Delete from Model")
                         .preconditionExpression("aql:not self.isRootSystem()")
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of0(CommonDeletionService::delete).aqlSelf()).build()).build())
@@ -51,12 +56,11 @@ public class BehaviorComponentPaletteProvider {
                         .body(viewBuilder.newChangeContext().expression(ServiceMethod.of1(DiagramMutationLabelService::directEditNode).aqlSelf("newLabel")).build()).build())
                 .quickAccessTools(new NodeDeleteFromDiagramToolProvider().getDeleteFromDiagramTool())
                 .nodeTools(new FunctionToolProvider().createNewFunctionNodeTool(cache),
-                        new ComponentPortToolProvider().createNewInputComponentPortNodeTool(cache),
-                        new ComponentPortToolProvider().createNewOutputComponentPortNodeTool(cache),
-                        new ComponentPortToolProvider().createNewInOutComponentPortNodeTool(cache),
                         new BehaviorComponentToolProvider().createDirectNewBehaviorComponentTool(cache),
                         new BehaviorComponentToolProvider().createDirectDeployBehaviorComponentTool(cache))
-                .toolSections(new BehaviorComponentToolSectionProvider().createNodeToolSection(cache), this.createRelatedElementsToolSection())
+                .toolSections(new BehaviorComponentToolProvider().createPortToolSection(cache),
+                        new BehaviorComponentToolSectionProvider().createNodeToolSection(cache),
+                        this.createRelatedElementsToolSection())
                 .build();
     }
 
@@ -68,4 +72,8 @@ public class BehaviorComponentPaletteProvider {
         nodeToolSection.getNodeTools().add(new AllConnectedElementsToolProvider().createConnectedElementsTool());
         return nodeToolSection;
     }
+    public List<EdgeTool> createEdgeTools(IViewDiagramElementFinder cache) {
+        return List.of(new ComponentExchangeToolProvider().createNewComponentExchangeTool(cache));
+    }
+
 }

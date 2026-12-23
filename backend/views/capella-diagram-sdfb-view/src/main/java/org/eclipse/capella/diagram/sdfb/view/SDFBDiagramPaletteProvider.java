@@ -16,7 +16,9 @@ package org.eclipse.capella.diagram.sdfb.view;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
+import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPaletteProvider;
+import org.eclipse.capella.diagram.sdfb.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -26,6 +28,7 @@ import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuild
 import org.eclipse.sirius.components.view.builder.generated.view.ViewBuilders;
 import org.eclipse.sirius.components.view.diagram.DiagramPalette;
 import org.eclipse.sirius.components.view.diagram.DiagramToolSection;
+import org.eclipse.sirius.components.view.diagram.DropNodeTool;
 import org.eclipse.sirius.components.view.diagram.DropTool;
 import org.eclipse.sirius.components.view.emf.diagram.ViewDiagramDescriptionConverter;
 import org.eclipse.syson.util.ServiceMethod;
@@ -39,18 +42,23 @@ public class SDFBDiagramPaletteProvider {
 
     private final DiagramBuilders diagramBuilderHelper;
 
+    private final ViewBuilders viewBuilderHelper = new ViewBuilders();
+
     public SDFBDiagramPaletteProvider() {
         this.diagramBuilderHelper = new DiagramBuilders();
     }
 
     public DiagramPalette createDiagramPalette(IViewDiagramElementFinder cache) {
         var functionPaletteProvider = new FunctionPaletteProvider();
-        var requirementPaletteProvider = new RequirementToolProvider();
+        var requirementToolProvider = new RequirementToolProvider();
+        var functionalChainToolProvider = new FunctionalChainToolProvider();
         return this.diagramBuilderHelper.newDiagramPalette()
                 .nodeTools(functionPaletteProvider.createNewFunctionOnDiagramTool(cache),
-                        requirementPaletteProvider.createNewRequirementNodeTool(cache))
+                        requirementToolProvider.createNewRequirementNodeTool(cache),
+                        functionalChainToolProvider.createNewFunctionalChainNodeTool(cache))
                 .toolSections(this.createRelatedElementsToolSection())
                 .dropTool(this.createDropFromExplorerTool())
+                .dropNodeTool(this.createDropFromDiagramTool(cache))
                 .build();
     }
 
@@ -71,5 +79,17 @@ public class SDFBDiagramPaletteProvider {
                                         ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build())
                 .build();
+    }
+
+    private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {
+        var tool = this.diagramBuilderHelper.newDropNodeTool()
+                .name("Drop from Diagram")
+                .body(this.viewBuilderHelper.newChangeContext()
+                        .expression(ServiceMethod.of5(SARepresentationDropServices::dropIntoSDFBFunction)
+                                .aql("droppedElement", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
+                                        DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
+                        .build());
+        cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(tool::acceptedNodeTypes);
+        return tool.build();
     }
 }

@@ -15,6 +15,9 @@ package org.eclipse.capella.diagram.pab.view;
 
 import java.util.List;
 
+import org.eclipse.capella.diagram.pab.view.edges.componentexchange.ComponentExchangeEdgeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.edges.physicallink.PhysicalLinkEdgeDescriptionProvider;
+
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.componentport.ComponentPortNodeDescriptionProvider;
@@ -23,6 +26,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNode
 import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionPortNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.system.PhysicalSystemNodeDescriptionProvider;
 import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -67,12 +71,15 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
         var cache = new DefaultViewDiagramElementFinder();
         List<IDiagramElementDescriptionProvider> diagramElementDescriptionProviders = List.of(
                 new PhysicalComponentNodeDescriptionProvider(colorProvider),
+                new PhysicalSystemNodeDescriptionProvider(colorProvider),
                 new BehaviorComponentNodeDescriptionProvider(colorProvider),
                 new DeployedBehaviorComponentNodeDescriptionProvider(colorProvider),
                 new FunctionNodeDescriptionProvider(colorProvider),
                 new FunctionPortNodeDescriptionProvider(colorProvider),
                 new ComponentPortNodeDescriptionProvider(colorProvider),
-                new FunctionalExchangeEdgeDescriptionProvider(colorProvider)
+                new FunctionalExchangeEdgeDescriptionProvider(colorProvider),
+                new ComponentExchangeEdgeDescriptionProvider(colorProvider),
+                new PhysicalLinkEdgeDescriptionProvider(colorProvider)
         );
 
         diagramElementDescriptionProviders.stream().map(IDiagramElementDescriptionProvider::create).forEach(cache::put);
