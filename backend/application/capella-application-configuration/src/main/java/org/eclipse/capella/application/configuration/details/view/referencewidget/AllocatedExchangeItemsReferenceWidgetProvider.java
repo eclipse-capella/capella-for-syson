@@ -16,7 +16,6 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_COMPONENT_EXCHANGE;
 import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -33,6 +32,7 @@ import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -45,7 +45,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaReferenceWidgetProvider {
-
 
     public static final String WIDGET_NAME = "AllocatedExchangeItemsWidget";
 
@@ -73,10 +72,12 @@ public class AllocatedExchangeItemsReferenceWidgetProvider implements ICapellaRe
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
-        if (object instanceof EObject eObject) {
-            var allExchangeItems = new ArrayList<>(this.commonQueryService.getExchangeItems(eObject));
-            allExchangeItems.removeIf(this.commonQueryService::isFunctionPort);
-            return allExchangeItems;
+        if (object instanceof Element element) {
+            return this.commonQueryService.getArcadiaPerspective(element).stream()
+                    .flatMap(perspective -> this.commonQueryService.getExchangeItems(element).stream()
+                            .filter(ei -> this.commonQueryService.isInPerspective(ei, perspective))
+                            .filter(ei -> !this.commonQueryService.isFunctionPort(ei)))
+                    .toList();
         }
         return List.of();
     }

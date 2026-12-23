@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.sirius.components.collaborative.api.ChangeKind;
@@ -32,6 +32,7 @@ import org.eclipse.sirius.components.representations.Success;
 import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.view.widget.reference.ReferenceWidgetDescription;
+import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -72,8 +73,13 @@ public class AllocatedFunctionPortsReferenceWidgetProvider implements ICapellaRe
     @Override
     public List<?> getReferenceOptions(ReferenceWidgetDescription referenceDescription, AQLInterpreter interpreter, VariableManager variableManager) {
         Object object = variableManager.getVariables().get(RepresentationVariables.SELF.name());
-        if (object instanceof EObject eObject) {
-            return this.commonQueryService.getFunctions(eObject).stream().map(this.commonQueryService::getFunctionPorts).flatMap(List::stream).toList();
+        if (object instanceof Element element) {
+            return this.commonQueryService.getArcadiaPerspective(element).stream()
+                    .flatMap(perspective -> this.commonQueryService.getFunctions(element).stream()
+                            .map(this.commonQueryService::getFunctionPorts)
+                            .flatMap(List::stream)
+                            .filter(function -> this.commonQueryService.isInPerspective(function, perspective)))
+                    .toList();
         }
         return List.of();
     }

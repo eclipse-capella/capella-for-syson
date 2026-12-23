@@ -176,7 +176,7 @@ public class CapellaDetailsViewDescriptionProvider implements IEditingContextPro
         refAllocatedPortsWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refAllocatedPortsWidget.setReferenceNameExpression(ARCADIA_ALLOCATED_FUNCTION_PORTS);
         refAllocatedPortsWidget.setLabelExpression(ServiceMethod.of1(ArcadiaReferenceLabelService::getReferenceLabel).aqlSelf(AQLUtils.aqlString(ARCADIA_ALLOCATED_FUNCTION_PORTS)));
-
+        
         refAllocatedPortsWidget.setAdd(ReferenceFactory.eINSTANCE.createReferenceWidgetAdd());
         refAllocatedPortsWidget.setRemove(ReferenceFactory.eINSTANCE.createReferenceWidgetRemove());
         refAllocatedPortsWidget.setClearButton(ReferenceFactory.eINSTANCE.createReferenceWidgetClearButtonDescription());
