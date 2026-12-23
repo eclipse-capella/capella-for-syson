@@ -125,7 +125,7 @@ public class CapellaExplorerFilterServiceTests extends AbstractSemanticTests {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    public void applyVisibilityFiltersShouldPreserveAncestorResourcesNamespacesAndMemberships(boolean hidePorts) {
+    public void applyHidePortVisibilityFiltersShouldPreserveAncestorResourcesNamespacesAndMemberships(boolean hidePorts) {
         var semanticRoot = this.capellaModel.getResource().getContents().getFirst();
         var rootActivity = this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
         var activity = this.creationService.createFunction(rootActivity);
@@ -144,19 +144,46 @@ public class CapellaExplorerFilterServiceTests extends AbstractSemanticTests {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    public void activityPortsShouldFollowOptionalFilterWithoutOAProvider(boolean hidePorts) {
+    public void activityPortsShouldFollowOptionalFilterWithoutOAProvider(boolean hidePortsAndExchanges) {
         var root = this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
         var activity = this.creationService.createFunction(root);
         var port = this.creationService.createFunctionPort(activity, FeatureDirectionKind.IN);
         var genericService = new CapellaExplorerFilterService(mock(ISysONResourceService.class), List.of());
         List<String> activeFilters = List.of();
         List<Object> expectedElements = List.of(activity, port);
-        if (hidePorts) {
-            activeFilters = List.of(CapellaTreeFilterProvider.HIDE_PORTS_TREE_ITEM_FILTER_ID);
+        if (hidePortsAndExchanges) {
+            activeFilters = List.of(CapellaTreeFilterProvider.HIDE_PORTS_TREE_ITEM_FILTER_ID, CapellaTreeFilterProvider.HIDE_EXCHANGES_TREE_ITEM_FILTER_ID);
             expectedElements = List.of(activity);
         }
 
         assertThat(genericService.applyVisibilityFilters(new IEditingContext.NoOp(), List.of(activity, port), activeFilters))
                 .containsExactlyElementsOf(expectedElements);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void exchangesShouldOnlyBeHiddenWhenFilterIsActive(boolean hideExchanges) {
+        var perspectives = List.of(this.capellaModel.getOperationalAnalysisPerspective(), this.capellaModel.getSystemAnalysisPerspective(),
+                this.capellaModel.getLogicalArchitecturePerspective(), this.capellaModel.getPhysicalArchitecturePerspective());
+        List<String> activeFilters = List.of();
+        if (hideExchanges) {
+            activeFilters = List.of(CapellaTreeFilterProvider.HIDE_EXCHANGES_TREE_ITEM_FILTER_ID);
+        }
+        for (var perspective : perspectives) {
+            var component = this.creationService.createComponent(perspective.getStructurePackage().getElement());
+            var actor = this.creationService.createActor(perspective.getStructurePackage().getElement());
+            var functionSource = this.creationService.createFunction(perspective.getFunctionsPackage().getRootFunction().getElement());
+            var functionTarget = this.creationService.createFunction(perspective.getFunctionsPackage().getRootFunction().getElement());
+            var componentExchange = this.creationService.createComponentExchange(component, actor);
+            var functionaExchange = this.creationService.createFunctionalExchange(functionSource, functionTarget);
+            List<Object> elements = List.of(component, actor, functionSource, functionTarget, componentExchange, functionaExchange);
+            List<Object> expectedElements = elements;
+            if (hideExchanges) {
+                expectedElements = List.of(component, actor, functionSource, functionTarget);
+            }
+
+            assertThat(this.filterService.applyVisibilityFilters(new IEditingContext.NoOp(), elements, activeFilters)).containsExactlyElementsOf(expectedElements);
+            assertThat(elements).hasSize(6);
+        }
     }
 }
