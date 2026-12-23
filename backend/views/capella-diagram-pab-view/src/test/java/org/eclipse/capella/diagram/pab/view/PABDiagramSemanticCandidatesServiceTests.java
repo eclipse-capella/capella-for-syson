@@ -33,7 +33,7 @@ import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.layoutdata.DiagramLayoutData;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
-import org.eclipse.sirius.components.representations.VariableManager;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.view.ViewFactory;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
 import org.eclipse.syson.sysml.Element;
@@ -144,7 +144,7 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var provider = new PABViewDescriptionProvider();
         var diagram = (DiagramDescription) provider.getRepresentationDescriptionProvider().create(provider.getColorProvider(ViewFactory.eINSTANCE.createView()));
         var interpreter = new AQLInterpreter(List.of(), List.of(this.candidatesService), List.of(SysmlPackage.eINSTANCE));
-        var variables = Map.of(VariableManager.SELF, node, DiagramContext.DIAGRAM_CONTEXT, context);
+        var variables = Map.of(RepresentationVariables.SELF.name(), node, DiagramContext.DIAGRAM_CONTEXT, context);
 
         assertThat(interpreter.evaluateExpression(variables, diagram.getNodeDescriptions().getFirst().getSemanticCandidatesExpression())
                 .asObjects().orElseThrow()).containsExactly(node, sibling);

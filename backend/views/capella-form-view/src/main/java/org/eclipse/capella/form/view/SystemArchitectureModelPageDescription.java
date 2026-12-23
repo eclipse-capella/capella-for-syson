@@ -31,6 +31,7 @@ import org.eclipse.sirius.components.forms.description.FlexboxContainerDescripti
 import org.eclipse.sirius.components.forms.description.GroupDescription;
 import org.eclipse.sirius.components.forms.description.LabelDescription;
 import org.eclipse.sirius.components.forms.description.PageDescription;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.springframework.stereotype.Service;
 
@@ -80,7 +81,7 @@ public class SystemArchitectureModelPageDescription {
         this.identityService = Objects.requireNonNull(identityService);
         this.capellaViewFormService = new CapellaViewFormService();
         this.widgetDescriptionBuilderHelper = new WidgetDescriptionBuilderHelper(this.identityService);
-        this.semanticTargetIdProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class)
+        this.semanticTargetIdProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .map(this.identityService::getId)
                 .orElse(null);
     }
@@ -90,7 +91,7 @@ public class SystemArchitectureModelPageDescription {
         GroupDescription getModelSystemArchitectureLabelGroup = GroupDescription.newGroupDescription(MODEL_SYSTEM_ARCHITECTURE_LABEL_ID)
                 .idProvider(variableManager -> MODEL_SYSTEM_ARCHITECTURE_LABEL_ID)
                 .labelProvider(variableManager -> "")
-                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(VariableManager.SELF)))
+                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(RepresentationVariables.SELF.name())))
                 .controlDescriptions(List.of(this.getModelSystemArchitectureLabel()))
                 .displayModeProvider(variableManager -> GroupDisplayMode.LIST)
                 .build();
@@ -98,7 +99,7 @@ public class SystemArchitectureModelPageDescription {
         GroupDescription modelQualitativeAnalysisGroup = GroupDescription.newGroupDescription(MODEL_QUALITATIVE_ANALYSIS_GROUP_ID)
                 .idProvider(variableManager -> MODEL_QUALITATIVE_ANALYSIS_GROUP_ID)
                 .labelProvider(variableManager -> "")
-                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(VariableManager.SELF)))
+                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(RepresentationVariables.SELF.name())))
                 .controlDescriptions(List.of(this.getModelQualitativeAnalysisContainer()))
                 .displayModeProvider(variableManager -> GroupDisplayMode.LIST)
                 .build();
@@ -106,7 +107,7 @@ public class SystemArchitectureModelPageDescription {
         GroupDescription pieChartsGroup = GroupDescription.newGroupDescription(PIE_CHARTS_ID)
                 .idProvider(variableManager -> PIE_CHARTS_ID)
                 .labelProvider(variableManager -> "")
-                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(VariableManager.SELF)))
+                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(RepresentationVariables.SELF.name())))
                 .controlDescriptions(List.of(this.getPieChartsContainer()))
                 .displayModeProvider(variableManager -> GroupDisplayMode.LIST)
                 .build();
@@ -114,7 +115,7 @@ public class SystemArchitectureModelPageDescription {
         GroupDescription barChartGroup = GroupDescription.newGroupDescription(BAR_CHARTS_ID)
                 .idProvider(variableManager -> BAR_CHARTS_ID)
                 .labelProvider(variableManager -> "")
-                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(VariableManager.SELF)))
+                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(RepresentationVariables.SELF.name())))
                 .controlDescriptions(List.of(this.getBarChartContainer()))
                 .displayModeProvider(variableManager -> GroupDisplayMode.LIST)
                 .build();
@@ -122,7 +123,7 @@ public class SystemArchitectureModelPageDescription {
         return PageDescription.newPageDescription(SYSTEM_ARCHITECTURE_PAGE_ID)
                 .idProvider(variableManager -> SYSTEM_ARCHITECTURE_PAGE_ID)
                 .labelProvider(variableManager -> "")
-                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(VariableManager.SELF)))
+                .semanticElementsProvider(variableManager -> Collections.singletonList(variableManager.getVariables().get(RepresentationVariables.SELF.name())))
                 .groupDescriptions(List.of(getModelSystemArchitectureLabelGroup, modelQualitativeAnalysisGroup, pieChartsGroup, barChartGroup))
                 .canCreatePredicate(variableManager -> true)
                 .build();

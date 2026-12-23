@@ -23,6 +23,7 @@ import org.eclipse.sirius.components.forms.description.FormDescription;
 import org.eclipse.sirius.components.forms.description.PageDescription;
 import org.eclipse.sirius.components.representations.GetOrCreateRandomIdProvider;
 import org.eclipse.sirius.components.representations.IRepresentationDescription;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.syson.sysml.OccurrenceDefinition;
 import org.springframework.stereotype.Service;
@@ -53,7 +54,7 @@ public class CapellaFormRepresentationDescriptionProvider implements IEditingCon
 
     public CapellaFormRepresentationDescriptionProvider(IIdentityService identityService) {
         this.identityService = Objects.requireNonNull(identityService);
-        this.semanticTargetIdProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class)
+        this.semanticTargetIdProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .map(this.identityService::getId)
                 .orElse(null);
     }
@@ -75,7 +76,7 @@ public class CapellaFormRepresentationDescriptionProvider implements IEditingCon
     }
 
     private boolean canCreate(VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, Object.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .filter(object -> object instanceof OccurrenceDefinition)
                 .isPresent();
     }

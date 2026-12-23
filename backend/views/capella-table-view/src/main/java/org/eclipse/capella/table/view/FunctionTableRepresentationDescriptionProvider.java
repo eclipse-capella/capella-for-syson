@@ -117,7 +117,7 @@ public class FunctionTableRepresentationDescriptionProvider implements IEditingC
 
     @Override
     public List<IRepresentationDescription> getRepresentationDescriptions(IEditingContext editingContext) {
-        Function<VariableManager, String> headerLabelProvider = variableManager -> variableManager.get(VariableManager.SELF, Object.class)
+        Function<VariableManager, String> headerLabelProvider = variableManager -> variableManager.get(RepresentationVariables.SELF.name(), Object.class)
                 .map(this.labelService::getStyledLabel)
                 .map(Objects::toString)
                 .orElse(null);
@@ -307,13 +307,13 @@ public class FunctionTableRepresentationDescriptionProvider implements IEditingC
     }
 
     private Integer getSemanticElementDepthLevel(VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, EObject.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), EObject.class)
                 .map(this::getFunctionLevel)
                 .orElse(0);
     }
 
     private boolean hasChildren(VariableManager variableManager) {
-        return variableManager.get(VariableManager.SELF, EObject.class)
+        return variableManager.get(RepresentationVariables.SELF.name(), EObject.class)
                 .filter(this.commonQueryService::isFunction)
                 .map(ActionUsage.class::cast)
                 .map(function -> !this.commonQueryService.getSubFunctions(function).isEmpty())
@@ -338,7 +338,7 @@ public class FunctionTableRepresentationDescriptionProvider implements IEditingC
 
     private List<ColumnDescription> getColumnDescriptions() {
         Function<VariableManager, String> headerLabelProvider = variableManager ->
-                variableManager.get(VariableManager.SELF, ENamedElement.class)
+                variableManager.get(RepresentationVariables.SELF.name(), ENamedElement.class)
                         .map(COLUMN_LABELS::get)
                         .orElse("");
 

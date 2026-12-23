@@ -18,6 +18,7 @@ import java.util.function.BiFunction;
 
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Feature;
@@ -42,7 +43,7 @@ public class CellIconURLsProvider implements BiFunction<VariableManager, Object,
         // @technical-debt
         List<String> iconPath = List.of();
 
-        EObject self = variableManager.get(VariableManager.SELF, EObject.class).orElse(null);
+        EObject self = variableManager.get(RepresentationVariables.SELF.name(), EObject.class).orElse(null);
         if (self == null || columnTargetObject == null) {
             return iconPath;
         }

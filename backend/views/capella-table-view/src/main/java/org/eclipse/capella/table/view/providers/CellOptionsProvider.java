@@ -18,6 +18,7 @@ import java.util.function.BiFunction;
 
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
@@ -33,7 +34,7 @@ public class CellOptionsProvider implements BiFunction<VariableManager, Object, 
 
     @Override
     public List<Object> apply(VariableManager variableManager, Object columnTargetObject) {
-        EObject self = variableManager.get(VariableManager.SELF, EObject.class).orElse(null);
+        EObject self = variableManager.get(RepresentationVariables.SELF.name(), EObject.class).orElse(null);
         if (self instanceof ActionUsage function
                 && columnTargetObject == SysmlPackage.eINSTANCE.getOwningMembership()) {
             List<String> statusLiterals = this.commonQueryService.getStatusKindEnumLiterals(function);

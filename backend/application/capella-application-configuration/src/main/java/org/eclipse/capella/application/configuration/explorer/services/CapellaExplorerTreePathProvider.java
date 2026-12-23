@@ -30,6 +30,7 @@ import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IPayload;
 import org.eclipse.sirius.components.core.api.IRepresentationDescriptionSearchService;
 import org.eclipse.sirius.components.core.api.IURLParser;
+import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.representations.VariableManager;
 import org.eclipse.sirius.components.trees.Tree;
 import org.eclipse.sirius.components.trees.description.TreeDescription;
@@ -103,7 +104,7 @@ public class CapellaExplorerTreePathProvider implements ITreePathProvider {
     private Optional<String> getItemId(IEditingContext editingContext, TreeDescription treeDescription, Tree tree, Object object) {
         if (treeDescription != null) {
             var variableManager = new VariableManager();
-            variableManager.put(VariableManager.SELF, object);
+            variableManager.put(RepresentationVariables.SELF.name(), object);
             return Optional.of(treeDescription.getTreeItemIdProvider().apply(variableManager));
         }
         return Optional.empty();
