@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.syson.model.services.ModelMutationElementService;
 import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Element;
@@ -182,18 +183,18 @@ public class SAQueryServiceTests {
     }
 
     @Test
-    public void getDescribesShouldReturnOnlyAllocationsFromRequirementsAndResolveEndpoints() {
+    public void getDescribesShouldResolveSatisfactionsAndIgnoreAllocations() {
         var root = SysmlFactory.eINSTANCE.createPackage();
         root.eAdapters().add(new SysONEContentAdapter());
         var requirement = SysmlFactory.eINSTANCE.createRequirementUsage();
-        var target = SysmlFactory.eINSTANCE.createPartUsage();
-        var describes = this.createAllocation(requirement, target);
-        var unrelatedAllocation = this.createAllocation(target, requirement);
+        var target = this.createComponent("system", this.createArcadiaComponentType());
         this.addOwnedMember(root, requirement);
         this.addOwnedMember(root, target);
-        this.addOwnedMember(root, describes);
-        this.addOwnedMember(root, unrelatedAllocation);
+        var describes = new ModelMutationElementService().createSatisfy(target, requirement);
+        var allocation = this.createAllocation(requirement, target);
+        this.addOwnedMember(root, allocation);
 
+        assertThat(this.commonQueryService.isDescribes(allocation)).isFalse();
         assertEquals(List.of(describes), this.commonQueryService.getDescribes(root));
         assertEquals(requirement, this.commonQueryService.getDescribesSource(describes));
         assertEquals(target, this.commonQueryService.getDescribesTarget(describes));

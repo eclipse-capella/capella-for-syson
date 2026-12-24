@@ -32,7 +32,6 @@ import org.eclipse.sirius.web.application.views.explorer.services.api.IExplorerD
 import org.eclipse.sirius.web.domain.services.api.IMessageService;
 import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.Element;
-import org.eclipse.syson.sysml.RequirementUsage;
 import org.springframework.stereotype.Service;
 
 /**
@@ -200,7 +199,7 @@ public class CapellaExplorerDropTreeItemExecutor implements IExplorerDropTreeIte
      * - User Package (for organization)
      */
     private boolean isRequirementTreeItemDrop(Element droppedElement, Element targetElement) {
-        return droppedElement instanceof RequirementUsage
+        return this.commonQueryService.isRequirement(droppedElement)
                 && (this.commonQueryService.isRequirementsPackage(targetElement)
                     || this.commonQueryService.isUserPackage(targetElement));
     }

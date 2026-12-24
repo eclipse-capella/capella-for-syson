@@ -18,7 +18,6 @@ import java.util.List;
 import org.eclipse.capella.diagram.sdfb.view.edges.functionalexchange.FunctionalExchangeEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPortNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.sirius.components.diagrams.description.EdgeDescription;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -49,7 +48,6 @@ public class DescribesToolProvider {
         List<DiagramElementDescription> targets = new ArrayList<>();
         cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(targets::add);
         cache.getNodeDescription(FunctionPortNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(targets::add);
-        cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(targets::add);
         cache.getEdgeDescription(FunctionalExchangeEdgeDescriptionProvider.EDGE_DESCRIPTION_NAME).ifPresent(targets::add);
         return targets;
     }

@@ -14,12 +14,12 @@ package org.eclipse.capella.diagram.oab.view.edges.describes;
 
 import org.eclipse.capella.common.view.diagram.edges.AbstractEdgeDescriptionProvider;
 import org.eclipse.capella.diagram.oab.view.nodes.requirement.RequirementNodeDescriptionProvider;
+import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
 import org.eclipse.sirius.components.view.diagram.EdgeDescription;
 import org.eclipse.sirius.components.view.diagram.SynchronizationPolicy;
-import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.util.ServiceMethod;
 import org.eclipse.syson.util.SysMLMetamodelHelper;
@@ -39,18 +39,18 @@ public class DescribesEdgeDescriptionProvider extends AbstractEdgeDescriptionPro
 
     @Override
     public EdgeDescription create() {
-        String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getAllocationUsage());
+        String domainType = SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getSatisfyRequirementUsage());
         DescribesEdgeStyleProvider describesEdgeStyleProvider = new DescribesEdgeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newEdgeDescription()
                 .domainType(domainType)
                 .isDomainBasedEdge(true)
                 .name(this.getEdgeDescriptionName())
                 .centerLabelExpression("")
-                .semanticCandidatesExpression(ServiceMethod.of0(ModelQueryAQLService::getAllReachableAllocateEdges).aqlSelf())
-                .sourceExpression(ServiceMethod.of0(ModelQueryAQLService::getSourceAllocateEdge).aqlSelf())
+                .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getDescribes).aqlSelf())
+                .sourceExpression(ServiceMethod.of0(CommonQueryService::getDescribesSource).aqlSelf())
                 .style(describesEdgeStyleProvider.createEdgeStyle())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
-                .targetExpression(ServiceMethod.of0(ModelQueryAQLService::getTargetAllocateEdge).aqlSelf())
+                .targetExpression(ServiceMethod.of0(CommonQueryService::getDescribesTarget).aqlSelf())
                 .palette(new DescribesPaletteProvider().createEdgePalette())
                 .build();
     }

@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.capella.diagram.sfbd.view.nodes.function.SystemFunctionNodeDescriptionProvider;
-import org.eclipse.capella.diagram.sfbd.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.sirius.components.diagrams.description.EdgeDescription;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -45,7 +44,6 @@ public class DescribesToolProvider {
     public List<DiagramElementDescription> getTargetDescriptions(IViewDiagramElementFinder cache) {
         List<DiagramElementDescription> targets = new ArrayList<>();
         cache.getNodeDescription(SystemFunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(targets::add);
-        cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(targets::add);
         return targets;
     }
 

@@ -46,6 +46,24 @@ public class ElementDeletionTests extends org.eclipse.capella.tests.semantic.Abs
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
     @Test
+    public void deleteRequirementShouldRemoveOnlyDependentSatisfactions() {
+        var context = this.capellaModel.getSystemAnalysisPerspective().getElement();
+        var component = this.commonCreationService.createActor(context);
+        var requirement = this.commonCreationService.createRequirement(context);
+        var other = this.commonCreationService.createRequirement(context);
+        var link = this.commonCreationService.createDescribes(requirement, component);
+        var membership = link.getOwningRelationship();
+        var preserved = this.commonCreationService.createDescribes(other, component);
+
+        this.commonDeletionService.delete(requirement);
+
+        assertThat(component.getOwnedRelationship()).doesNotContain(membership);
+        assertThat(component.getOwnedElement()).contains(preserved).doesNotContain(link);
+        assertThat(preserved.getSatisfiedRequirement()).isSameAs(other);
+        assertThat(component.eResource()).isNotNull();
+    }
+
+    @Test
     public void deleteCapabilityInvolvementShouldPreserveOtherActorsAndRemoveEmptyReference() {
         var context = this.capellaModel.getSystemAnalysisPerspective().getElement();
         var mission = this.commonCreationService.createMission(context);

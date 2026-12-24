@@ -40,7 +40,7 @@ public class DescribesEdgeDescriptionProvider extends AbstractEdgeDescriptionPro
     @Override
     public EdgeDescription create() {
         return this.diagramBuilderHelper.newEdgeDescription()
-                .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getAllocationUsage()))
+                .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getSatisfyRequirementUsage()))
                 .isDomainBasedEdge(true)
                 .name(EDGE_DESCRIPTION_NAME)
                 .centerLabelExpression("")
