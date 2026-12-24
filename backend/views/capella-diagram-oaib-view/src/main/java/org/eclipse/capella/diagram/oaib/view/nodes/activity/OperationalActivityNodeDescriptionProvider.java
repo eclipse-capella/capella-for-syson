@@ -24,7 +24,7 @@ import org.eclipse.capella.diagram.oaib.view.edges.interaction.InteractionToolPr
 import org.eclipse.capella.diagram.oaib.view.services.OAIBDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IEditingContext;
+import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
@@ -58,6 +58,7 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
 
     @Override
     public NodeDescription create() {
+        var styleProvider = new OperationalActivityNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage()))
@@ -78,12 +79,8 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
                                 .fontSize(12)
                                 .build())
                         .build())
-                .style(this.diagramBuilderHelper.newRectangularNodeStyleDescription()
-                        .background(this.colorProvider.getColor(OAIBViewConstants.ACTIVITY_BACKGROUND_COLOR))
-                        .borderColor(this.colorProvider.getColor(OAIBViewConstants.ACTIVITY_BORDER_COLOR))
-                        .borderSize(2)
-                        .borderRadius(8)
-                        .build())
+                .style(styleProvider.createNodeStyle())
+                .conditionalStyles(styleProvider.createConditionalNodeStyles())
                 .build();
     }
 
@@ -130,7 +127,7 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
                 .name("Drop from Diagram")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of6(OARepresentationDropServices::dropIntoOAIBActivity)
-                                .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
+                                .aql("droppedElement", "droppedNode", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(),
                                         DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build());
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(tool::acceptedNodeTypes);

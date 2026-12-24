@@ -39,13 +39,15 @@ public class InteractionEdgeDescriptionProvider extends AbstractEdgeDescriptionP
 
     @Override
     public EdgeDescription create() {
+        var styleProvider = new InteractionEdgeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newEdgeDescription()
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getFlowUsage()))
                 .isDomainBasedEdge(true)
                 .name(EDGE_DESCRIPTION_NAME)
                 .semanticCandidatesExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchanges).aqlSelf())
                 .sourceExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeSourceFunction).aqlSelf())
-                .style(new InteractionEdgeStyleProvider(this.colorProvider).createEdgeStyle())
+                .style(styleProvider.createEdgeStyle())
+                .conditionalStyles(styleProvider.createConditionalEdgeStyles())
                 .synchronizationPolicy(SynchronizationPolicy.SYNCHRONIZED)
                 .targetExpression(ServiceMethod.of0(CommonQueryService::getFunctionalExchangeTargetFunction).aqlSelf())
                 .build();

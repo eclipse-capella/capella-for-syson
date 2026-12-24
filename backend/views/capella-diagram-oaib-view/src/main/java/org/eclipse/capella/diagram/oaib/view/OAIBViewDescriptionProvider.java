@@ -55,6 +55,9 @@ public class OAIBViewDescriptionProvider implements IDiagramViewDescriptionProvi
         colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.DESCRIBES_BACKGROUND_COLOR, "#72496E"));
         colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.INTERACTION_COLOR, "#5B4040"));
         colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.OPERATIONAL_PROCESS_BACKGROUND_COLOR, "#F4E9BD"));
+        colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.OPERATIONAL_PROCESS_BACKGROUND_COLOR_0, "#FF2F1A"));
+        colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.OPERATIONAL_PROCESS_BACKGROUND_COLOR_1, "#079459"));
+        colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.OPERATIONAL_PROCESS_BACKGROUND_COLOR_2, "#01C1FF"));
         colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.REQUIREMENT_BACKGROUND_COLOR, "#D8C3D6"));
         colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.REQUIREMENT_BORDER_COLOR, "#000000"));
         colorPalette.getColors().add(this.createFixedColor(OAIBViewConstants.REQUIREMENT_LABEL_COLOR, "#000000"));

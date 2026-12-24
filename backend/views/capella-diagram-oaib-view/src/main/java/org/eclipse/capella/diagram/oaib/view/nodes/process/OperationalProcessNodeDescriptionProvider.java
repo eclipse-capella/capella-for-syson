@@ -49,6 +49,7 @@ public class OperationalProcessNodeDescriptionProvider extends AbstractNodeDescr
 
     @Override
     public NodeDescription create() {
+        var styleProvider = new OperationalProcessNodeStyleProvider(this.colorProvider);
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage()))
@@ -69,12 +70,8 @@ public class OperationalProcessNodeDescriptionProvider extends AbstractNodeDescr
                                 .labelIcon("/icons/full/obj16/OperationalProcess.svg")
                                 .build())
                         .build())
-                .style(this.diagramBuilderHelper.newRectangularNodeStyleDescription()
-                        .background(this.colorProvider.getColor(OAIBViewConstants.OPERATIONAL_PROCESS_BACKGROUND_COLOR))
-                        .borderColor(this.colorProvider.getColor(OAIBViewConstants.ACTIVITY_BORDER_COLOR))
-                        .borderSize(2)
-                        .borderRadius(0)
-                        .build())
+                .style(styleProvider.createNodeStyle())
+                .conditionalStyles(styleProvider.createConditionalNodeStyles())
                 .build();
     }
 
