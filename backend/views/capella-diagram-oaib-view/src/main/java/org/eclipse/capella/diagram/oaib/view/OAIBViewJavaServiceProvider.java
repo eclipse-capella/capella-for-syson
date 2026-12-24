@@ -25,6 +25,7 @@ import org.eclipse.capella.model.services.operational.analysis.OARepresentationR
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
+import org.eclipse.capella.model.transverse.services.TransverseRepresentationQueryService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.emf.IJavaServiceProvider;
@@ -55,6 +56,7 @@ public class OAIBViewJavaServiceProvider implements IJavaServiceProvider {
                     CommonCreationService.class,
                     CommonDeletionService.class,
                     CommonQueryService.class,
+                    TransverseRepresentationQueryService.class,
                     TransverseRepresentationReconnectToolServices.class,
                     DiagramMutationExposeService.class,
                     DiagramMutationLabelService.class,

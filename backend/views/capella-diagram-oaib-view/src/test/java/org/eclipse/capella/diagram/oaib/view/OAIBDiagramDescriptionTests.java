@@ -17,7 +17,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Objects;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
-import org.eclipse.capella.common.view.diagram.services.ColorProvider;
 import org.eclipse.capella.tests.diagrams.AbstractEditableDiagramDescriptionTests;
 import org.eclipse.sirius.components.view.View;
 import org.eclipse.sirius.components.view.builder.providers.IColorProvider;
@@ -36,7 +35,7 @@ public class OAIBDiagramDescriptionTests extends AbstractEditableDiagramDescript
 
     @Override
     protected IColorProvider getColorProvider(View view) {
-        return new ColorProvider(view);
+        return new OAIBViewDescriptionProvider().getColorProvider(view);
     }
 
     @Override
