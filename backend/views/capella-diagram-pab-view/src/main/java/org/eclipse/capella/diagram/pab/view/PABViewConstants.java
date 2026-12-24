@@ -62,6 +62,8 @@ public final class PABViewConstants {
 
     public static final String REQUIREMENT_LABEL_COLOR = "REQUIREMENT_LABEL_COLOR";
 
+    public static final String DESCRIBES_BACKGROUND_COLOR = "DESCRIBES_BACKGROUND_COLOR";
+
     private PABViewConstants() {
         // Prevent instantiation.
     }
