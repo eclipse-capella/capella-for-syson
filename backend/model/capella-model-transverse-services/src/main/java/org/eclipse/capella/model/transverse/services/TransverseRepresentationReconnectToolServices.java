@@ -22,7 +22,6 @@ import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.ActionUsage;
-import org.eclipse.syson.sysml.AllocationUsage;
 import org.eclipse.syson.sysml.Comment;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Feature;
@@ -30,7 +29,7 @@ import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PortUsage;
-import org.eclipse.syson.sysml.RequirementUsage;
+import org.eclipse.syson.sysml.SatisfyRequirementUsage;
 import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
 
 /**
@@ -200,13 +199,14 @@ public class TransverseRepresentationReconnectToolServices {
         return newTarget;
     }
 
-    public Element reconnectDescribes(AllocationUsage edgeSemanticElement, Element newReconnectionTarget, boolean isSource) {
+    public Element reconnectDescribes(SatisfyRequirementUsage edgeSemanticElement, Element newReconnectionTarget, boolean isSource) {
         if (isSource) {
-            if (newReconnectionTarget instanceof RequirementUsage || this.commonQueryService.isRequirement(newReconnectionTarget)) {
-                this.diagramMutationElementService.reconnectSourceAllocateEdge(edgeSemanticElement, newReconnectionTarget);
+            if (this.commonQueryService.canCreateDescribes(newReconnectionTarget, edgeSemanticElement.getOwner())) {
+                // The graphical source is the Requirement, which is the target of the SysML satisfaction.
+                this.diagramMutationElementService.reconnectSatisfyRequirementTarget(edgeSemanticElement, newReconnectionTarget);
             }
-        } else {
-            this.diagramMutationElementService.reconnectTargetAllocateEdge(edgeSemanticElement, newReconnectionTarget);
+        } else if (this.commonQueryService.canCreateDescribes(edgeSemanticElement.getSatisfiedRequirement(), newReconnectionTarget)) {
+            this.moveService.moveSemanticElement(edgeSemanticElement, newReconnectionTarget);
         }
         return newReconnectionTarget;
     }

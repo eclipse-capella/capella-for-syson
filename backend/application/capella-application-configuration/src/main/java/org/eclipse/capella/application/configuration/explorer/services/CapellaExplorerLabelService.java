@@ -75,7 +75,7 @@ public class CapellaExplorerLabelService implements IExplorerLabelServiceDelegat
         String label = "";
         if (self instanceof ICapellaExplorerFragment fragment) {
             label = fragment.getLabel();
-        } else if (self instanceof RequirementUsage requirement) {
+        } else if (self instanceof RequirementUsage requirement && this.commonQueryService.isRequirement(requirement)) {
             // Use the same label format as LAB diagram for requirements
             label = this.commonQueryService.getRequirementLabel(requirement);
         } else {

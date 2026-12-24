@@ -68,6 +68,7 @@ import org.eclipse.syson.sysml.ReferenceSubsetting;
 import org.eclipse.syson.sysml.ReferenceUsage;
 import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.sysml.Subsetting;
+import org.eclipse.syson.sysml.SatisfyRequirementUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.Usage;
 import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
@@ -492,7 +493,7 @@ public class CommonQueryService {
     }
 
     public Boolean isRequirement(EObject eObject) {
-        return eObject instanceof RequirementUsage;
+        return eObject instanceof RequirementUsage && !(eObject instanceof SatisfyRequirementUsage);
     }
 
     public Boolean isComponent(EObject eObject) {
@@ -1051,27 +1052,37 @@ public class CommonQueryService {
                 .map(Element.class::cast)
                 .flatMap(this::getArcadiaPerspectivePackage);
         return allRequirementUsage.stream()
-                .filter(RequirementUsage.class::isInstance)
+                .filter(this::isRequirement)
                 .map(RequirementUsage.class::cast)
                 .filter(requirement -> perspectivePackage.equals(this.getArcadiaPerspectivePackage(requirement)))
                 .toList();
     }
 
-    public List<AllocationUsage> getDescribes(EObject eObject) {
-        var allAllocationUsage = this.getAllReachableInResource(eObject, SysmlPackage.eINSTANCE.getAllocationUsage());
-        return allAllocationUsage.stream()
-                .filter(AllocationUsage.class::isInstance)
-                .map(AllocationUsage.class::cast)
-                .filter(allocationUsage -> this.isRequirement(this.getDescribesSource(allocationUsage)))
+    /**
+     * Checks that the described element can own a satisfaction of this Requirement in the same model.
+     */
+    public boolean canCreateDescribes(Element source, Element target) {
+        if (!this.isRequirement(source) || !(target instanceof Usage) || target instanceof RequirementUsage || !this.isArcadiaElement(target)) {
+            return false;
+        }
+        return target.getOwnedElement()
+                .stream()
+                .noneMatch(child -> child instanceof SatisfyRequirementUsage link && link.getSatisfiedRequirement() == source);
+    }
+
+    public List<SatisfyRequirementUsage> getDescribes(EObject eObject) {
+        return this.getAllReachableInResource(eObject, SysmlPackage.eINSTANCE.getSatisfyRequirementUsage()).stream()
+                .filter(this::isDescribes)
+                .map(SatisfyRequirementUsage.class::cast)
                 .toList();
     }
 
-    public Element getDescribesSource(AllocationUsage describes) {
-        return new ModelQueryAQLService().getSourceAllocateEdge(describes);
+    public Element getDescribesSource(SatisfyRequirementUsage describes) {
+        return describes.getSatisfiedRequirement();
     }
 
-    public Element getDescribesTarget(AllocationUsage describes) {
-        return new ModelQueryAQLService().getTargetAllocateEdge(describes);
+    public Element getDescribesTarget(SatisfyRequirementUsage describes) {
+        return describes.getOwner();
     }
 
     public List<PartUsage> getComponents(EObject eObject) {
@@ -1190,7 +1201,7 @@ public class CommonQueryService {
     }
 
     public boolean isDescribes(Object eObject) {
-        return eObject instanceof AllocationUsage allocationUsage && this.isRequirement(this.getDescribesSource(allocationUsage));
+        return eObject instanceof SatisfyRequirementUsage link && this.isRequirement(link.getSatisfiedRequirement()) && this.isArcadiaElement(link.getOwner());
     }
 
     public boolean canCreateFunctionalExchange(Feature source, Feature target) {

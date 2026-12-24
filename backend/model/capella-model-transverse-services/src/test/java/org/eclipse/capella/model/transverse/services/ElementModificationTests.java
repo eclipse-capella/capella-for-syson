@@ -22,6 +22,7 @@ import org.eclipse.capella.tests.fixtures.SemanticDataTestFixture;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
+import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.ConnectionUsage;
@@ -541,8 +542,9 @@ public class ElementModificationTests extends AbstractSemanticTests {
         assertThat(this.commonQueryService.getRealizations(realizer)).singleElement().satisfies(allocation -> {
             assertThat(allocation.getOwner()).isSameAs(realizer);
             assertThat(this.commonQueryService.checkType(allocation, "Arcadia::Realization")).isTrue();
-            assertThat(this.commonQueryService.getDescribesSource(allocation)).isSameAs(realized);
-            assertThat(this.commonQueryService.getDescribesTarget(allocation)).isSameAs(realizer);
+            var query = new ModelQueryAQLService();
+            assertThat(query.getSourceAllocateEdge(allocation)).isSameAs(realized);
+            assertThat(query.getTargetAllocateEdge(allocation)).isSameAs(realizer);
         });
         assertThat(realizer.getNestedReference()).isEmpty();
         assertThat(realized.getNestedReference()).isEmpty();

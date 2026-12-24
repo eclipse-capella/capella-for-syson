@@ -256,6 +256,20 @@ public class ElementCreationTests extends AbstractSemanticTests {
     }
 
     @Test
+    public void createDescribesShouldRejectInvalidEndpoints() {
+        var perspective = this.capellaModel.getSystemAnalysisPerspective();
+        var requirement = this.commonCreationService.createRequirement(perspective.getElement());
+        var other = this.commonCreationService.createRequirement(perspective.getElement());
+        var function = perspective.getFunctionsPackage().getRootFunction().getElement();
+
+        assertThat(this.commonCreationService.createDescribes(requirement, requirement)).isNull();
+        assertThat(this.commonCreationService.createDescribes(requirement, other)).isNull();
+        assertThat(this.commonCreationService.createDescribes(requirement, perspective.getElement())).isNull();
+        assertThat(this.commonCreationService.createDescribes(function, function)).isNull();
+        assertThat(this.commonQueryService.getDescribes(function)).isEmpty();
+    }
+
+    @Test
     public void createDescribesToArcadiaPortShouldBePossible() {
         var perspective = this.capellaModel.getLogicalArchitecturePerspective();
         var requirement = this.commonCreationService.createRequirement(perspective.getElement());
@@ -264,8 +278,13 @@ public class ElementCreationTests extends AbstractSemanticTests {
 
         var describes = this.commonCreationService.createDescribes(requirement, port);
 
-        assertThat(describes).isNotNull();
+        assertThat(describes.getOwner()).isSameAs(port);
+        assertThat(describes.getSatisfiedRequirement()).isSameAs(requirement);
         assertThat(this.commonQueryService.isDescribes(describes)).isTrue();
+        assertThat(this.commonQueryService.isRequirement(describes)).isFalse();
+        assertThat(this.commonQueryService.getRequirements(port)).contains(requirement).doesNotContain(describes);
+        assertThat(this.commonCreationService.createDescribes(requirement, port)).isNull();
+        assertThat(this.commonQueryService.getDescribes(port)).containsExactly(describes);
         assertThat(this.commonQueryService.getDescribesSource(describes)).isSameAs(requirement);
         assertThat(this.commonQueryService.getDescribesTarget(describes)).isSameAs(port);
     }

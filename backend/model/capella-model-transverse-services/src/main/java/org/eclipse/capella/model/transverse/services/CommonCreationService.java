@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.syson.model.services.ModelMutationElementService;
 import org.eclipse.syson.model.services.aql.ModelQueryAQLService;
 import org.eclipse.syson.services.UtilService;
 import org.eclipse.syson.sysml.ActionUsage;
@@ -56,6 +57,7 @@ import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
+import org.eclipse.syson.sysml.SatisfyRequirementUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.Usage;
 import org.eclipse.syson.sysml.metamodel.helper.EMFUtils;
@@ -330,12 +332,9 @@ public class CommonCreationService {
                 });
     }
 
-    public AllocationUsage createDescribes(Element source, Element target) {
-        if (this.commonQueryService.isRequirement(source)
-                && (this.commonQueryService.isRequirement(target) || this.commonQueryService.isArcadiaElement(target))) {
-            AllocationUsage allocation = this.metamodelMutationElementService.createAllocateEdge(source, target);
-            this.metamodelMutationElementService.initialize(allocation);
-            return allocation;
+    public SatisfyRequirementUsage createDescribes(Element source, Element target) {
+        if (source instanceof RequirementUsage requirement && this.commonQueryService.canCreateDescribes(requirement, target)) {
+            return new ModelMutationElementService().createSatisfy(target, requirement);
         }
         return null;
     }

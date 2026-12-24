@@ -20,6 +20,7 @@ import java.util.List;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
+import org.eclipse.capella.model.transverse.services.CommonMoveService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.TransverseRepresentationReconnectToolServices;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
@@ -34,26 +35,27 @@ import org.junit.jupiter.api.Test;
  */
 public class MCBTraceabilityTests extends AbstractSemanticTests {
 
+    private final CommonCreationService creationService = new CommonCreationService();
+
+    private final TransverseRepresentationReconnectToolServices reconnectService = new TransverseRepresentationReconnectToolServices(new CommonMoveService()::moveSemanticElement,
+            mock(DiagramMutationElementService.class, CALLS_REAL_METHODS), new IObjectSearchService.NoOp());
+
     @Test
     public void createDescribesShouldSupportReconnectionAndDeletionWithoutDeletingEndpoints() {
-        var creationService = new CommonCreationService();
         var queryService = new CommonQueryService();
-        var reconnectService = new TransverseRepresentationReconnectToolServices((element, parent) -> null,
-                mock(DiagramMutationElementService.class, CALLS_REAL_METHODS), new IObjectSearchService.NoOp());
         var context = this.capellaModel.getSystemAnalysisPerspective().getElement();
-        var requirement = creationService.createRequirement(context);
-        var newSource = creationService.createRequirement(context);
-        var targetRequirement = creationService.createRequirement(context);
-        var mission = creationService.createMission(context);
-        var capability = creationService.createCapability(context);
-        var actor = creationService.createActor(context);
+        var requirement = this.creationService.createRequirement(context);
+        var newSource = this.creationService.createRequirement(context);
+        var mission = this.creationService.createMission(context);
+        var capability = this.creationService.createCapability(context);
+        var actor = this.creationService.createActor(context);
 
-        for (var target : List.of(mission, capability, actor, targetRequirement)) {
-            var relation = creationService.createDescribes(requirement, target);
+        for (var target : List.of(mission, capability, actor)) {
+            var relation = this.creationService.createDescribes(requirement, target);
             assertThat(queryService.getDescribesSource(relation)).isSameAs(requirement);
             assertThat(queryService.getDescribesTarget(relation)).isSameAs(target);
-            reconnectService.reconnectDescribes(relation, newSource, true);
-            reconnectService.reconnectDescribes(relation, capability, false);
+            this.reconnectService.reconnectDescribes(relation, newSource, true);
+            this.reconnectService.reconnectDescribes(relation, capability, false);
             assertThat(queryService.getDescribesSource(relation)).isSameAs(newSource);
             assertThat(queryService.getDescribesTarget(relation)).isSameAs(capability);
             new CommonDeletionService().delete(relation);

@@ -33,7 +33,6 @@ import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.PartUsage;
-import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.util.NodeFinder;
 import org.springframework.stereotype.Service;
 
@@ -75,7 +74,7 @@ public class SARepresentationDropServices {
             this.revealNode(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
         } else if (droppedElement instanceof FlowUsage flowUsage) {
             this.dropFunctionalExchange(flowUsage, editingContext, diagramContext, selectedNode, convertedNodes);
-        } else if (droppedElement instanceof RequirementUsage) {
+        } else if (this.commonQueryService.isRequirement(droppedElement)) {
             this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
         } else if (droppedElement instanceof ActionUsage actionUsage && this.commonQueryService.isFunctionalChain(actionUsage)) {
             this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);

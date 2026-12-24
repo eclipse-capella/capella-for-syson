@@ -168,9 +168,8 @@ public class CapellaExplorerFilterService implements ICapellaExplorerFilterServi
         if (object instanceof Element element) {
             boolean isSupportedSysMLElement = element instanceof org.eclipse.syson.sysml.OccurrenceDefinition
                     || element instanceof org.eclipse.syson.sysml.Package
-                    || element instanceof org.eclipse.syson.sysml.RequirementUsage;
+                    || this.commonQueryService.isRequirement(element);
             return isSupportedSysMLElement
-                    // Describes is represented as an AllocationUsage, which isn't an Arcadia element.
                     || this.commonQueryService.isDescribes(element)
                     // PerformActionUsage are Arcadia elements (allocations) but should not be displayed in the explorer.
                     || (this.commonQueryService.isArcadiaElement(element) && !(element instanceof PerformActionUsage));
