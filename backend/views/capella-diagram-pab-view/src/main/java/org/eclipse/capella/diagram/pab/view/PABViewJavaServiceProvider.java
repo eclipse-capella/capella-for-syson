@@ -34,6 +34,8 @@ import org.eclipse.syson.diagram.services.DiagramMutationExposeService;
 import org.eclipse.syson.diagram.services.DiagramMutationLabelService;
 import org.eclipse.syson.diagram.services.DiagramQueryLabelService;
 import org.springframework.stereotype.Service;
+import org.eclipse.syson.diagram.common.view.services.ViewLabelService;
+import org.eclipse.syson.diagram.services.aql.DiagramMutationAQLService;
 import org.eclipse.syson.diagram.services.aql.DiagramQueryAQLService;
 
 /**
@@ -52,7 +54,9 @@ public class PABViewJavaServiceProvider implements IJavaServiceProvider {
                     DiagramMutationExposeService.class,
                     DiagramMutationLabelService.class,
                     DiagramQueryLabelService.class,
+                    DiagramMutationAQLService.class,
                     DiagramQueryAQLService.class,
+                    ViewLabelService.class,
                     PABDiagramService.class,
                     PABRepresentationDropService.class,
                     PABDiagramSemanticCandidatesService.class,

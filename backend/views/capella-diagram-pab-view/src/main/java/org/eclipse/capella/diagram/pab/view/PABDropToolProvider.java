@@ -20,6 +20,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNode
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.DeployedBehaviorComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABRepresentationDropService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.variables.CoreVariables;
@@ -43,13 +44,15 @@ public class PABDropToolProvider {
     private final ViewBuilders viewBuilderHelper = new ViewBuilders();
 
     public DropNodeTool createDiagramDropTool(IViewDiagramElementFinder cache) {
+        var nodes = this.getComponentNodes(cache);
+        cache.getNodeDescription(RequirementNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(nodes::add);
         var drop = this.viewBuilderHelper.newChangeContext()
                 .expression(ServiceMethod.of3(PABRepresentationDropService::dropIntoDiagram)
                         .aql("droppedElement", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")
-                .acceptedNodeTypes(this.getComponentNodes(cache).toArray(NodeDescription[]::new))
+                .acceptedNodeTypes(nodes.toArray(NodeDescription[]::new))
                 .body(drop.build())
                 .build();
     }

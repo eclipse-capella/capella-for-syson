@@ -33,6 +33,7 @@ import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.PartUsage;
+import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.util.NodeFinder;
 
 /**
@@ -179,6 +180,12 @@ public class PABRepresentationDropService {
                     .ifPresent(parentView -> this.diagramRepresentationDropService.moveView(function, parentView, editingContext, diagramContext, convertedNodes));
         } else if (droppedElement instanceof PartUsage component && this.paQueryService.isPhysicalComponent(component)) {
             this.revealComponent(component, editingContext, diagramContext, convertedNodes);
+        } else if (droppedElement instanceof RequirementUsage requirement && this.diagramRepresentationDropService.findView(requirement, diagramContext).isEmpty()) {
+            this.objectSearchService.getObject(editingContext, diagramContext.diagram().getTargetObjectId())
+                    .filter(Element.class::isInstance)
+                    .map(Element.class::cast)
+                    .filter(target -> this.commonQueryService.getRequirements(target).contains(requirement))
+                    .ifPresent(target -> this.diagramRepresentationDropService.moveView(requirement, diagramContext.diagram(), editingContext, diagramContext, convertedNodes));
         }
         return droppedElement;
     }

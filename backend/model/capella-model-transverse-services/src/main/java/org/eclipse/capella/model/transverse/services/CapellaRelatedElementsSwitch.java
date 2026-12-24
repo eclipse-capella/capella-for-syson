@@ -35,6 +35,7 @@ import org.eclipse.syson.sysml.FlowEnd;
 import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.ReferenceSubsetting;
+import org.eclipse.syson.sysml.SatisfyRequirementUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.util.SysmlSwitch;
 
@@ -91,6 +92,11 @@ public class CapellaRelatedElementsSwitch extends SysmlSwitch<Set<EObject>> {
         Set<EObject> relatedElements = new HashSet<>(this.relatedElementsSwitch.doSwitch(reference));
         if (!this.eStructuralFeature.equals(SysmlPackage.eINSTANCE.getReferenceSubsetting_ReferencedFeature())) {
             return relatedElements;
+        }
+
+        if (reference.getReferencingFeature() instanceof SatisfyRequirementUsage satisfaction && satisfaction.getSatisfiedRequirement() == reference.getReferencedFeature()) {
+            relatedElements.add(satisfaction.getOwningRelationship());
+            relatedElements.add(satisfaction);
         }
 
         if (reference.getReferencingFeature() instanceof PerformActionUsage performance

@@ -27,6 +27,9 @@ import org.eclipse.capella.diagram.pab.view.services.PABDiagramService;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionPortNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.system.PhysicalSystemNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.requirement.RequirementNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.requirement.compartment.PABCompartmentItemNodeDescriptionProvider;
+import org.eclipse.capella.diagram.pab.view.nodes.requirement.compartment.PABCompartmentNodeDescriptionProvider;
 import org.eclipse.sirius.components.view.RepresentationDescription;
 import org.eclipse.sirius.components.view.builder.DefaultViewDiagramElementFinder;
 import org.eclipse.sirius.components.view.builder.generated.diagram.DiagramBuilders;
@@ -77,6 +80,11 @@ public class PABViewDiagramDescriptionProvider implements IRepresentationDescrip
                 new FunctionNodeDescriptionProvider(colorProvider),
                 new FunctionPortNodeDescriptionProvider(colorProvider),
                 new ComponentPortNodeDescriptionProvider(colorProvider),
+                new PABCompartmentItemNodeDescriptionProvider(SysmlPackage.eINSTANCE.getRequirementUsage(),
+                        SysmlPackage.eINSTANCE.getElement_Documentation(), colorProvider),
+                new PABCompartmentNodeDescriptionProvider(SysmlPackage.eINSTANCE.getRequirementUsage(),
+                        SysmlPackage.eINSTANCE.getElement_Documentation(), colorProvider),
+                new RequirementNodeDescriptionProvider(colorProvider),
                 new FunctionalExchangeEdgeDescriptionProvider(colorProvider),
                 new ComponentExchangeEdgeDescriptionProvider(colorProvider),
                 new PhysicalLinkEdgeDescriptionProvider(colorProvider)

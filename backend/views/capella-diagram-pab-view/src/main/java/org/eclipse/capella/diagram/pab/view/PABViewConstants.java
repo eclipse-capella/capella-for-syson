@@ -56,6 +56,12 @@ public final class PABViewConstants {
 
     public static final String PHYSICAL_LINK_COLOR = "PHYSICAL_LINK_COLOR";
 
+    public static final String REQUIREMENT_BACKGROUND_COLOR = "REQUIREMENT_BACKGROUND_COLOR";
+
+    public static final String REQUIREMENT_BORDER_COLOR = "REQUIREMENT_BORDER_COLOR";
+
+    public static final String REQUIREMENT_LABEL_COLOR = "REQUIREMENT_LABEL_COLOR";
+
     private PABViewConstants() {
         // Prevent instantiation.
     }
