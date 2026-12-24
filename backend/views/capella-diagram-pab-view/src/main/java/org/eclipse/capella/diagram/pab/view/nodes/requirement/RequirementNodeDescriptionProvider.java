@@ -61,7 +61,7 @@ public class RequirementNodeDescriptionProvider extends AbstractNodeDescriptionP
     public void link(DiagramDescription diagramDescription, IViewDiagramElementFinder cache) {
         cache.getNodeDescription(NODE_DESCRIPTION_NAME).ifPresent(nodeDescription -> {
             diagramDescription.getNodeDescriptions().add(nodeDescription);
-            nodeDescription.setPalette(new RequirementPaletteProvider(this.nodeDeleteFromDiagramToolProvider).createNodePalette());
+            nodeDescription.setPalette(new RequirementPaletteProvider(this.nodeDeleteFromDiagramToolProvider).createNodePalette(nodeDescription, cache));
             String documentationCompartmentName = this.nameGenerator.getCompartmentName(SysmlPackage.eINSTANCE.getRequirementUsage(),
                     SysmlPackage.eINSTANCE.getElement_Documentation());
             cache.getNodeDescription(documentationCompartmentName)
