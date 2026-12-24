@@ -19,6 +19,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.actor.PhysicalActorToolProvide
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentToolProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentToolProvider;
 import org.eclipse.capella.diagram.pab.view.services.PABRepresentationDropService;
+import org.eclipse.capella.diagram.pab.view.nodes.requirement.RequirementToolProvider;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -49,7 +50,8 @@ public class PABDiagramPaletteProvider {
                 .dropNodeTool(new PABDropToolProvider().createDiagramDropTool(cache))
                 .nodeTools(new PhysicalComponentToolProvider().createNewNodeComponentTool(cache),
                         new BehaviorComponentToolProvider().createNewBehaviorComponentTool(cache),
-                        new PhysicalActorToolProvider().createNewPhysicalActorTool(cache))
+                        new PhysicalActorToolProvider().createNewPhysicalActorTool(cache),
+                        new RequirementToolProvider().createNewRequirementNodeTool(cache))
                 .build();
     }
 
