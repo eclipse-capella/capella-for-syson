@@ -21,7 +21,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import org.eclipse.emf.common.util.BasicEList;
-import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -45,7 +44,6 @@ import org.eclipse.syson.sysml.EnumerationUsage;
 import org.eclipse.syson.sysml.Expression;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.FeatureChainExpression;
-import org.eclipse.syson.sysml.FeatureChaining;
 import org.eclipse.syson.sysml.FeatureDirectionKind;
 import org.eclipse.syson.sysml.FeatureReferenceExpression;
 import org.eclipse.syson.sysml.FeatureValue;
@@ -977,9 +975,9 @@ public class CommonQueryService {
 
     public List<ActionUsage> getInvolvedFunctions(ActionUsage functionalChain) {
         return this.getInvolvedFunctionPerformActions(functionalChain).stream()
-                .map(this::getPerformedAction)
-                .flatMap(Optional::stream)
+                .map(PerformActionUsage::referencedFeatureTarget)
                 .filter(this::isFunction)
+                .map(ActionUsage.class::cast)
                 .distinct()
                 .toList();
     }
@@ -1140,41 +1138,43 @@ public class CommonQueryService {
                 .findFirst();
     }
 
-    public List<ActionUsage> getAllocatedFunctions(PartUsage partUsage) {
-        return this.getPerformedActions(partUsage, this.isTypedWith(ARCADIA_PREFIX + ARCADIA_FUNCTION));
+    /**
+     * Returns the Component allocation referencing the given Function, if any.
+     *
+     * @param function
+     *         the allocated Function
+     * @return the allocation, or an empty optional if the function isn't allocated
+     */
+    public Optional<PerformActionUsage> getFunctionAllocation(ActionUsage function) {
+        List<PartUsage> components = new ArrayList<>(this.getComponents(function));
+        components.addAll(this.getNodeComponents(function));
+        components.addAll(this.getBehaviorComponents(function));
+        return components.stream()
+                .flatMap(component -> this.getFunctionAllocations(component).stream())
+                .filter(allocation -> function.equals(allocation.referencedFeatureTarget()))
+                .findFirst();
     }
 
-    public List<ActionUsage> getPerformedActions(Usage usage, Predicate<? super ActionUsage> predicate) {
-        return usage.getNestedUsage().stream()
+    /**
+     * Returns the Function allocations directly contained in the given Component.
+     *
+     * @param component
+     *         the Component containing the allocations
+     * @return the perform actions referencing Arcadia Functions
+     */
+    public List<PerformActionUsage> getFunctionAllocations(PartUsage component) {
+        return component.getNestedUsage().stream()
                 .filter(PerformActionUsage.class::isInstance)
                 .map(PerformActionUsage.class::cast)
-                .map(this::getPerformedAction)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .filter(predicate)
+                .filter(allocation -> this.isFunction(allocation.referencedFeatureTarget()))
                 .toList();
     }
 
-    public Optional<ActionUsage> getPerformedAction(PerformActionUsage performActionUsage) {
-        Optional<ActionUsage> actionUsage = Optional.empty();
-        var performedAction = performActionUsage.getPerformedAction();
-        if (performActionUsage.equals(performedAction)) {
-            ReferenceSubsetting referenceSubSetting = performActionUsage.getOwnedReferenceSubsetting();
-            if (referenceSubSetting != null && referenceSubSetting.getReferencedFeature() != null) {
-                var feature = referenceSubSetting.getReferencedFeature();
-                if (!feature.getOwnedFeatureChaining().isEmpty()) {
-                    EList<FeatureChaining> ownedFeatureChaining = feature.getOwnedFeatureChaining();
-                    FeatureChaining lastFeatureChaining = ownedFeatureChaining.get(Math.max(0, ownedFeatureChaining.size() - 1));
-                    Feature chainingFeature = lastFeatureChaining.getChainingFeature();
-                    if (chainingFeature instanceof ActionUsage) {
-                        actionUsage = Optional.of((ActionUsage) chainingFeature);
-                    }
-                }
-            }
-        } else {
-            actionUsage = Optional.of(performedAction);
-        }
-        return actionUsage;
+    public List<ActionUsage> getAllocatedFunctions(PartUsage partUsage) {
+        return this.getFunctionAllocations(partUsage).stream()
+                .map(PerformActionUsage::referencedFeatureTarget)
+                .map(ActionUsage.class::cast)
+                .toList();
     }
 
     public boolean isInFeature(Feature feature) {

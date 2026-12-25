@@ -16,13 +16,10 @@ import static org.eclipse.capella.model.transverse.services.CommonQueryService.A
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 
-import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Feature;
 import org.eclipse.syson.sysml.PartUsage;
-import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.eclipse.syson.sysml.Usage;
 
@@ -67,16 +64,4 @@ public class CommonDeletionService {
         return capability;
     }
 
-    public void deletePerformedActionUsage(PartUsage usage, ActionUsage actionUsage) {
-        this.getPerformActionUsage(usage, actionUsage::equals)
-                .forEach(this::delete);
-    }
-
-    private List<? extends ActionUsage> getPerformActionUsage(PartUsage partUsage, Predicate<? super ActionUsage> predicate) {
-        return partUsage.getNestedUsage().stream()
-                .filter(PerformActionUsage.class::isInstance)
-                .map(PerformActionUsage.class::cast)
-                .filter(performActionUsage -> predicate.test(this.commonQueryService.getPerformedAction(performActionUsage).orElse(null)))
-                .toList();
-    }
 }

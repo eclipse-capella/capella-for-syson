@@ -185,6 +185,7 @@ public class DiagramRepresentationDropService {
      */
     public boolean moveFunctionHierarchy(ActionUsage function, Node sourceNode, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
+        // Keep cascading allocations in drop handlers until parent/leaf allocation rules are clarified, see #626 for more information.
         var hierarchy = new ArrayList<>(List.of(function));
         hierarchy.addAll(this.commonQueryService.getDescendants(function, this.commonQueryService::isFunction).stream()
                 .map(ActionUsage.class::cast).toList());
@@ -198,7 +199,8 @@ public class DiagramRepresentationDropService {
         }
         var previousAllocations = new LinkedHashMap<ActionUsage, List<PartUsage>>();
         hierarchy.forEach(candidate -> previousAllocations.put(candidate, new ArrayList<>()));
-        components.forEach(component -> this.commonQueryService.getPerformedActions(component, hierarchy::contains)
+        components.forEach(component -> this.commonQueryService.getAllocatedFunctions(component).stream()
+                .filter(hierarchy::contains)
                 .forEach(candidate -> previousAllocations.get(candidate).add(component)));
         var previousCreations = List.copyOf(diagramContext.viewCreationRequests());
         var previousDeletions = List.copyOf(diagramContext.viewDeletionRequests());
@@ -228,8 +230,11 @@ public class DiagramRepresentationDropService {
 
     private void setFunctionAllocations(ActionUsage function, List<PartUsage> previousComponents, List<PartUsage> targetComponents) {
         if (!previousComponents.equals(targetComponents)) {
-            previousComponents.stream().distinct().forEach(component -> this.commonDeletionService.deletePerformedActionUsage(component, function));
-            targetComponents.forEach(component -> this.commonUpdateService.setPerformAction(component, function));
+            previousComponents.stream().distinct()
+                    .flatMap(component -> this.commonQueryService.getFunctionAllocations(component).stream())
+                    .filter(allocation -> function.equals(allocation.referencedFeatureTarget()))
+                    .forEach(this.commonDeletionService::delete);
+            targetComponents.forEach(component -> this.commonUpdateService.setAllocatingComponent(function, component));
         }
     }
 
