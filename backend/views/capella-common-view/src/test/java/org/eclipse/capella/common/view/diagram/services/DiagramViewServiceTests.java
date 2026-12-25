@@ -10,9 +10,10 @@
  * Contributors:
  *     Obeo - initial API and implementation
  *******************************************************************************/
-package org.eclipse.capella.model.transverse.services;
+package org.eclipse.capella.common.view.diagram.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -22,22 +23,24 @@ import java.util.List;
 import java.util.Set;
 
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
+import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.diagrams.ViewCreationRequest;
 import org.eclipse.sirius.components.diagrams.components.NodeContainmentKind;
+import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link CommonViewCreationRequestSubtreeService}.
+ * Tests for {@link DiagramViewService}.
  *
  * @author fbarbin
  */
-public class CommonViewCreationRequestSubtreeServiceTests {
+public class DiagramViewServiceTests {
 
-    private final CommonViewCreationRequestSubtreeService commonViewCreationRequestSubtreeService = new CommonViewCreationRequestSubtreeService();
+    private final DiagramViewService diagramViewService = new DiagramViewService(mock(IIdentityService.class), mock(DiagramMutationElementService.class, CALLS_REAL_METHODS));
 
     @Test
     @DisplayName("GIVEN a moved component node with nested descendants, WHEN recreating subtree view requests, THEN child and border descendants are recreated recursively")
@@ -51,7 +54,7 @@ public class CommonViewCreationRequestSubtreeServiceTests {
         DiagramContext diagramContext = new DiagramContext(diagram, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         String newParentNodeId = "new-parent-node-id";
 
-        this.commonViewCreationRequestSubtreeService.addRecursiveViewCreationRequestsForSubtree(sourceRootNode, newParentNodeId, diagramContext, new HashSet<>());
+        this.diagramViewService.addRecursiveViewCreationRequestsForSubtree(sourceRootNode, newParentNodeId, diagramContext, new HashSet<>());
 
         assertThat(diagramContext.viewCreationRequests()).hasSize(3);
 
@@ -60,7 +63,7 @@ public class CommonViewCreationRequestSubtreeServiceTests {
         assertThat(childRequest.getDescriptionId()).isEqualTo("child-description-id");
         assertThat(childRequest.getContainmentKind()).isEqualTo(NodeContainmentKind.CHILD_NODE);
 
-        String movedChildNodeId = this.commonViewCreationRequestSubtreeService.getNodeIdFromViewCreationRequest(childRequest);
+        String movedChildNodeId = this.diagramViewService.getViewId(childRequest, diagramContext);
         ViewCreationRequest nestedChildRequest = this.findRequest(diagramContext.viewCreationRequests(), "nested-child-target-id");
         assertThat(nestedChildRequest.getParentElementId()).isEqualTo(movedChildNodeId);
         assertThat(nestedChildRequest.getDescriptionId()).isEqualTo("nested-child-description-id");
@@ -88,9 +91,9 @@ public class CommonViewCreationRequestSubtreeServiceTests {
                 .targetObjectId("child-target-id")
                 .containmentKind(NodeContainmentKind.CHILD_NODE)
                 .build();
-        Set<String> alreadyCreatedNodeIds = new HashSet<>(List.of(this.commonViewCreationRequestSubtreeService.getNodeIdFromViewCreationRequest(existingChildRequest)));
+        Set<String> alreadyCreatedNodeIds = new HashSet<>(List.of(this.diagramViewService.getViewId(existingChildRequest, diagramContext)));
 
-        this.commonViewCreationRequestSubtreeService.addRecursiveViewCreationRequestsForSubtree(sourceRootNode, newParentNodeId, diagramContext, alreadyCreatedNodeIds);
+        this.diagramViewService.addRecursiveViewCreationRequestsForSubtree(sourceRootNode, newParentNodeId, diagramContext, alreadyCreatedNodeIds);
 
         assertThat(diagramContext.viewCreationRequests()).isEmpty();
     }

@@ -13,13 +13,13 @@
 
 package org.eclipse.capella.diagram.pab.view.services;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
 import org.eclipse.capella.common.view.diagram.services.DiagramRepresentationDropService;
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.model.services.physical.architecture.PAMutationService;
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
@@ -29,6 +29,7 @@ import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.diagrams.ViewCreationRequest;
 import org.eclipse.sirius.components.diagrams.description.NodeDescription;
+import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
@@ -52,44 +53,51 @@ public class PABRepresentationDropService {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
+    private final IDiagramViewService diagramViewService;
+
+    private final DiagramMutationElementService diagramMutationElementService;
+
     private final DiagramRepresentationDropService diagramRepresentationDropService;
 
-    public PABRepresentationDropService(IObjectSearchService objectSearchService, DiagramRepresentationDropService diagramRepresentationDropService, ISysMLMoveElementService moveService) {
+    public PABRepresentationDropService(IObjectSearchService objectSearchService, DiagramRepresentationDropService diagramRepresentationDropService, ISysMLMoveElementService moveService,
+            IDiagramViewService diagramViewService, DiagramMutationElementService diagramMutationElementService) {
+        this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
+        this.diagramViewService = Objects.requireNonNull(diagramViewService);
         this.moveService = Objects.requireNonNull(moveService);
         this.objectSearchService = Objects.requireNonNull(objectSearchService);
         this.diagramRepresentationDropService = Objects.requireNonNull(diagramRepresentationDropService);
     }
 
-    public Element dropIntoDiagram(Element droppedElement, IEditingContext editingContext, DiagramContext diagramContext,
+    public Element dropIntoDiagram(Element droppedElement, Node droppedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var structure = this.paQueryService.getPhysicalStructurePackage(droppedElement);
         if (structure.isPresent() && droppedElement instanceof PartUsage component && this.paQueryService.getDeployingHost(component).isEmpty()) {
             if (this.commonQueryService.isComponentActor(component)) {
-                this.moveComponent(component, structure.get(), diagramContext.diagram(), editingContext, diagramContext, convertedNodes);
+                this.moveComponent(component, droppedNode, structure.get(), diagramContext.diagram(), editingContext, diagramContext, convertedNodes);
             } else if (this.commonQueryService.isNodeComponent(component) || this.commonQueryService.isBehaviorComponent(component)) {
                 this.commonQueryService.getRootSystem(structure.get()).ifPresent(root -> {
-                    var parent = this.diagramRepresentationDropService.findView(root, diagramContext).orElse(diagramContext.diagram());
-                    this.moveComponent(component, root, parent, editingContext, diagramContext, convertedNodes);
+                    var parent = this.diagramViewService.findView(root, diagramContext).orElse(diagramContext.diagram());
+                    this.moveComponent(component, droppedNode, root, parent, editingContext, diagramContext, convertedNodes);
                 });
             }
         }
         return droppedElement;
     }
 
-    public Element dropIntoComponentFromDiagram(Element droppedElement, Element targetElement, Node targetNode, IEditingContext editingContext,
+    public Element dropIntoComponentFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var structure = this.paQueryService.getPhysicalStructurePackage(droppedElement);
         if (structure.isEmpty() || !structure.equals(this.paQueryService.getPhysicalStructurePackage(targetElement)) || droppedElement == targetElement) {
             return droppedElement;
         }
         if (droppedElement instanceof ActionUsage function && this.commonQueryService.isFunction(function)) {
-            this.dropFunction(function, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
+            this.dropFunction(function, droppedNode, targetElement, targetNode, editingContext, diagramContext, convertedNodes);
         } else if (droppedElement instanceof PartUsage component && targetElement instanceof PartUsage target) {
             var host = this.paQueryService.getDeployingHost(component);
             if (host.isPresent()) {
-                this.moveDeployment(component, host.get(), target, targetNode, editingContext, diagramContext, convertedNodes);
+                this.moveDeployment(component, droppedNode, target, targetNode, editingContext, diagramContext, convertedNodes);
             } else if (this.canReparentComponent(component, target)) {
-                this.moveComponent(component, target, targetNode, editingContext, diagramContext, convertedNodes);
+                this.moveComponent(component, droppedNode, target, targetNode, editingContext, diagramContext, convertedNodes);
             }
         }
         return droppedElement;
@@ -101,30 +109,31 @@ public class PABRepresentationDropService {
         return (canContainNode || canContainBehavior) && !this.paQueryService.getComponentAncestorsPA(target).contains(component);
     }
 
-    private void moveDeployment(PartUsage component, PartUsage host, PartUsage target, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
+    private void moveDeployment(PartUsage component, Node sourceNode, PartUsage target, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.diagramRepresentationDropService.findView(host, diagramContext).isEmpty()) {
+        var host = this.paQueryService.getDeployingHost(component).orElseThrow();
+        if (this.diagramViewService.findView(host, diagramContext).isEmpty()) {
             return;
         }
         if (this.paMutationService.setDeployingHost(component, target)
-                && !this.diagramRepresentationDropService.moveView(component, targetNode, editingContext, diagramContext, convertedNodes)) {
+                && !this.diagramViewService.moveView(component, sourceNode, targetNode, editingContext, diagramContext, convertedNodes)) {
             this.paMutationService.setDeployingHost(component, host);
         }
     }
 
-    private void moveComponent(PartUsage component, Element owner, Object parentView, IEditingContext editingContext, DiagramContext diagramContext,
+    private void moveComponent(PartUsage component, Node sourceNode, Element owner, Object parentView, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var previousOwner = component.getOwner();
         var isPreviousOwnerDifferent = previousOwner != owner;
         if (isPreviousOwnerDifferent && !this.moveService.moveSemanticElement(component, owner).isSuccess()) {
             return;
         }
-        if (!this.diagramRepresentationDropService.moveView(component, parentView, editingContext, diagramContext, convertedNodes) && isPreviousOwnerDifferent) {
+        if (!this.diagramViewService.moveView(component, sourceNode, parentView, editingContext, diagramContext, convertedNodes) && isPreviousOwnerDifferent) {
             this.moveService.moveSemanticElement(component, previousOwner);
         }
     }
 
-    private void dropFunction(ActionUsage function, Element target, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
+    private void dropFunction(ActionUsage function, Node sourceNode, Element target, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (this.commonQueryService.getFunctionsPackage(function).flatMap(this.commonQueryService::getRootFunction).filter(function::equals).isPresent()) {
             return;
@@ -138,10 +147,7 @@ public class PABRepresentationDropService {
         var owner = function.getOwner();
         boolean changeOwner = target instanceof ActionUsage && owner != target;
         if (allocator != null && (!changeOwner || this.moveService.moveSemanticElement(function, target).isSuccess())) {
-            var components = new ArrayList<>(this.commonQueryService.getComponents(function));
-            components.addAll(this.commonQueryService.getNodeComponents(function));
-            components.addAll(this.commonQueryService.getBehaviorComponents(function));
-            boolean moved = this.diagramRepresentationDropService.moveFunctionHierarchy(function, components, allocator, targetNode, editingContext, diagramContext, convertedNodes);
+            boolean moved = this.diagramRepresentationDropService.moveFunctionHierarchy(function, sourceNode, allocator, targetNode, editingContext, diagramContext, convertedNodes);
             if (!moved && changeOwner) {
                 this.moveService.moveSemanticElement(function, owner);
             }
@@ -171,12 +177,13 @@ public class PABRepresentationDropService {
             return droppedElement;
         }
         if (droppedElement instanceof ActionUsage function && this.commonQueryService.isFunction(function)
-                && this.diagramRepresentationDropService.findView(function, diagramContext).isEmpty()) {
+                && this.diagramViewService.findView(function, diagramContext).isEmpty()) {
+            // #552: This Explorer path reveals an absent view through creation, not the existing-node move API.
             this.commonQueryService.getParentFunction(function)
-                    .flatMap(parent -> this.diagramRepresentationDropService.findView(parent, diagramContext))
+                    .flatMap(parent -> this.diagramViewService.findView(parent, diagramContext))
                     .or(() -> this.paQueryService.getPhysicalFunctionAllocatingComponent(function)
-                            .flatMap(component -> this.diagramRepresentationDropService.findView(component, diagramContext)))
-                    .ifPresent(parentView -> this.diagramRepresentationDropService.moveView(function, parentView, editingContext, diagramContext, convertedNodes));
+                            .flatMap(component -> this.diagramViewService.findView(component, diagramContext)))
+                    .ifPresent(parentView -> this.diagramMutationElementService.createView(function, editingContext, diagramContext, parentView, convertedNodes));
         } else if (droppedElement instanceof PartUsage component && this.paQueryService.isPhysicalComponent(component)) {
             this.revealComponent(component, editingContext, diagramContext, convertedNodes);
         }
@@ -185,12 +192,12 @@ public class PABRepresentationDropService {
 
     private void revealComponent(PartUsage component, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.diagramRepresentationDropService.findView(component, diagramContext).isPresent()) {
+        if (this.diagramViewService.findView(component, diagramContext).isPresent()) {
             return;
         }
 
         var parentView = this.getPossibleParents(component).stream()
-                .flatMap(parent -> this.diagramRepresentationDropService.findView(parent, diagramContext).stream())
+                .flatMap(parent -> this.diagramViewService.findView(parent, diagramContext).stream())
                 .findFirst().orElse(diagramContext.diagram());
         var children = this.getDisplayedChildComponents(component, editingContext, diagramContext);
         this.diagramRepresentationDropService.revealParentView(component, children, parentView, editingContext, diagramContext, convertedNodes);
@@ -222,7 +229,7 @@ public class PABRepresentationDropService {
     private boolean shouldReparent(PartUsage component, PartUsage newParent, DiagramContext diagramContext) {
         return this.getPossibleParents(component).stream()
                 // Stop at the first visible ancestor because it already contains the component view.
-                .takeWhile(ancestor -> this.diagramRepresentationDropService.findView(ancestor, diagramContext).isEmpty())
+                .takeWhile(ancestor -> this.diagramViewService.findView(ancestor, diagramContext).isEmpty())
                 .anyMatch(newParent::equals);
     }
 }

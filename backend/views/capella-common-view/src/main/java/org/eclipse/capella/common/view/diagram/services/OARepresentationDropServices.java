@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
@@ -48,6 +49,8 @@ public class OARepresentationDropServices {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OARepresentationDropServices.class);
 
+    private final IDiagramViewService diagramViewService;
+
     private final DiagramRepresentationDropService diagramRepresentationDropService;
 
     private final DiagramMutationElementService diagramMutationElementService;
@@ -59,7 +62,8 @@ public class OARepresentationDropServices {
     private final IIdentityService identityService;
 
     public OARepresentationDropServices(IIdentityService identityService, ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService,
-            IObjectSearchService objectSearchService, DiagramRepresentationDropService diagramRepresentationDropService) {
+            IObjectSearchService objectSearchService, DiagramRepresentationDropService diagramRepresentationDropService, IDiagramViewService diagramViewService) {
+        this.diagramViewService = Objects.requireNonNull(diagramViewService);
         this.diagramRepresentationDropService = Objects.requireNonNull(diagramRepresentationDropService);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.moveService = Objects.requireNonNull(moveService);
@@ -90,9 +94,7 @@ public class OARepresentationDropServices {
             Optional<Package> optionalStructurePackage = this.commonQueryService.getStructurePackage(droppedElement);
             if (optionalStructurePackage.isPresent()) {
                 this.moveService.moveSemanticElement(droppedElement, optionalStructurePackage.get());
-                this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode,
-                        convertedNodes);
-                diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
+                this.diagramViewService.moveView(droppedElement, droppedNode, targetNode, editingContext, diagramContext, convertedNodes);
             }
         }
         return droppedElement;
@@ -118,16 +120,16 @@ public class OARepresentationDropServices {
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (droppedActivity != targetActivity
                 && this.commonQueryService.getFunctionsPackage(droppedActivity).flatMap(this.commonQueryService::getRootFunction).filter(droppedActivity::equals).isEmpty()) {
-            this.dropActivityIntoOAIBActivity(droppedActivity, targetActivity, targetNode, editingContext, diagramContext, convertedNodes);
+            this.dropActivityIntoOAIBActivity(droppedActivity, droppedNode, targetActivity, targetNode, editingContext, diagramContext, convertedNodes);
         }
         return droppedActivity;
     }
 
-    private void dropActivityIntoOAIBActivity(ActionUsage activity, ActionUsage targetActivity, Node targetNode, IEditingContext editingContext,
+    private void dropActivityIntoOAIBActivity(ActionUsage activity, Node sourceNode, ActionUsage targetActivity, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var previousOwner = activity.getOwner();
         if (previousOwner == targetActivity || this.moveService.moveSemanticElement(activity, targetActivity).isSuccess()) {
-            if (!this.diagramRepresentationDropService.moveView(activity, targetNode, editingContext, diagramContext, convertedNodes) && previousOwner != targetActivity) {
+            if (!this.diagramViewService.moveView(activity, sourceNode, targetNode, editingContext, diagramContext, convertedNodes) && previousOwner != targetActivity) {
                 this.moveService.moveSemanticElement(activity, previousOwner);
             }
         }
@@ -136,8 +138,7 @@ public class OARepresentationDropServices {
     private void droppedComponentIntoComponentCase(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         this.moveService.moveSemanticElement(droppedElement, targetElement);
-        this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, targetNode, convertedNodes);
-        diagramContext.viewDeletionRequests().add(ViewDeletionRequest.newViewDeletionRequest().elementId(droppedNode.getId()).build());
+        this.diagramViewService.moveView(droppedElement, droppedNode, targetNode, editingContext, diagramContext, convertedNodes);
     }
 
     private Optional<Node> getDisplayedParentView(Element droppedElement, DiagramContext diagramContext) {

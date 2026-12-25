@@ -85,8 +85,8 @@ public class SDFBDiagramPaletteProvider {
         var tool = this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")
                 .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of5(SARepresentationDropServices::dropIntoSDFBFunction)
-                                .aql("droppedElement", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
+                        .expression(ServiceMethod.of6(SARepresentationDropServices::dropIntoSDFBFunction)
+                                .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
                                         DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build());
         cache.getNodeDescription(FunctionNodeDescriptionProvider.NODE_DESCRIPTION_NAME).ifPresent(tool::acceptedNodeTypes);

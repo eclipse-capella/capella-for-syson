@@ -72,7 +72,8 @@ public class OARepresentationDropServicesTests extends AbstractSemanticTests {
                 .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new OARepresentationDropServices(identity, moveService, diagramServices.elementService, objectSearchService, mock(DiagramRepresentationDropService.class));
+        return new OARepresentationDropServices(identity, moveService, diagramServices.elementService, objectSearchService, mock(DiagramRepresentationDropService.class),
+                new DiagramViewService(identity, diagramServices.elementService));
     }
 
     private DiagramContext createDiagramContext(Node... nodes) {
@@ -118,6 +119,7 @@ public class OARepresentationDropServicesTests extends AbstractSemanticTests {
 
         private RecordingDiagramServices(String idPrefix) {
             this.idPrefix = idPrefix;
+            when(this.elementService.getParentElementId(any(), any())).thenCallRealMethod();
             doAnswer(invocation -> this.recordView(invocation.getArgument(0), invocation.getArgument(2), invocation.getArgument(3)))
                     .when(this.elementService).createView(any(Element.class), any(), any(DiagramContext.class), any(), any());
         }
