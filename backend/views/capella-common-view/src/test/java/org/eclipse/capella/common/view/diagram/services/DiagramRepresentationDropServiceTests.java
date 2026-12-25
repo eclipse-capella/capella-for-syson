@@ -81,7 +81,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
     public void createFunctionViewWhenDroppedWithoutAllocationShouldAllocateAndCreateView() {
         var entity = this.createOperationalEntity();
         ActionUsage activity = this.oaMutationService.createOperationalActivityOA(entity);
-        this.commonDeletionService.deletePerformedActionUsage(entity, activity);
+        this.commonDeletionService.delete(this.commonQueryService.getFunctionAllocation(activity).orElseThrow());
         var diagramServices = new RecordingDiagramServices();
         var targetNode = this.createNode(entity.getElementId(), "entity-node");
         var diagramContext = this.createDiagramContext();
@@ -400,7 +400,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var source = this.createOperationalEntity();
         var parent = this.oaMutationService.createOperationalActivityOA(source);
         var child = this.oaMutationService.createOperationalActivityOA(parent);
-        this.commonDeletionService.deletePerformedActionUsage(source, child);
+        this.commonDeletionService.delete(this.commonQueryService.getFunctionAllocation(child).orElseThrow());
         var services = new RecordingDiagramServices();
         when(services.elementService.createView(any(Element.class), any(), any(DiagramContext.class), any(), any())).thenReturn(null);
         var context = this.createDiagramContext();
@@ -817,7 +817,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
     public void createFunctionViewWhenBackgroundDropHasNoAllocationOrDisplayedParentShouldNotCreateViews() {
         var entity = this.createOperationalEntity();
         var activity = this.oaMutationService.createOperationalActivityOA(entity);
-        this.commonDeletionService.deletePerformedActionUsage(entity, activity);
+        this.commonDeletionService.delete(this.commonQueryService.getFunctionAllocation(activity).orElseThrow());
         var entityNode = this.createNode(entity.getElementId(), TARGET_NODE_ID);
         var context = this.createDiagramContext(entityNode);
         var services = new RecordingDiagramServices();

@@ -19,7 +19,6 @@ import java.util.Optional;
 
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
-import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonMoveService;
 import org.eclipse.capella.model.transverse.services.CommonNamingService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
@@ -45,8 +44,6 @@ public class SAMutationService {
 
     private final CommonUpdateService commonUpdateService;
 
-    private final CommonDeletionService commonDeletionService;
-
     private final CommonMoveService commonMoveService;
 
     private final CommonNamingService commonNamingService;
@@ -56,7 +53,6 @@ public class SAMutationService {
         this.commonQueryService = new CommonQueryService();
         this.commonCreationService = new CommonCreationService();
         this.commonUpdateService = new CommonUpdateService();
-        this.commonDeletionService = new CommonDeletionService();
         this.commonMoveService = new CommonMoveService();
         this.commonNamingService = new CommonNamingService();
     }
@@ -112,8 +108,7 @@ public class SAMutationService {
 
     public void moveFunctionToComponent(ActionUsage function, Object previousParent, PartUsage targetComponent) {
         if (previousParent != targetComponent && previousParent instanceof PartUsage previousParentPartUsage && this.commonQueryService.isComponent(previousParentPartUsage)) {
-            this.commonDeletionService.deletePerformedActionUsage(previousParentPartUsage, function);
-            this.commonUpdateService.setPerformAction(targetComponent, function);
+            this.commonUpdateService.setAllocatingComponent(function, targetComponent);
         }
     }
 

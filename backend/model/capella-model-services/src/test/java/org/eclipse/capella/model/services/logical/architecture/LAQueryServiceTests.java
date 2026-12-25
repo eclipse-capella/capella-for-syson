@@ -92,8 +92,8 @@ public class LAQueryServiceTests {
         ActionUsage allocatedFunction2 = this.fixture.createArcadiaTypedFunction(root, "Allocated Function 2");
         ActionUsage unallocatedFunction = this.fixture.createArcadiaTypedFunction(root, "Unallocated Function");
 
-        this.commonUpdateService.setPerformAction(component1, allocatedFunction1);
-        this.commonUpdateService.setPerformAction(component2, allocatedFunction2);
+        this.commonUpdateService.setAllocatingComponent(allocatedFunction1, component1);
+        this.commonUpdateService.setAllocatingComponent(allocatedFunction2, component2);
 
         assertThat(this.commonQueryService.getAllocatedFunctions(component1)).containsExactly(allocatedFunction1);
         assertThat(this.commonQueryService.getAllocatedFunctions(component2)).containsExactly(allocatedFunction2);

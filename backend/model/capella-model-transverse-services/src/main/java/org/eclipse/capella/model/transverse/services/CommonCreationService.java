@@ -218,7 +218,7 @@ public class CommonCreationService {
 
             Optional<PartUsage> optionalAllocatingComponent = this.findAllocatingComponent(parent);
             if (optionalAllocatingComponent.isPresent()) {
-                this.commonUpdateService.setPerformAction(optionalAllocatingComponent.get(), actionUsage);
+                this.commonUpdateService.setAllocatingComponent(actionUsage, optionalAllocatingComponent.get());
             } else {
                 this.logger.atWarn()
                         .setMessage("Cannot find allocating component for function {}")

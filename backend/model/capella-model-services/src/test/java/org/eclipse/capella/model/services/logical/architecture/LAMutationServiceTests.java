@@ -73,28 +73,15 @@ public class LAMutationServiceTests extends AbstractSemanticTests {
     }
 
     @Test
-    public void setPerformActionShouldAllocateFunction() {
-        Package root = this.fixture.createRootPackage();
-        PartUsage component = this.fixture.createArcadiaTypedComponent(root, "Component");
-        ActionUsage function = this.fixture.createArcadiaTypedFunction(root, "Function 1");
-
-        this.commonUpdateService.setPerformAction(component, function);
-
-        List<ActionUsage> allocatedFunctions = this.getAllocatedFunctions(component);
-        assertThat(allocatedFunctions).containsExactly(function);
-    }
-
-
-    @Test
-    public void deletePerformedActionUsageShouldRemoveOnlySelectedAllocation() {
+    public void deleteFunctionAllocationShouldRemoveOnlySelectedAllocation() {
         Package root = this.fixture.createRootPackage();
         PartUsage component = this.fixture.createArcadiaTypedComponent(root, "Component");
         ActionUsage function1 = this.fixture.createArcadiaTypedFunction(root, "Function 1");
         ActionUsage function2 = this.fixture.createArcadiaTypedFunction(root, "Function 2");
 
-        this.commonUpdateService.setPerformAction(component, function1);
-        this.commonUpdateService.setPerformAction(component, function2);
-        this.commonDeletionService.deletePerformedActionUsage(component, function1);
+        this.commonUpdateService.setAllocatingComponent(function1, component);
+        this.commonUpdateService.setAllocatingComponent(function2, component);
+        this.commonDeletionService.delete(this.commonQueryService.getFunctionAllocation(function1).orElseThrow());
 
         List<ActionUsage> allocatedFunctions = this.getAllocatedFunctions(component);
         assertThat(allocatedFunctions).containsExactly(function2);
@@ -108,8 +95,8 @@ public class LAMutationServiceTests extends AbstractSemanticTests {
         PartUsage component = this.fixture.createArcadiaTypedComponent(root, "Component");
         ActionUsage functionToDelete = this.fixture.createArcadiaTypedFunction(root, "Function To Delete");
         ActionUsage functionToKeep = this.fixture.createArcadiaTypedFunction(root, "Function To Keep");
-        this.commonUpdateService.setPerformAction(component, functionToDelete);
-        this.commonUpdateService.setPerformAction(component, functionToKeep);
+        this.commonUpdateService.setAllocatingComponent(functionToDelete, component);
+        this.commonUpdateService.setAllocatingComponent(functionToKeep, component);
 
         this.commonDeletionService.delete(functionToDelete);
 

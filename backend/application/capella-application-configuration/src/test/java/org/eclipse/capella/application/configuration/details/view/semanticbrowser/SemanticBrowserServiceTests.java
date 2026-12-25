@@ -221,8 +221,8 @@ public class SemanticBrowserServiceTests {
         var actorActivity = creationService.createFunction(rootActivity);
         var entity = creationService.createComponent(perspective.getStructurePackage().getElement());
         var actor = creationService.createActor(perspective.getStructurePackage().getElement());
-        this.updateService.setPerformAction(entity, activity);
-        this.updateService.setPerformAction(actor, actorActivity);
+        this.updateService.setAllocatingComponent(activity, entity);
+        this.updateService.setAllocatingComponent(actorActivity, actor);
         var process = creationService.createFunctionalChain(rootActivity, List.of());
         creationService.createFunctionalChainInvolvementFunction(process, activity);
 
@@ -246,8 +246,8 @@ public class SemanticBrowserServiceTests {
         var actorFunction = creationService.createFunction(rootFunction);
         var component = creationService.createComponent(perspective.getStructurePackage().getElement());
         var actor = creationService.createActor(perspective.getStructurePackage().getElement());
-        this.updateService.setPerformAction(component, function);
-        this.updateService.setPerformAction(actor, actorFunction);
+        this.updateService.setAllocatingComponent(function, component);
+        this.updateService.setAllocatingComponent(actorFunction, actor);
         var chain = creationService.createFunctionalChain(rootFunction, List.of());
         creationService.createFunctionalChainInvolvementFunction(chain, function);
 
@@ -273,8 +273,8 @@ public class SemanticBrowserServiceTests {
         var actorFunction = creationService.createFunction(rootFunction);
         var component = creationService.createComponent(perspective.getStructurePackage().getElement());
         var actor = creationService.createActor(perspective.getStructurePackage().getElement());
-        this.updateService.setPerformAction(component, function);
-        this.updateService.setPerformAction(actor, actorFunction);
+        this.updateService.setAllocatingComponent(function, component);
+        this.updateService.setAllocatingComponent(actorFunction, actor);
         var chain = creationService.createFunctionalChain(rootFunction, List.of());
         creationService.createFunctionalChainInvolvementFunction(chain, function);
 
@@ -300,8 +300,8 @@ public class SemanticBrowserServiceTests {
         var actorFunction = creationService.createFunction(rootFunction);
         var component = creationService.createComponent(perspective.getStructurePackage().getElement());
         var actor = creationService.createActor(perspective.getStructurePackage().getElement());
-        this.updateService.setPerformAction(component, function);
-        this.updateService.setPerformAction(actor, actorFunction);
+        this.updateService.setAllocatingComponent(function, component);
+        this.updateService.setAllocatingComponent(actorFunction, actor);
         var chain = creationService.createFunctionalChain(rootFunction, List.of());
         creationService.createFunctionalChainInvolvementFunction(chain, function);
 
