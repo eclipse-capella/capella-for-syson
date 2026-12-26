@@ -50,6 +50,7 @@ import org.eclipse.syson.sysml.ParameterMembership;
 import org.eclipse.syson.sysml.PartUsage;
 import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.Redefinition;
+import org.eclipse.syson.sysml.ReferenceSubsetting;
 import org.eclipse.syson.sysml.ReferenceUsage;
 import org.eclipse.syson.sysml.Subsetting;
 import org.eclipse.syson.sysml.SysmlFactory;
@@ -459,14 +460,26 @@ public class CommonUpdateService {
         };
     }
 
-    public Element setPerformAction(Element ownerElement, ActionUsage function) {
-        PerformActionUsage performActionUsage = this.createPerformAction(ownerElement);
-
-        var referenceSubsetting = SysmlFactory.eINSTANCE.createReferenceSubsetting();
-        referenceSubsetting.setReferencedFeature(function);
-        performActionUsage.getOwnedRelationship().add(referenceSubsetting);
-
-        return ownerElement;
+    /**
+     * Sets the allocating component of the given {@code function}.
+     * <p>
+     * This function replaces the allocation if {@code function} is already allocated.
+     *
+     * @param function
+     *         the function to allocate
+     * @param component
+     *         the allocating Component
+     * @return the allocating Component
+     */
+    public Element setAllocatingComponent(ActionUsage function, PartUsage component) {
+        if (!this.commonQueryService.getAllocatedFunctions(component).contains(function)) {
+            this.commonQueryService.getFunctionAllocation(function).ifPresent(this.commonDeletionService::delete);
+            PerformActionUsage performActionUsage = this.createPerformAction(component);
+            ReferenceSubsetting referenceSubsetting = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+            referenceSubsetting.setReferencedFeature(function);
+            performActionUsage.getOwnedRelationship().add(referenceSubsetting);
+        }
+        return component;
     }
 
     /**

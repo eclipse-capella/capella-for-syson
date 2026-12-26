@@ -84,7 +84,7 @@ public class SARepresentationDropServicesTests extends AbstractSemanticTests {
         var system = this.getSystem(structurePackage);
         var sourceFunction = this.commonCreationService.createFunction(system);
         var targetFunction = this.commonCreationService.createFunction(system);
-        this.commonDeletionService.deletePerformedActionUsage(system, targetFunction);
+        this.commonDeletionService.delete(new CommonQueryService().getFunctionAllocation(targetFunction).orElseThrow());
 
         FlowUsage functionalExchange = this.commonCreationService.createFunctionalExchange(sourceFunction, targetFunction);
         var diagramServices = new RecordingDiagramServices();

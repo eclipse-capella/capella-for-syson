@@ -11,10 +11,6 @@
  *     Obeo - initial API and implementation
  *******************************************************************************/
 package org.eclipse.capella.application.configuration.details.view.referencewidget;
-
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_FUNCTION;
-import static org.eclipse.capella.model.transverse.services.CommonQueryService.ARCADIA_PREFIX;
-
 import java.util.List;
 import java.util.Map;
 
@@ -100,7 +96,7 @@ public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferen
         if (owner instanceof PartUsage partUsage && newValues.stream().allMatch(ActionUsage.class::isInstance)) {
             newValues.stream().map(ActionUsage.class::cast).distinct()
                     .filter(function -> this.commonQueryService.getAllocatingComponent(function).isEmpty())
-                    .forEach(function -> this.commonUpdateService.setPerformAction(partUsage, function));
+                    .forEach(function -> this.commonUpdateService.setAllocatingComponent(function, partUsage));
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure("The selected values cannot be added to this reference.");
@@ -114,7 +110,9 @@ public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferen
     @Override
     public IStatus handleRemove(ReferenceWidgetDescription referenceDescription, EObject owner, Object value) {
         if (owner instanceof PartUsage partUsage && value instanceof ActionUsage actionUsage) {
-            this.commonDeletionService.deletePerformedActionUsage(partUsage, actionUsage);
+            this.commonQueryService.getFunctionAllocations(partUsage).stream()
+                    .filter(allocation -> actionUsage.equals(allocation.referencedFeatureTarget()))
+                    .forEach(this.commonDeletionService::delete);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
@@ -128,8 +126,7 @@ public class AllocatedFunctionReferenceWidgetProvider implements ICapellaReferen
     @Override
     public IStatus handleClear(ReferenceWidgetDescription referenceDescription, EObject owner) {
         if (owner instanceof PartUsage partUsage) {
-            this.commonQueryService.getPerformedActions(partUsage, performAction -> this.commonQueryService.isTypedWith(ARCADIA_PREFIX + ARCADIA_FUNCTION).test(performAction))
-                    .forEach(actionUsage -> this.commonDeletionService.deletePerformedActionUsage(partUsage, actionUsage));
+            this.commonQueryService.getFunctionAllocations(partUsage).forEach(this.commonDeletionService::delete);
             return new Success(ChangeKind.SEMANTIC_CHANGE, Map.of());
         }
         return new Failure(ERROR_MSG);
