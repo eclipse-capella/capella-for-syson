@@ -24,7 +24,6 @@ import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.PartUsage;
-import org.eclipse.syson.sysml.PerformActionUsage;
 import org.eclipse.syson.sysml.PortUsage;
 import org.eclipse.syson.sysml.SysmlFactory;
 import org.eclipse.syson.sysml.metamodel.services.MetamodelMutationElementService;
@@ -261,8 +260,11 @@ public class ElementDeletionTests extends org.eclipse.capella.tests.semantic.Abs
         var owner = SysmlFactory.eINSTANCE.createActionUsage();
         mutationService.addChildInParent(this.capellaModel.getElement(), action);
         mutationService.addChildInParent(this.capellaModel.getElement(), owner);
-        this.commonUpdateService.setPerformAction(owner, action);
-        var performance = (PerformActionUsage) owner.getOwnedFeature().getFirst();
+        var performance = SysmlFactory.eINSTANCE.createPerformActionUsage();
+        mutationService.addChildInParent(owner, performance);
+        var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+        reference.setReferencedFeature(action);
+        performance.getOwnedRelationship().add(reference);
         var membership = performance.getOwningRelationship();
         var child = SysmlFactory.eINSTANCE.createActionUsage();
         mutationService.addChildInParent(performance, child);
@@ -273,7 +275,7 @@ public class ElementDeletionTests extends org.eclipse.capella.tests.semantic.Abs
         assertThat(owner.getOwnedFeature()).containsExactly(performance);
         assertThat(owner.getOwnedRelationship()).contains(membership);
         assertThat(performance.getOwnedElement()).contains(child);
-        assertThat(this.commonQueryService.getPerformedAction(performance)).isEmpty();
+        assertThat(performance.referencedFeatureTarget()).isNull();
     }
 
     @Test
@@ -281,15 +283,18 @@ public class ElementDeletionTests extends org.eclipse.capella.tests.semantic.Abs
         var rootFunction = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var function = this.commonCreationService.createFunction(rootFunction);
         var chain = this.commonCreationService.createFunctionalChain(rootFunction, List.of());
-        this.commonUpdateService.setPerformAction(chain, function);
-        var performance = (PerformActionUsage) chain.getOwnedFeature().getFirst();
+        var performance = SysmlFactory.eINSTANCE.createPerformActionUsage();
+        new MetamodelMutationElementService().addChildInParent(chain, performance);
+        var reference = SysmlFactory.eINSTANCE.createReferenceSubsetting();
+        reference.setReferencedFeature(function);
+        performance.getOwnedRelationship().add(reference);
         var membership = performance.getOwningRelationship();
 
         this.commonDeletionService.delete(function);
 
         assertThat(chain.getOwnedFeature()).containsExactly(performance);
         assertThat(chain.getOwnedRelationship()).contains(membership);
-        assertThat(this.commonQueryService.getPerformedAction(performance)).isEmpty();
+        assertThat(performance.referencedFeatureTarget()).isNull();
     }
 
     @Test

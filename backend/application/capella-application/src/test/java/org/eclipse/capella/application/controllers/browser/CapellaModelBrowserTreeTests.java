@@ -160,7 +160,7 @@ public class CapellaModelBrowserTreeTests extends AbstractIntegrationTests {
         var allocate = new ExecuteEditingContextFunctionInput(UUID.randomUUID(), CapellaProjectData.EDITING_CONTEXT_ID, (editingContext, functionInput) -> {
             var component = (PartUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.SYSTEM_PAR_ID_2).orElseThrow();
             var function = (ActionUsage) this.objectSearchService.getObject(editingContext, CapellaProjectData.SemanticIds.SEND_DATA_FUNCTION_ID).orElseThrow();
-            new CommonUpdateService().setPerformAction(component, function);
+            new CommonUpdateService().setAllocatingComponent(function, component);
             return new SuccessPayload(functionInput.id());
         });
         assertThat(this.executeEditingContextFunctionRunner.execute(allocate).block(Duration.ofSeconds(10))).isInstanceOf(SuccessPayload.class);

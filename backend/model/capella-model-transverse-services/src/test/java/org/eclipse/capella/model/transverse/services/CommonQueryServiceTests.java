@@ -229,7 +229,7 @@ public class CommonQueryServiceTests extends AbstractSemanticTests {
         var adapter = new ArcadiaElementContentAdapter(resourceSet);
         resourceSet.eAdapters().add(adapter);
         try {
-            new CommonUpdateService().setPerformAction(component, function);
+            new CommonUpdateService().setAllocatingComponent(function, component);
             assertThat(this.commonQueryService.getAllocatedFunctions(component)).containsExactly(function);
         } finally {
             resourceSet.eAdapters().remove(adapter);

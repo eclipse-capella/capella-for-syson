@@ -66,6 +66,18 @@ public class ElementModificationTests extends AbstractSemanticTests {
     private final UtilService utilService = new UtilService();
 
     @Test
+    public void setAllocatingComponentShouldAllocateFunction() {
+        var perspective = this.capellaModel.getLogicalArchitecturePerspective();
+        PartUsage component = this.commonCreationService.createComponent(perspective.getStructurePackage().getElement());
+        ActionUsage function = this.commonCreationService.createFunction(perspective.getFunctionsPackage().getRootFunction().getElement());
+
+        this.commonUpdateService.setAllocatingComponent(function, component);
+
+        List<ActionUsage> allocatedFunctions = this.commonQueryService.getAllocatedFunctions(component);
+        assertThat(allocatedFunctions).containsExactly(function);
+    }
+
+    @Test
     public void updateInvolvedFunctionalExchangesWhenAddingRemovingAndClearingExchangesShouldPreserveFunctionInvolvements() {
         var root = this.capellaModel.getLogicalArchitecturePerspective().getFunctionsPackage().getRootFunction().getElement();
         var first = this.commonCreationService.createFunction(root);
