@@ -17,6 +17,7 @@ import java.util.List;
 import org.eclipse.capella.common.view.diagram.services.OARepresentationDropServices;
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
 import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramCreationService;
+import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramGraphicalDropService;
 import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramService;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
@@ -64,6 +65,7 @@ public class OCBViewJavaServiceProvider implements IJavaServiceProvider {
                     UtilService.class,
                     OAQueryService.class,
                     OARepresentationDropServices.class,
+                    OCBDiagramGraphicalDropService.class,
                     OAMutationService.class,
                     OARepresentationQueryService.class,
                     OARepresentationMutationService.class,

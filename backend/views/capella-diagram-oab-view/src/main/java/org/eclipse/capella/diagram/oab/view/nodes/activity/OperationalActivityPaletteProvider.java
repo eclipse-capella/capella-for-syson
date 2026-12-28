@@ -20,8 +20,8 @@ import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
-import org.eclipse.capella.common.view.diagram.services.OARepresentationDropServices;
 import org.eclipse.capella.diagram.oab.view.edges.functionalexchange.FunctionalExchangeToolProvider;
+import org.eclipse.capella.diagram.oab.view.services.OABDiagramGraphicalDropService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -92,7 +92,7 @@ public class OperationalActivityPaletteProvider {
         var tool = this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")
                 .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of6(OARepresentationDropServices::dropIntoActivityFromDiagram)
+                        .expression(ServiceMethod.of6(OABDiagramGraphicalDropService::dropIntoActivity)
                                 .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
                                         DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build());

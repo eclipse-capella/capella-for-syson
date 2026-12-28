@@ -21,14 +21,11 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
-import org.eclipse.capella.model.transverse.services.CommonMoveService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
-import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -37,7 +34,6 @@ import org.eclipse.sirius.components.diagrams.components.NodeContainmentKind;
 import org.eclipse.sirius.components.diagrams.components.NodeIdProvider;
 import org.eclipse.sirius.components.diagrams.layoutdata.DiagramLayoutData;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
-import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.RequirementUsage;
@@ -59,21 +55,16 @@ public class OARepresentationDropServicesTests extends AbstractSemanticTests {
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext();
 
-        this.createDropServices(Map.of(), diagramServices)
+        this.createDropServices(diagramServices)
                 .dropIntoDiagramFromExplorer(requirement, diagramContext.diagram(), null, diagramContext, Map.of());
 
         assertEquals(List.of(requirement), diagramServices.createdElements);
     }
 
-    private OARepresentationDropServices createDropServices(Map<String, Object> objectsById, RecordingDiagramServices diagramServices) {
-        IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.ofNullable(objectsById.get(objectId));
-        ISysMLMoveElementService moveService = mock(ISysMLMoveElementService.class);
-        when(moveService.moveSemanticElement(any(Element.class), any(Element.class)))
-                .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
+    private OARepresentationDropServices createDropServices(RecordingDiagramServices diagramServices) {
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new OARepresentationDropServices(identity, moveService, diagramServices.elementService, objectSearchService, mock(DiagramRepresentationDropService.class),
-                new DiagramViewService(identity, diagramServices.elementService));
+        return new OARepresentationDropServices(identity, diagramServices.elementService, mock(DiagramRepresentationDropService.class));
     }
 
     private DiagramContext createDiagramContext(Node... nodes) {
