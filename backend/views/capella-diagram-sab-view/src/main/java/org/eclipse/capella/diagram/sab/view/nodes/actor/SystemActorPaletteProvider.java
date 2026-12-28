@@ -19,11 +19,11 @@ import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.NodeDeleteFromDiagramToolProvider;
-import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.diagram.sab.view.edges.componentexchange.ComponentExchangeToolProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.componentport.ComponentPortToolProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionNodeDescriptionProvider;
 import org.eclipse.capella.diagram.sab.view.nodes.function.FunctionToolProvider;
+import org.eclipse.capella.diagram.sab.view.services.SABDiagramGraphicalDropService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -100,7 +100,7 @@ public class SystemActorPaletteProvider {
 
     private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {
         var dropElementFromDiagram = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of6(SARepresentationDropServices::dropIntoComponentFromDiagram)
+                .expression(ServiceMethod.of6(SABDiagramGraphicalDropService::dropIntoComponent)
                         .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
                                 DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()

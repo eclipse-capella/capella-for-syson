@@ -31,7 +31,6 @@ import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.diagrams.ViewCreationRequest;
 import org.eclipse.sirius.components.diagrams.description.NodeDescription;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
-import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.PartUsage;
@@ -50,8 +49,6 @@ public class DiagramRepresentationDropService {
 
     private final DiagramMutationElementService diagramMutationElementService;
 
-    private final ISysMLMoveElementService moveService;
-
     private final CommonQueryService commonQueryService;
 
     private final IObjectSearchService objectSearchService;
@@ -62,27 +59,14 @@ public class DiagramRepresentationDropService {
 
     private final IDiagramViewService diagramViewService;
 
-    public DiagramRepresentationDropService(IDiagramViewService diagramViewService, ISysMLMoveElementService moveService, DiagramMutationElementService diagramMutationElementService,
+    public DiagramRepresentationDropService(IDiagramViewService diagramViewService, DiagramMutationElementService diagramMutationElementService,
             IObjectSearchService objectSearchService) {
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
-        this.moveService = Objects.requireNonNull(moveService);
         this.commonQueryService = new CommonQueryService();
         this.objectSearchService = Objects.requireNonNull(objectSearchService);
         this.commonDeletionService = new CommonDeletionService();
         this.commonUpdateService = new CommonUpdateService();
         this.diagramViewService = Objects.requireNonNull(diagramViewService);
-    }
-
-    public Element dropFunctionIntoComponentFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext,
-            DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        if (this.commonQueryService.isFunction(droppedElement)
-                && this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isEmpty()
-                && this.commonQueryService.isComponent(targetElement)
-                && this.commonQueryService.getArcadiaPerspective(droppedElement).equals(this.commonQueryService.getArcadiaPerspective(targetElement))) {
-            this.moveFunctionHierarchy((ActionUsage) droppedElement, droppedNode, (PartUsage) targetElement, targetNode,
-                    editingContext, diagramContext, convertedNodes);
-        }
-        return droppedElement;
     }
 
     public Element dropFunctionFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
@@ -125,29 +109,6 @@ public class DiagramRepresentationDropService {
                                 .ifPresent(targetComponent -> this.moveFunctionHierarchy(function, null, targetComponent, targetNode,
                                         editingContext, diagramContext, convertedNodes)));
             }
-        }
-        return droppedElement;
-    }
-
-    public Element dropFunctionIntoFunctionFromDiagram(Element droppedElement, Node droppedNode, Element targetElement, Node targetNode, IEditingContext editingContext,
-            DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        boolean distinctFunctions = droppedElement != targetElement
-                && this.commonQueryService.isFunction(droppedElement)
-                && this.commonQueryService.isFunction(targetElement);
-        if (distinctFunctions
-                && this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isEmpty()
-                && this.commonQueryService.getArcadiaPerspective(droppedElement).equals(this.commonQueryService.getArcadiaPerspective(targetElement))) {
-            this.commonQueryService.getAllocatingComponent((ActionUsage) targetElement)
-                    .filter(this.commonQueryService::isComponent).ifPresent(targetComponent -> {
-                        var previousOwner = droppedElement.getOwner();
-                        if (previousOwner == targetElement || this.moveService.moveSemanticElement(droppedElement, targetElement).isSuccess()) {
-                            if (!this.moveFunctionHierarchy((ActionUsage) droppedElement, droppedNode, targetComponent, targetNode,
-                                    editingContext, diagramContext, convertedNodes)
-                                    && previousOwner != targetElement) {
-                                this.moveService.moveSemanticElement(droppedElement, previousOwner);
-                            }
-                        }
-                    });
         }
         return droppedElement;
     }
