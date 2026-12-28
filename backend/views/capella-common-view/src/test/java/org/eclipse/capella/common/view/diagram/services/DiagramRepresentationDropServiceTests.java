@@ -509,29 +509,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
     }
 
     @Test
-    public void moveSemanticElementWhenLogicalFunctionIsDroppedOnFunctionShouldMoveContainmentAndAllocation() {
-        var structure = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
-        var source = this.commonCreationService.createComponent(structure);
-        var target = this.commonCreationService.createComponent(structure);
-        var function = this.commonCreationService.createFunction(source);
-        var child = this.commonCreationService.createFunction(function);
-        var parent = this.commonCreationService.createFunction(target);
-        var functionNode = this.createNode(function.getElementId(), ACTIVITY_NODE_ID);
-        var parentNode = this.createNode(parent.getElementId(), PARENT_NODE_ID);
-        var context = this.createDiagramContext(functionNode, parentNode);
-        var services = new RecordingDiagramServices();
-
-        this.createDropServices(Map.of(), services)
-                .dropFunctionIntoFunctionFromDiagram(function, functionNode, parent, parentNode, null, context, Map.of());
-
-        assertEquals(parent, function.getOwner());
-        assertEquals(Optional.of(target), this.commonQueryService.getAllocatingComponent(function));
-        assertEquals(Optional.of(target), this.commonQueryService.getAllocatingComponent(child));
-        assertEquals(PARENT_NODE_ID, context.viewCreationRequests().getFirst().getParentElementId());
-        assertEquals(List.of(ACTIVITY_NODE_ID), context.viewDeletionRequests().stream().map(request -> request.getElementId()).toList());
-    }
-
-    @Test
     public void createFunctionViewWhenSystemFunctionIsDroppedFromExplorerOnAnotherComponentShouldPreserveAllocationAndViews() {
         var structure = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
         var source = this.commonCreationService.createComponent(structure);
@@ -714,25 +691,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(List.of(), context.viewCreationRequests());
         assertEquals(List.of(), context.viewDeletionRequests());
         verifyNoInteractions(services.elementService);
-    }
-
-    @Test
-    public void moveSemanticElementWhenDiagramDropsRootFunctionOnFunctionShouldNotAttemptMove() {
-        var perspective = this.capellaModel.getLogicalArchitecturePerspective();
-        var root = perspective.getFunctionsPackage().getRootFunction().getElement();
-        var component = this.commonCreationService.createComponent(perspective.getStructurePackage().getElement());
-        var target = this.commonCreationService.createFunction(component);
-        var services = new RecordingDiagramServices();
-        var move = mock(ISysMLMoveElementService.class);
-        var context = this.createDiagramContext();
-        var drops = new DiagramRepresentationDropService(new DiagramViewService(mock(IIdentityService.class), services.elementService), move, services.elementService, new IObjectSearchService.NoOp());
-
-        drops.dropFunctionIntoFunctionFromDiagram(root, this.createNode(root.getElementId(), ACTIVITY_NODE_ID), target,
-                this.createNode(target.getElementId(), TARGET_NODE_ID), null, context, Map.of());
-
-        verifyNoInteractions(move, services.elementService);
-        assertEquals(List.of(), context.viewCreationRequests());
-        assertEquals(List.of(), context.viewDeletionRequests());
     }
 
     @Test

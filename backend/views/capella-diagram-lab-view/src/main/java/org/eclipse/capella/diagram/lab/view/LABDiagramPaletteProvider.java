@@ -26,6 +26,7 @@ import org.eclipse.capella.diagram.lab.view.nodes.component.ComponentToolProvide
 import org.eclipse.capella.diagram.lab.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.lab.view.nodes.requirement.RequirementToolProvider;
+import org.eclipse.capella.diagram.lab.view.services.LABDiagramGraphicalDropService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -90,7 +91,7 @@ public class LABDiagramPaletteProvider {
 
     private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {
         var dropElementFromDiagram = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of5(LARepresentationDropServices::dropIntoDiagram)
+                .expression(ServiceMethod.of5(LABDiagramGraphicalDropService::dropIntoDiagram)
                         .aql("droppedElement",
                                 "droppedNode", "targetNode", IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
