@@ -211,6 +211,44 @@ public abstract class AbstractCapellaCodingRulesTests extends AbstractCodingRule
     }
 
     /**
+     * Checks that graphical drop services do not depend on shared drop services.
+     */
+    @Test
+    public void noGraphicalDropServiceShouldUseRepresentationDropService() {
+        ArchRule rule = ArchRuleDefinition.noClasses()
+                .that()
+                .haveSimpleNameEndingWith("DiagramGraphicalDropService")
+                .should()
+                .dependOnClassesThat()
+                .haveNameMatching(".*RepresentationDropServices?")
+                .because("graphical drop orchestration should remain in diagram-specific graphical drop services")
+                .allowEmptyShould(true);
+
+        rule.check(this.getClasses());
+    }
+
+    /**
+     * Checks that graphical drop services do not depend directly on SysON's {@code DiagramMutationElementService}.
+     * <p>
+     * This rule is specific to graphical drop services. Once the remaining Explorer, reveal, and reconnection callers have been migrated, generalize it to enforce {@code IDiagramViewService} usage
+     * across all Capella callers so that only {@code DiagramViewService} depends directly on SysON view-manipulation services.
+     * </p>
+     */
+    @Test
+    public void noGraphicalDropServiceShouldUseSysONDiagramMutationElementService() {
+        ArchRule rule = ArchRuleDefinition.noClasses()
+                .that()
+                .haveSimpleNameEndingWith("DiagramGraphicalDropService")
+                .should()
+                .dependOnClassesThat()
+                .haveFullyQualifiedName("org.eclipse.syson.diagram.services.DiagramMutationElementService")
+                .because("graphical drop services should delegate view manipulation to Capella view services")
+                .allowEmptyShould(true);
+
+        rule.check(this.getClasses());
+    }
+
+    /**
      * Checks that a perspective-level service doesn't have the same name as a transverse service.
      * <p>
      * This rule avoids ambiguous AQL service calls. If two services named `myService` have the same arguments, AQL cannot determine which one to call and will select one in an undeterministic way. It
