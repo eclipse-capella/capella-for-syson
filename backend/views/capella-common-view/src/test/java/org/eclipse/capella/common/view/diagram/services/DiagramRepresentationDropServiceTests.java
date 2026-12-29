@@ -27,7 +27,6 @@ import java.util.Optional;
 import org.eclipse.capella.model.services.operational.analysis.OAMutationService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
-import org.eclipse.capella.model.transverse.services.CommonMoveService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
@@ -41,8 +40,6 @@ import org.eclipse.sirius.components.diagrams.components.NodeContainmentKind;
 import org.eclipse.sirius.components.diagrams.components.NodeIdProvider;
 import org.eclipse.sirius.components.diagrams.layoutdata.DiagramLayoutData;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
-import org.eclipse.syson.diagram.services.DiagramMutationExposeService;
-import org.eclipse.syson.services.api.ISysMLMoveElementService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
@@ -119,7 +116,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> VIEW_PREFIX + ((Element) invocation.getArgument(0)).getElementId());
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.<Object>of(parent).filter(element -> DIAGRAM_TARGET_ID.equals(objectId));
 
-        new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), mock(ISysMLMoveElementService.class), diagramServices.elementService,
+        new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), diagramServices.elementService,
                 objectSearchService)
                 .dropFunctionFromExplorer(child, null, null, diagramContext, Map.of());
 
@@ -187,63 +184,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
     }
 
     @Test
-    public void moveSemanticElementRootFunctionWhenDroppedOnSDFBFunctionShouldPreserveOwner() {
-        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var originalOwner = rootFunction.getOwner();
-        var targetFunction = this.commonCreationService.createFunction(rootFunction);
-        var targetNode = this.createNode(targetFunction.getElementId(), TARGET_NODE_ID);
-
-        this.createSADropServices().dropIntoSDFBFunction(rootFunction, this.createNode(rootFunction.getElementId(), "root-function-node"), targetFunction, targetNode,
-                null, this.createDiagramContext(targetNode), Map.of());
-
-        assertEquals(originalOwner, rootFunction.getOwner());
-    }
-
-    @Test
-    public void moveSemanticElementFunctionWhenDroppedOnSDFBFunctionShouldUpdateParent() {
-        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var function = this.commonCreationService.createFunction(rootFunction);
-        var targetFunction = this.commonCreationService.createFunction(rootFunction);
-        var functionNode = this.createNode(function.getElementId(), "function-node");
-        var targetNode = this.createNode(targetFunction.getElementId(), TARGET_NODE_ID);
-
-        this.createSADropServices().dropIntoSDFBFunction(function, functionNode, targetFunction, targetNode,
-                null, this.createDiagramContext(targetNode, functionNode), Map.of());
-
-        assertEquals(targetFunction, function.getOwner());
-    }
-
-    @Test
-    public void moveSemanticElementFunctionWhenDroppedOnSDFBBackgroundWithVisibleContextFunctionShouldMoveUnderContextView() {
-        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var contextFunction = this.commonCreationService.createFunction(rootFunction);
-        var parent = this.commonCreationService.createFunction(contextFunction);
-        var function = this.commonCreationService.createFunction(parent);
-        var functionNode = this.createNode(function.getElementId(), "function-node");
-        var contextNode = this.createNode(contextFunction.getElementId(), "context-node");
-        var diagramContext = this.createDiagramContext(contextFunction.getElementId(), contextNode, functionNode);
-
-        this.createSADropServices().dropIntoSDFBFunction(function, functionNode, contextFunction, null, null, diagramContext, Map.of());
-
-        assertEquals(contextFunction, function.getOwner());
-    }
-
-    @Test
-    public void moveSemanticElementFunctionWhenDroppedOnSDFBBackgroundWithoutVisibleContextFunctionShouldMoveToContextFunction() {
-        var rootFunction = this.capellaModel.getSystemAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var contextFunction = this.commonCreationService.createFunction(rootFunction);
-        var parent = this.commonCreationService.createFunction(contextFunction);
-        var function = this.commonCreationService.createFunction(parent);
-        var functionNode = this.createNode(function.getElementId(), "function-node");
-        var parentNode = this.createNode(parent.getElementId(), PARENT_NODE_ID, "parent-description", List.of(functionNode));
-        var diagramContext = this.createDiagramContext(contextFunction.getElementId(), parentNode);
-
-        this.createSADropServices().dropIntoSDFBFunction(function, functionNode, contextFunction, null, null, diagramContext, Map.of());
-
-        assertEquals(contextFunction, function.getOwner());
-    }
-
-    @Test
     public void moveSemanticElementActivityFromExplorerWhenViewCannotBeCreatedShouldRestoreAllocationsAndRequests() {
         var source = this.createOperationalEntity();
         var parent = this.oaMutationService.createOperationalActivityOA(source);
@@ -276,7 +216,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> "view-" + ((Element) invocation.getArgument(0)).getElementId());
         IObjectSearchService objects = (editingContext, id) -> Optional.of(entity).filter(element -> id.equals(identity.getId(element))).map(Object.class::cast);
 
-        new DiagramRepresentationDropService(new DiagramViewService(identity, services.elementService), mock(ISysMLMoveElementService.class), services.elementService, objects)
+        new DiagramRepresentationDropService(new DiagramViewService(identity, services.elementService), services.elementService, objects)
                 .dropFunctionFromExplorer(child, entityNode, null, context, Map.of());
 
         assertEquals(List.of(child), services.createdElements);
@@ -356,29 +296,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(List.of(), services.createdElements);
         assertEquals(List.of(), context.viewCreationRequests());
         assertEquals(List.of(), context.viewDeletionRequests());
-    }
-
-    @Test
-    public void moveSemanticElementWhenSystemFunctionIsDroppedOnFunctionShouldMoveContainmentAndAllocation() {
-        var structure = this.capellaModel.getSystemAnalysisPerspective().getStructurePackage().getElement();
-        var source = this.commonCreationService.createComponent(structure);
-        var target = this.commonCreationService.createComponent(structure);
-        var function = this.commonCreationService.createFunction(source);
-        var child = this.commonCreationService.createFunction(function);
-        var parent = this.commonCreationService.createFunction(target);
-        var functionNode = this.createNode(function.getElementId(), ACTIVITY_NODE_ID);
-        var parentNode = this.createNode(parent.getElementId(), PARENT_NODE_ID);
-        var context = this.createDiagramContext(functionNode, parentNode);
-        var services = new RecordingDiagramServices();
-
-        this.createDropServices(Map.of(), services)
-                .dropFunctionIntoFunctionFromDiagram(function, functionNode, parent, parentNode, null, context, Map.of());
-
-        assertEquals(parent, function.getOwner());
-        assertEquals(Optional.of(target), this.commonQueryService.getAllocatingComponent(function));
-        assertEquals(Optional.of(target), this.commonQueryService.getAllocatingComponent(child));
-        assertEquals(PARENT_NODE_ID, context.viewCreationRequests().getFirst().getParentElementId());
-        assertEquals(List.of(ACTIVITY_NODE_ID), context.viewDeletionRequests().stream().map(request -> request.getElementId()).toList());
     }
 
     @Test
@@ -478,25 +395,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
 
         assertEquals(owner, root.getOwner());
         assertEquals(allocations, component.getOwnedRelationship());
-        assertEquals(List.of(), context.viewCreationRequests());
-        assertEquals(List.of(), context.viewDeletionRequests());
-        verifyNoInteractions(services.elementService);
-    }
-
-    @Test
-    public void createFunctionViewWhenDiagramDropsRootFunctionOnComponentShouldPreserveModelAndViews() {
-        var perspective = this.capellaModel.getSystemAnalysisPerspective();
-        var root = perspective.getFunctionsPackage().getRootFunction().getElement();
-        var component = this.commonCreationService.createComponent(perspective.getStructurePackage().getElement());
-        var owner = root.getOwner();
-        var context = this.createDiagramContext();
-        var services = new RecordingDiagramServices();
-
-        this.createDropServices(Map.of(), services).dropFunctionIntoComponentFromDiagram(root, this.createNode(root.getElementId(), ACTIVITY_NODE_ID),
-                component, this.createNode(component.getElementId(), TARGET_NODE_ID), null, context, Map.of());
-
-        assertEquals(owner, root.getOwner());
-        assertEquals(List.of(), this.commonQueryService.getAllocatedFunctions(component));
         assertEquals(List.of(), context.viewCreationRequests());
         assertEquals(List.of(), context.viewDeletionRequests());
         verifyNoInteractions(services.elementService);
@@ -660,25 +558,11 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(parent, child.getOwner());
     }
 
-    private SARepresentationDropServices createSADropServices() {
-        var diagramServices = new RecordingDiagramServices();
-        ISysMLMoveElementService moveService = mock(ISysMLMoveElementService.class);
-        when(moveService.moveSemanticElement(any(Element.class), any(Element.class)))
-                .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
-        var identity = mock(IIdentityService.class);
-        when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new SARepresentationDropServices(moveService, diagramServices.elementService, mock(DiagramMutationExposeService.class), new IObjectSearchService.NoOp(),
-                this.createDropServices(Map.of(), diagramServices), new DiagramViewService(identity, diagramServices.elementService));
-    }
-
     private DiagramRepresentationDropService createDropServices(Map<String, Object> objectsById, RecordingDiagramServices diagramServices) {
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.ofNullable(objectsById.get(objectId));
-        ISysMLMoveElementService moveService = mock(ISysMLMoveElementService.class);
-        when(moveService.moveSemanticElement(any(Element.class), any(Element.class)))
-                .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), moveService,
+        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService),
                 diagramServices.elementService, objectSearchService);
     }
 

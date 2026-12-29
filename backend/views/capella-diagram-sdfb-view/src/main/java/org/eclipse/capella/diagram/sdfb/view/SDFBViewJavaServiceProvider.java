@@ -18,6 +18,7 @@ import java.util.List;
 import org.eclipse.capella.common.view.diagram.services.SARepresentationDropServices;
 import org.eclipse.capella.common.view.diagram.services.ShowRelatedElementsService;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramCreationService;
+import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramGraphicalDropService;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramSemanticCandidatesService;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
@@ -48,6 +49,7 @@ public class SDFBViewJavaServiceProvider implements IJavaServiceProvider {
             return List.of(
                     SDFBDiagramService.class,
                     SARepresentationDropServices.class,
+                    SDFBDiagramGraphicalDropService.class,
                     CommonCreationService.class,
                     CommonDeletionService.class,
                     CommonQueryService.class,

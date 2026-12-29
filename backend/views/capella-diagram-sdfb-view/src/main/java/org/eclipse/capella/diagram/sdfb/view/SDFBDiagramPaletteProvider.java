@@ -20,6 +20,7 @@ import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionNodeDescript
 import org.eclipse.capella.diagram.sdfb.view.nodes.function.FunctionPaletteProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.functionalchain.FunctionalChainToolProvider;
 import org.eclipse.capella.diagram.sdfb.view.nodes.requirement.RequirementToolProvider;
+import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramGraphicalDropService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -85,7 +86,7 @@ public class SDFBDiagramPaletteProvider {
         var tool = this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")
                 .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of6(SARepresentationDropServices::dropIntoSDFBFunction)
+                        .expression(ServiceMethod.of6(SDFBDiagramGraphicalDropService::dropIntoFunction)
                                 .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
                                         DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build());
