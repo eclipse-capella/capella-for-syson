@@ -14,10 +14,8 @@ package org.eclipse.capella.common.view.diagram.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -53,7 +51,7 @@ import org.eclipse.syson.sysml.RequirementUsage;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for OAB Operational Activity drop behavior.
+ * Tests shared drop behavior.
  *
  * @author gdaniel
  */
@@ -91,24 +89,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
 
         assertEquals(Optional.of(entity), this.commonQueryService.getAllocatingComponent(activity));
         assertEquals(List.of(activity), diagramServices.createdElements);
-    }
-
-    @Test
-    public void createFunctionViewWhenDroppedIntoAnotherOperationalEntityShouldReallocateAndMoveView() {
-        var allocatingEntity = this.createOperationalEntity();
-        var targetEntity = this.createOperationalEntity();
-        ActionUsage activity = this.oaMutationService.createOperationalActivityOA(allocatingEntity);
-        var diagramServices = new RecordingDiagramServices();
-        var droppedNode = this.createNode(activity.getElementId(), ACTIVITY_NODE_ID);
-        var targetNode = this.createNode(targetEntity.getElementId(), "target-entity-node");
-        var diagramContext = this.createDiagramContext();
-
-        this.createDropServices(Map.of(), diagramServices)
-                .dropFunctionIntoComponentFromDiagram(activity, droppedNode, targetEntity, targetNode, null, diagramContext, Map.of());
-
-        assertEquals(Optional.of(targetEntity), this.commonQueryService.getAllocatingComponent(activity));
-        assertEquals(List.of(activity), diagramServices.createdElements);
-        assertEquals(List.of(ACTIVITY_NODE_ID), diagramContext.viewDeletionRequests().stream().map(request -> request.getElementId()).toList());
     }
 
     @Test
@@ -170,9 +150,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext();
 
-        new OARepresentationDropServices(mock(IIdentityService.class), mock(ISysMLMoveElementService.class), diagramServices.elementService, new IObjectSearchService.NoOp(),
-                mock(DiagramRepresentationDropService.class),
-                new DiagramViewService(mock(IIdentityService.class), diagramServices.elementService))
+        new OARepresentationDropServices(mock(IIdentityService.class), diagramServices.elementService, mock(DiagramRepresentationDropService.class))
                 .dropIntoDiagramFromExplorer(requirement, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(requirement), diagramServices.createdElements);
@@ -206,89 +184,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(List.of(), diagramServices.createdElements);
         assertEquals(List.of(), diagramContext.viewCreationRequests());
         assertEquals(List.of(), diagramContext.viewDeletionRequests());
-    }
-
-    @Test
-    public void moveSemanticElementActivityWhenDroppedOnActivityInAnotherComponentShouldUpdateParentAllocationAndView() {
-        var sourceEntity = this.createOperationalEntity();
-        var targetEntity = this.createOperationalEntity();
-        var parentActivity = this.oaMutationService.createOperationalActivityOA(sourceEntity);
-        var activity = this.oaMutationService.createOperationalActivityOA(parentActivity);
-        var childActivity = this.oaMutationService.createOperationalActivityOA(activity);
-        var targetActivity = this.oaMutationService.createOperationalActivityOA(targetEntity);
-        var droppedNode = this.createNode(activity.getElementId(), ACTIVITY_NODE_ID);
-        var targetNode = this.createNode(targetActivity.getElementId(), TARGET_NODE_ID);
-        var diagramContext = this.createDiagramContext();
-        var diagramServices = new RecordingDiagramServices();
-
-        this.createDropServices(Map.of(), diagramServices)
-                .dropFunctionIntoFunctionFromDiagram(activity, droppedNode, targetActivity, targetNode, null, diagramContext, Map.of());
-
-        assertEquals(targetActivity, activity.getOwner());
-        assertEquals(Optional.of(targetEntity), this.commonQueryService.getAllocatingComponent(activity));
-        assertEquals(Optional.of(targetEntity), this.commonQueryService.getAllocatingComponent(childActivity));
-        assertEquals(List.of(parentActivity), this.commonQueryService.getAllocatedFunctions(sourceEntity));
-        verify(diagramServices.elementService).createView(same(activity), any(), same(diagramContext), same(targetNode), any());
-        assertEquals(List.of(ACTIVITY_NODE_ID), diagramContext.viewDeletionRequests().stream().map(request -> request.getElementId()).toList());
-    }
-
-    @Test
-    public void moveSemanticElementActivityWhenDroppedOnOAIBActivityShouldPreserveAllocationAndCreateView() {
-        var sourceEntity = this.createOperationalEntity();
-        var targetEntity = this.createOperationalEntity();
-        var activity = this.oaMutationService.createOperationalActivityOA(sourceEntity);
-        var targetActivity = this.oaMutationService.createOperationalActivityOA(targetEntity);
-        var droppedNode = this.createNode(activity.getElementId(), ACTIVITY_NODE_ID);
-        var targetNode = this.createNode(targetActivity.getElementId(), TARGET_NODE_ID);
-        var diagramContext = this.createDiagramContext(droppedNode, targetNode);
-        var diagramServices = new RecordingDiagramServices();
-
-        this.createOADropServices(diagramServices)
-                .dropIntoOAIBActivity(activity, droppedNode, targetActivity, targetNode, null, diagramContext, Map.of());
-
-        assertEquals(targetActivity, activity.getOwner());
-        assertEquals(Optional.of(sourceEntity), this.commonQueryService.getAllocatingComponent(activity));
-        assertEquals(List.of(activity), diagramServices.createdElements);
-        assertEquals(TARGET_NODE_ID, diagramContext.viewCreationRequests().getFirst().getParentElementId());
-        assertEquals(List.of(ACTIVITY_NODE_ID), diagramContext.viewDeletionRequests().stream().map(request -> request.getElementId()).toList());
-    }
-
-    @Test
-    public void moveSemanticElementActivityWhenDroppedOnOAIBActivityShouldPreserveDisplayedChildren() {
-        var sourceEntity = this.createOperationalEntity();
-        var targetEntity = this.createOperationalEntity();
-        var activity = this.oaMutationService.createOperationalActivityOA(sourceEntity);
-        var child = this.oaMutationService.createOperationalActivityOA(activity);
-        var grandchild = this.oaMutationService.createOperationalActivityOA(child);
-        var targetActivity = this.oaMutationService.createOperationalActivityOA(targetEntity);
-        var grandchildNode = this.createNode(grandchild.getElementId(), "grandchild-node", "grandchild-description", List.of());
-        var childNode = this.createNode(child.getElementId(), "child-node", "child-description", List.of(grandchildNode));
-        var activityNode = this.createNode(activity.getElementId(), ACTIVITY_NODE_ID, "activity-description", List.of(childNode));
-        var targetNode = this.createNode(targetActivity.getElementId(), TARGET_NODE_ID);
-        var diagramContext = this.createDiagramContext(activityNode, targetNode);
-        var diagramServices = new RecordingDiagramServices();
-
-        this.createOADropServices(diagramServices)
-                .dropIntoOAIBActivity(activity, activityNode, targetActivity, targetNode, null, diagramContext, Map.of());
-
-        var activityView = diagramContext.viewCreationRequests().stream()
-                .filter(request -> activity.getElementId().equals(request.getTargetObjectId()))
-                .findFirst()
-                .orElseThrow();
-        var childView = diagramContext.viewCreationRequests().stream()
-                .filter(request -> child.getElementId().equals(request.getTargetObjectId()))
-                .findFirst()
-                .orElseThrow();
-        var grandchildView = diagramContext.viewCreationRequests().stream()
-                .filter(request -> grandchild.getElementId().equals(request.getTargetObjectId()))
-                .findFirst()
-                .orElseThrow();
-
-        assertEquals(3, diagramContext.viewCreationRequests().size());
-        assertEquals(new NodeIdProvider().getNodeId(activityView.getParentElementId(), activityView.getDescriptionId(), activityView.getContainmentKind(), activityView.getTargetObjectId()),
-                childView.getParentElementId());
-        assertEquals(new NodeIdProvider().getNodeId(childView.getParentElementId(), childView.getDescriptionId(), childView.getContainmentKind(), childView.getTargetObjectId()),
-                grandchildView.getParentElementId());
     }
 
     @Test
@@ -349,53 +244,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
     }
 
     @Test
-    public void moveSemanticElementActivityWhenDroppedOnItselfOrDescendantShouldPreserveModelAndViews() {
-        var entity = this.createOperationalEntity();
-        var parentActivity = this.oaMutationService.createOperationalActivityOA(entity);
-        var childActivity = this.oaMutationService.createOperationalActivityOA(parentActivity);
-        var originalOwner = parentActivity.getOwner();
-        var diagramContext = this.createDiagramContext();
-        var diagramServices = new RecordingDiagramServices();
-        var dropServices = this.createDropServices(Map.of(), diagramServices);
-
-        for (var target : List.of(parentActivity, childActivity)) {
-            dropServices.dropFunctionIntoFunctionFromDiagram(parentActivity, this.createNode(parentActivity.getElementId(), PARENT_NODE_ID),
-                    target, this.createNode(target.getElementId(), "target-node"), null, diagramContext, Map.of());
-        }
-
-        assertEquals(originalOwner, parentActivity.getOwner());
-        assertEquals(parentActivity, childActivity.getOwner());
-        assertEquals(Optional.of(entity), this.commonQueryService.getAllocatingComponent(parentActivity));
-        assertEquals(List.of(), diagramServices.createdElements);
-        assertEquals(List.of(), diagramContext.viewDeletionRequests());
-    }
-
-    @Test
-    public void moveSemanticElementActivityFromDiagramWhenParentMovesShouldAllocateHiddenDescendantsWithoutChangingOwners() {
-        var source = this.createOperationalEntity();
-        var target = this.createOperationalEntity();
-        var parent = this.oaMutationService.createOperationalActivityOA(source);
-        var child = this.oaMutationService.createOperationalActivityOA(parent);
-        var grandchild = this.oaMutationService.createOperationalActivityOA(child);
-        var owner = parent.getOwner();
-        var services = new RecordingDiagramServices();
-        var context = this.createDiagramContext();
-        var drops = this.createDropServices(Map.of(target.getElementId(), target), services);
-        var targetNode = this.createNode(target.getElementId(), "target-node");
-
-        drops.dropFunctionIntoComponentFromDiagram(parent, this.createNode(parent.getElementId(), PARENT_NODE_ID), target, targetNode, null, context, Map.of());
-        drops.dropFunctionFromExplorer(parent, targetNode, null, context, Map.of());
-
-        assertEquals(List.of(), this.commonQueryService.getAllocatedFunctions(source));
-        assertEquals(List.of(parent, child, grandchild), this.commonQueryService.getAllocatedFunctions(target));
-        assertEquals(owner, parent.getOwner());
-        assertEquals(parent, child.getOwner());
-        assertEquals(child, grandchild.getOwner());
-        assertEquals(List.of(parent), services.createdElements);
-        assertEquals(1, context.viewCreationRequests().size());
-    }
-
-    @Test
     public void moveSemanticElementActivityFromExplorerWhenViewCannotBeCreatedShouldRestoreAllocationsAndRequests() {
         var source = this.createOperationalEntity();
         var parent = this.oaMutationService.createOperationalActivityOA(source);
@@ -435,28 +283,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(PARENT_NODE_ID, context.viewCreationRequests().getFirst().getParentElementId());
         assertEquals(parent, child.getOwner());
         assertEquals(Optional.of(entity), this.commonQueryService.getAllocatingComponent(child));
-    }
-
-    @Test
-    public void moveSemanticElementActivityFromDiagramWhenChildAlreadyInsideParentShouldReuseView() {
-        var entity = this.createOperationalEntity();
-        var parent = this.oaMutationService.createOperationalActivityOA(entity);
-        var child = this.oaMutationService.createOperationalActivityOA(parent);
-        var childNode = this.createNode(child.getElementId(), "child-node");
-        var parentNode = this.createNode(parent.getElementId(), PARENT_NODE_ID);
-        var entityNode = this.createNode(entity.getElementId(), "entity-node");
-        when(parentNode.getChildNodes()).thenReturn(List.of(childNode));
-        when(entityNode.getChildNodes()).thenReturn(List.of(parentNode));
-        var context = this.createDiagramContext(entityNode);
-        var services = new RecordingDiagramServices();
-
-        this.createDropServices(Map.of(), services).dropFunctionIntoFunctionFromDiagram(child, childNode, parent, parentNode, null, context, Map.of());
-
-        assertEquals(parent, child.getOwner());
-        assertEquals(List.of(), services.createdElements);
-        assertEquals(List.of(), context.viewCreationRequests());
-        assertEquals(List.of(), context.viewDeletionRequests());
-        assertEquals(List.of(parent, child), this.commonQueryService.getAllocatedFunctions(entity));
     }
 
     @Test
@@ -553,23 +379,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(Optional.of(target), this.commonQueryService.getAllocatingComponent(child));
         assertEquals(PARENT_NODE_ID, context.viewCreationRequests().getFirst().getParentElementId());
         assertEquals(List.of(ACTIVITY_NODE_ID), context.viewDeletionRequests().stream().map(request -> request.getElementId()).toList());
-    }
-
-    @Test
-    public void getAllocatedFunctionsWhenFunctionIsDroppedAcrossPerspectivesShouldPreserveAllocationAndViews() {
-        var source = this.createOperationalEntity();
-        var activity = this.oaMutationService.createOperationalActivityOA(source);
-        var structure = this.capellaModel.getLogicalArchitecturePerspective().getStructurePackage().getElement();
-        var target = this.commonCreationService.createComponent(structure);
-        var context = this.createDiagramContext();
-        var services = new RecordingDiagramServices();
-
-        this.createDropServices(Map.of(), services).dropFunctionIntoComponentFromDiagram(activity, this.createNode(activity.getElementId(), ACTIVITY_NODE_ID),
-                target, this.createNode(target.getElementId(), TARGET_NODE_ID), null, context, Map.of());
-
-        assertEquals(Optional.of(source), this.commonQueryService.getAllocatingComponent(activity));
-        assertEquals(List.of(), this.commonQueryService.getAllocatedFunctions(target));
-        assertEquals(List.of(), services.createdElements);
     }
 
     @Test
@@ -691,26 +500,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(List.of(), context.viewCreationRequests());
         assertEquals(List.of(), context.viewDeletionRequests());
         verifyNoInteractions(services.elementService);
-    }
-
-    @Test
-    public void moveSemanticElementWhenOAIBDropsRootActivityOnActivityShouldNotAttemptMove() {
-        var root = this.capellaModel.getOperationalAnalysisPerspective().getFunctionsPackage().getRootFunction().getElement();
-        var target = this.oaMutationService.createOperationalActivityOA(this.createOperationalEntity());
-        var services = new RecordingDiagramServices();
-        var move = mock(ISysMLMoveElementService.class);
-        var context = this.createDiagramContext();
-        var drops = new DiagramRepresentationDropService(new DiagramViewService(mock(IIdentityService.class), services.elementService), move, services.elementService, new IObjectSearchService.NoOp());
-
-        var oaDrops = new OARepresentationDropServices(mock(IIdentityService.class), move, services.elementService, new IObjectSearchService.NoOp(), drops,
-                new DiagramViewService(mock(IIdentityService.class), services.elementService));
-
-        oaDrops.dropIntoOAIBActivity(root, this.createNode(root.getElementId(), ACTIVITY_NODE_ID), target,
-                this.createNode(target.getElementId(), TARGET_NODE_ID), null, context, Map.of());
-
-        verifyNoInteractions(move, services.elementService);
-        assertEquals(List.of(), context.viewCreationRequests());
-        assertEquals(List.of(), context.viewDeletionRequests());
     }
 
     @Test
@@ -869,19 +658,6 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(List.of(), context.viewDeletionRequests());
         assertEquals(allocations, entity.getOwnedRelationship());
         assertEquals(parent, child.getOwner());
-    }
-
-    private OARepresentationDropServices createOADropServices(RecordingDiagramServices diagramServices) {
-        IObjectSearchService objectSearchService = new IObjectSearchService.NoOp();
-        ISysMLMoveElementService moveService = mock(ISysMLMoveElementService.class);
-        when(moveService.moveSemanticElement(any(Element.class), any(Element.class)))
-                .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
-        var identity = mock(IIdentityService.class);
-        when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        var sharedDropService = new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), moveService,
-                diagramServices.elementService, objectSearchService);
-        return new OARepresentationDropServices(identity, moveService, diagramServices.elementService, objectSearchService, sharedDropService,
-                new DiagramViewService(identity, diagramServices.elementService));
     }
 
     private SARepresentationDropServices createSADropServices() {

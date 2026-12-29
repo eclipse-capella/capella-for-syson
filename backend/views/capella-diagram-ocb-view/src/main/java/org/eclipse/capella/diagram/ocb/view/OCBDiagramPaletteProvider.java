@@ -24,6 +24,7 @@ import org.eclipse.capella.diagram.ocb.view.nodes.component.ComponentNodeDescrip
 import org.eclipse.capella.diagram.ocb.view.nodes.component.ComponentToolProvider;
 import org.eclipse.capella.diagram.ocb.view.nodes.requirement.RequirementNodeDescriptionProvider;
 import org.eclipse.capella.diagram.ocb.view.nodes.requirement.RequirementToolProvider;
+import org.eclipse.capella.diagram.ocb.view.services.OCBDiagramGraphicalDropService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -87,7 +88,7 @@ public class OCBDiagramPaletteProvider {
 
     private DropNodeTool createDropFromDiagramTool(IViewDiagramElementFinder cache) {
         var dropElementFromDiagram = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of5(OARepresentationDropServices::dropIntoDiagram)
+                .expression(ServiceMethod.of5(OCBDiagramGraphicalDropService::dropIntoDiagram)
                         .aql("droppedElement",
                                 "droppedNode", "targetNode", IEditingContext.EDITING_CONTEXT, DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));

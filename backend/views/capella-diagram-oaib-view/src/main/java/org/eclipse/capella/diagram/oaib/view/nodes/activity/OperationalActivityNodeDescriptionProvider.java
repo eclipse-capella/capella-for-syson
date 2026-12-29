@@ -18,9 +18,9 @@ import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.AllContainedElementsToolProvider;
 import org.eclipse.capella.common.view.diagram.RelatedElementsToolSectionProvider;
 import org.eclipse.capella.common.view.diagram.nodes.AbstractNodeDescriptionProvider;
-import org.eclipse.capella.common.view.diagram.services.OARepresentationDropServices;
 import org.eclipse.capella.diagram.oaib.view.OAIBViewConstants;
 import org.eclipse.capella.diagram.oaib.view.edges.interaction.InteractionToolProvider;
+import org.eclipse.capella.diagram.oaib.view.services.OAIBDiagramGraphicalDropService;
 import org.eclipse.capella.diagram.oaib.view.services.OAIBDiagramSemanticCandidatesService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
@@ -129,7 +129,7 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
         var tool = this.diagramBuilderHelper.newDropNodeTool()
                 .name("Drop from Diagram")
                 .body(this.viewBuilderHelper.newChangeContext()
-                        .expression(ServiceMethod.of6(OARepresentationDropServices::dropIntoOAIBActivity)
+                        .expression(ServiceMethod.of6(OAIBDiagramGraphicalDropService::dropIntoActivity)
                                 .aql("droppedElement", "droppedNode", "targetElement", "targetNode", IEditingContext.EDITING_CONTEXT,
                                         DiagramContext.DIAGRAM_CONTEXT, ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE))
                         .build());
