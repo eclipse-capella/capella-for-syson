@@ -33,6 +33,7 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
+import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -132,7 +133,7 @@ public class OAIBDiagramGraphicalDropServiceTests extends AbstractSemanticTests 
         var services = new RecordingDiagramServices();
         var move = mock(ISysMLMoveElementService.class);
         var context = this.createDiagramContext();
-        var drops = new OAIBDiagramGraphicalDropService(new DiagramViewService(mock(IIdentityService.class), services.elementService), move);
+        var drops = new OAIBDiagramGraphicalDropService(new DiagramViewService(mock(IIdentityService.class), services.elementService, mock(IObjectSearchService.class)), move);
 
         drops.dropIntoActivity(root, this.createNode(root.getElementId(), ACTIVITY_NODE_ID), target,
                 this.createNode(target.getElementId(), TARGET_NODE_ID), null, context, Map.of());
@@ -148,7 +149,7 @@ public class OAIBDiagramGraphicalDropServiceTests extends AbstractSemanticTests 
                 .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new OAIBDiagramGraphicalDropService(new DiagramViewService(identity, diagramServices.elementService), moveService);
+        return new OAIBDiagramGraphicalDropService(new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)), moveService);
     }
 
     private PartUsage createOperationalEntity() {

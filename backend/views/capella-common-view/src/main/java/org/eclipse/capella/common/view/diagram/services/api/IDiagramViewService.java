@@ -30,6 +30,49 @@ import org.eclipse.syson.sysml.Element;
 public interface IDiagramViewService {
 
     /**
+     * Resolves the compatible rendered parent to display the provided {@code element}.
+     * <p>
+     * This method returns the <i>nearest</i> compatible parent when multiple locations are available to display {@code element}. For example, given a hierarchy of components {@code c1 > c2 > c3},
+     * when resolving the parent of {@code c3}, the method will return {@code c2} if it is visible, or {@code c1} of {@code c2} is not visible.
+     * <p>
+     * This method returns the diagram if there is no node that can display {@code element}, and if the diagram can display it. In the example below, the computed parent view for {@code c3} would be
+     * the diagram if {@code c1} and {@code c2} are not displayed.
+     *
+     * @param element
+     *         the semantic element to display
+     * @param editingContext
+     *         the current editing context
+     * @param diagramContext
+     *         the current diagram context
+     * @param convertedNodes
+     *         the complete map of converted node descriptions for the diagram
+     * @return the compatible {@link Node} or {@link org.eclipse.sirius.components.diagrams.Diagram}, if any
+     */
+    Optional<Object> resolveParentView(Element element, IEditingContext editingContext, DiagramContext diagramContext,
+            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes);
+
+    /**
+     * Creates or reuses a view at the supplied graphical destination and relocates its already displayed children.
+     * <p>
+     * Capella for SysON services that create graphical elements are expected to use this class instead of SysON's implementation, since it provide additional relocation logic that doesn't exist in
+     * SysON.
+     *
+     * @param element
+     *         the semantic element to display
+     * @param graphicalParent
+     *         the destination {@link Node}, {@link org.eclipse.sirius.components.diagrams.Diagram}, or child-node {@link org.eclipse.sirius.components.diagrams.ViewCreationRequest}
+     * @param editingContext
+     *         the current editing context
+     * @param diagramContext
+     *         the current diagram context
+     * @param convertedNodes
+     *         the complete map of converted node descriptions for the diagram
+     * @return the existing {@link Node} or new {@link org.eclipse.sirius.components.diagrams.ViewCreationRequest}, or empty when no view can be created
+     */
+    Optional<Object> createView(Element element, Object graphicalParent, IEditingContext editingContext, DiagramContext diagramContext,
+            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes);
+
+    /**
      * Moves the supplied node and its displayed subtree to an explicit graphical destination.
      *
      * @param element

@@ -51,6 +51,9 @@ Graphical drops now use `SABDiagramGraphicalDropService` and `SDFBDiagramGraphic
 Graphical drops now use `PABDiagramGraphicalDropService`, following the architecture defined in ADR 002.
 - https://github.com/eclipse-capella/capella-for-syson/issues/557[#557] [tests] Enforce graphical drop service boundaries.
 Architecture tests prevent graphical drop services from depending on shared drop services or directly on SysON view-manipulation services.
+- https://github.com/eclipse-capella/capella-for-syson/issues/552[#552] [diagrams] Provide a single unified API for creating graphical elements.
+`IDiagramViewService` now provides a method to find the best parent for an element to display (`resolveParentView`), as well as a method to create views and relocate its already displayed children (`createView`).
+Other services are expected to use these methods instead of SysON's implementations.
 
 == 2026.12.0
 

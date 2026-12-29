@@ -116,7 +116,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> VIEW_PREFIX + ((Element) invocation.getArgument(0)).getElementId());
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.<Object>of(parent).filter(element -> DIAGRAM_TARGET_ID.equals(objectId));
 
-        new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService), diagramServices.elementService,
+        new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)), diagramServices.elementService,
                 objectSearchService)
                 .dropFunctionFromExplorer(child, null, null, diagramContext, Map.of());
 
@@ -216,7 +216,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> "view-" + ((Element) invocation.getArgument(0)).getElementId());
         IObjectSearchService objects = (editingContext, id) -> Optional.of(entity).filter(element -> id.equals(identity.getId(element))).map(Object.class::cast);
 
-        new DiagramRepresentationDropService(new DiagramViewService(identity, services.elementService), services.elementService, objects)
+        new DiagramRepresentationDropService(new DiagramViewService(identity, services.elementService, mock(IObjectSearchService.class)), services.elementService, objects)
                 .dropFunctionFromExplorer(child, entityNode, null, context, Map.of());
 
         assertEquals(List.of(child), services.createdElements);
@@ -562,7 +562,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.ofNullable(objectsById.get(objectId));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService),
+        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)),
                 diagramServices.elementService, objectSearchService);
     }
 
