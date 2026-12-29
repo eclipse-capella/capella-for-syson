@@ -38,7 +38,7 @@ import org.eclipse.syson.util.NodeFinder;
 import org.springframework.stereotype.Service;
 
 /**
- * Shared diagram drop services.
+ * Shared Explorer drop services.
  *
  * @technical-debt this service should be reworked as part of #552.
  *
@@ -106,7 +106,7 @@ public class DiagramRepresentationDropService {
                         .ifPresent(targetNode -> this.getComponent(targetNode, editingContext)
                                 .filter(component -> this.commonQueryService.getArcadiaPerspective(function).equals(this.commonQueryService.getArcadiaPerspective(component)))
                                 .filter(component -> this.commonQueryService.getAllocatingComponent(function).map(component::equals).orElse(true))
-                                .ifPresent(targetComponent -> this.moveFunctionHierarchy(function, null, targetComponent, targetNode,
+                                .ifPresent(targetComponent -> this.allocateFunctionHierarchyAndRevealViews(function, targetComponent, targetNode,
                                         editingContext, diagramContext, convertedNodes)));
             }
         }
@@ -139,12 +139,25 @@ public class DiagramRepresentationDropService {
     }
 
     /**
-     * Reallocates the function hierarchy and moves its displayed subtree.
+     * Reallocates the function hierarchy and reveals or reorganizes its views for an Explorer drop.
      * <p>
      * Restores previous allocations and view requests on graphical failure.
      * </p>
+     *
+     * @param function
+     *            the dropped function
+     * @param targetComponent
+     *            the allocating component
+     * @param targetNode
+     *            the fallback graphical parent
+     * @param editingContext
+     *            the current editing context
+     * @param diagramContext
+     *            the target diagram context
+     * @param convertedNodes
+     *            the mapping from view node descriptions to runtime node descriptions
      */
-    public boolean moveFunctionHierarchy(ActionUsage function, Node sourceNode, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
+    private void allocateFunctionHierarchyAndRevealViews(ActionUsage function, PartUsage targetComponent, Node targetNode, IEditingContext editingContext,
             DiagramContext diagramContext, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         // Keep cascading allocations in drop handlers until parent/leaf allocation rules are clarified, see #626 for more information.
         var hierarchy = new ArrayList<>(List.of(function));
@@ -167,26 +180,17 @@ public class DiagramRepresentationDropService {
         var previousDeletions = List.copyOf(diagramContext.viewDeletionRequests());
         var targetAllocation = List.of(targetComponent);
         previousAllocations.forEach((candidate, previous) -> this.setFunctionAllocations(candidate, previous, targetAllocation));
-        boolean moved;
-        if (sourceNode == null) {
-            // #552: Explorer callers retain their existing reveal and reorganization behavior until their own refactoring.
-            var functionsToDisplay = hierarchy.stream()
-                    .filter(candidate -> candidate == function || this.diagramViewService.findView(candidate, diagramContext).isPresent()).toList();
-            moved = this.moveFunctionViewsFromExplorer(functionsToDisplay, targetComponent, targetNode, editingContext, diagramContext, convertedNodes);
-        } else {
-            var parent = this.getFunctionParent(function, targetComponent, diagramContext);
-            var parentView = this.diagramViewService.findView(parent, diagramContext).orElse(targetNode);
-            moved = this.diagramViewService.moveView(function, sourceNode, parentView, editingContext, diagramContext, convertedNodes);
-        }
+        // #552: Explorer callers retain their existing reveal and reorganization behavior until their own refactoring.
+        var functionsToDisplay = hierarchy.stream()
+                .filter(candidate -> candidate == function || this.diagramViewService.findView(candidate, diagramContext).isPresent()).toList();
+        boolean moved = this.moveFunctionViewsFromExplorer(functionsToDisplay, targetComponent, targetNode, editingContext, diagramContext, convertedNodes);
         if (!moved) {
             previousAllocations.forEach((element, previous) -> this.setFunctionAllocations(element, targetAllocation, previous));
             diagramContext.viewCreationRequests().clear();
             diagramContext.viewCreationRequests().addAll(previousCreations);
             diagramContext.viewDeletionRequests().clear();
             diagramContext.viewDeletionRequests().addAll(previousDeletions);
-            return false;
         }
-        return true;
     }
 
     private void setFunctionAllocations(ActionUsage function, List<PartUsage> previousComponents, List<PartUsage> targetComponents) {

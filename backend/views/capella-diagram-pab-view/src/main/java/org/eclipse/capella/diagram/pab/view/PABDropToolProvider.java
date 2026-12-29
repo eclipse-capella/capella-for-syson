@@ -20,7 +20,7 @@ import org.eclipse.capella.diagram.pab.view.nodes.behavior.BehaviorComponentNode
 import org.eclipse.capella.diagram.pab.view.nodes.behavior.DeployedBehaviorComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.component.PhysicalComponentNodeDescriptionProvider;
 import org.eclipse.capella.diagram.pab.view.nodes.function.FunctionNodeDescriptionProvider;
-import org.eclipse.capella.diagram.pab.view.services.PABRepresentationDropService;
+import org.eclipse.capella.diagram.pab.view.services.PABDiagramGraphicalDropService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.view.builder.IViewDiagramElementFinder;
@@ -44,7 +44,7 @@ public class PABDropToolProvider {
 
     public DropNodeTool createDiagramDropTool(IViewDiagramElementFinder cache) {
         var drop = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of4(PABRepresentationDropService::dropIntoDiagram)
+                .expression(ServiceMethod.of4(PABDiagramGraphicalDropService::dropIntoDiagram)
                         .aql("droppedElement", "droppedNode", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
@@ -82,7 +82,7 @@ public class PABDropToolProvider {
 
     private DropNodeTool createNodeDropTool(List<NodeDescription> nodes) {
         var drop = this.viewBuilderHelper.newChangeContext()
-                .expression(ServiceMethod.of6(PABRepresentationDropService::dropIntoComponentFromDiagram)
+                .expression(ServiceMethod.of6(PABDiagramGraphicalDropService::dropIntoComponent)
                         .aql("droppedElement", "droppedNode", "targetElement", "targetNode", CoreVariables.EDITING_CONTEXT.name(), DiagramContext.DIAGRAM_CONTEXT,
                                 ViewDiagramDescriptionConverter.CONVERTED_NODES_VARIABLE));
         return this.diagramBuilderHelper.newDropNodeTool()
