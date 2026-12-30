@@ -14,14 +14,11 @@
 package org.eclipse.capella.diagram.pab.view.services;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.eclipse.capella.model.services.physical.architecture.PAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.syson.sysml.ActionUsage;
-import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.InterfaceUsage;
 import org.eclipse.syson.sysml.PartUsage;
@@ -33,15 +30,9 @@ import org.eclipse.syson.sysml.PartUsage;
  */
 public class PABDiagramSemanticCandidatesService {
 
-    private final IIdentityService identityService;
-
     private final PAQueryService paQueryService = new PAQueryService();
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
-
-    public PABDiagramSemanticCandidatesService(IIdentityService identityService) {
-        this.identityService = Objects.requireNonNull(identityService);
-    }
 
     public PartUsage getPhysicalSystemCandidate(Element self) {
         return this.paQueryService.getPhysicalStructurePackage(self)
@@ -92,19 +83,23 @@ public class PABDiagramSemanticCandidatesService {
     }
 
     /**
-     * Returns all Behavior Components in the model resource when {@code self} identifies the diagram target, including deployed components.
+     * Returns the Behavior Component candidates for the current graphical scope.
+     * <p>
+     * At diagram level, all Behavior Components in the model resource are included, including deployed components.
      * Otherwise, returns the non-deployed Behavior Components among {@code self} and its placement descendants, without searching sibling branches.
      * Within a node, deployed Behavior Components are excluded from the regular description;
      * {@link #getDeployedBehaviorComponentCandidates(PartUsage)} supplies them separately for their host.
+     * </p>
      *
      * @param self
      *         the semantic element defining the subtree to search, included if it is an eligible Behavior Component
-     * @param diagramContext
-     *         the diagram context whose semantic target identifies diagram-level evaluation, following the OAIB convention
+     * @param ancestors
+     *         the semantic contexts of the graphical ancestry, nearest first
      * @return the matching Behavior Components
      */
-    public List<PartUsage> getBehaviorComponentCandidates(Element self, DiagramContext diagramContext) {
-        if (this.isDiagramTarget(self, diagramContext)) {
+    public List<PartUsage> getBehaviorComponentCandidates(Element self, List<?> ancestors) {
+        // A node representing the diagram target must retain its hierarchy and deployment scope.
+        if (ancestors != null && ancestors.size() == 1) {
             return this.commonQueryService.getBehaviorComponents(self);
         }
         return this.paQueryService.getPhysicalStructurePackage(self)
@@ -117,17 +112,21 @@ public class PABDiagramSemanticCandidatesService {
     }
 
     /**
-     * Returns all Node Physical Components and Node Physical Actors in the model resource when {@code self} identifies the diagram target.
+     * Returns the Node Physical Component and Actor candidates for the current graphical scope.
+     * <p>
+     * At diagram level, all Node Physical Components and Node Physical Actors in the model resource are included.
      * Otherwise, returns only matching components among {@code self} and its placement descendants. Both deployed and non-deployed Nodes are eligible.
+     * </p>
      *
      * @param self
      *         the semantic element defining the subtree to search, included if it is a Node Physical Component or Actor
-     * @param diagramContext
-     *         the diagram context whose semantic target identifies diagram-level evaluation, following the OAIB convention
+     * @param ancestors
+     *         the semantic contexts of the graphical ancestry, nearest first
      * @return the matching Node Physical Components and Actors
      */
-    public List<PartUsage> getPhysicalComponentCandidates(Element self, DiagramContext diagramContext) {
-        if (this.isDiagramTarget(self, diagramContext)) {
+    public List<PartUsage> getPhysicalComponentCandidates(Element self, List<?> ancestors) {
+        // The diagram and its context node have the same self but different graphical ancestry.
+        if (ancestors != null && ancestors.size() == 1) {
             return this.commonQueryService.getNodeComponents(self);
         }
         return this.paQueryService.getPhysicalStructurePackage(self)
@@ -138,7 +137,4 @@ public class PABDiagramSemanticCandidatesService {
                 .orElse(List.of());
     }
 
-    private boolean isDiagramTarget(Element self, DiagramContext diagramContext) {
-        return diagramContext != null && Objects.equals(this.identityService.getId(self), diagramContext.diagram().getTargetObjectId());
-    }
 }

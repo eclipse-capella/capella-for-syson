@@ -16,10 +16,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.diagram.mcb.view.services.MCBRepresentationDropService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
@@ -28,7 +31,6 @@ import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.layoutdata.DiagramLayoutData;
-import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.Package;
 import org.eclipse.syson.sysml.SysmlFactory;
@@ -43,9 +45,9 @@ public class MCBRepresentationDropServiceTests extends AbstractSemanticTests imp
 
     private final CommonCreationService creationService = new CommonCreationService();
 
-    private final DiagramMutationElementService elementService = mock(DiagramMutationElementService.class);
+    private final IDiagramViewService viewService = mock(IDiagramViewService.class);
 
-    private final MCBRepresentationDropService dropService = new MCBRepresentationDropService(this.elementService);
+    private final MCBRepresentationDropService dropService = new MCBRepresentationDropService(this.viewService);
 
     @Test
     public void dropIntoDiagramFromExplorerWhenSupportedElementShouldCreateOnlyARootView() {
@@ -55,10 +57,11 @@ public class MCBRepresentationDropServiceTests extends AbstractSemanticTests imp
         for (var element : this.createDroppableElements(perspective)) {
             var owner = element.getOwner();
             var relationships = List.copyOf(element.getOwnedRelationship());
+            when(this.viewService.resolveParentView(element, null, diagramContext, Map.of())).thenReturn(Optional.of(diagramContext.diagram()));
 
             assertThat(this.dropService.dropIntoDiagramFromExplorer(element, null, diagramContext, Map.of())).isSameAs(element);
 
-            verify(this.elementService).createView(element, null, diagramContext, diagramContext.diagram(), Map.of());
+            verify(this.viewService).createView(element, diagramContext.diagram(), null, diagramContext, Map.of());
             assertThat(element.getOwner()).isSameAs(owner);
             assertThat(element.getOwnedRelationship()).containsExactlyElementsOf(relationships);
         }
@@ -78,7 +81,7 @@ public class MCBRepresentationDropServiceTests extends AbstractSemanticTests imp
             }
         }
 
-        verifyNoInteractions(this.elementService);
+        verifyNoInteractions(this.viewService);
         assertThat(diagramContext.viewCreationRequests()).isEmpty();
     }
 
@@ -92,7 +95,7 @@ public class MCBRepresentationDropServiceTests extends AbstractSemanticTests imp
             assertThat(this.dropService.dropIntoDiagramFromExplorer(element, null, diagramContext, Map.of())).isSameAs(element);
         }
 
-        verifyNoInteractions(this.elementService);
+        verifyNoInteractions(this.viewService);
         assertThat(diagramContext.viewCreationRequests()).isEmpty();
     }
 

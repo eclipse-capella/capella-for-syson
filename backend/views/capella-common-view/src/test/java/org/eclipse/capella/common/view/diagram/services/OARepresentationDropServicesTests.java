@@ -21,11 +21,13 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
+import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -56,7 +58,7 @@ public class OARepresentationDropServicesTests extends AbstractSemanticTests {
         var diagramContext = this.createDiagramContext();
 
         this.createDropServices(diagramServices)
-                .dropIntoDiagramFromExplorer(requirement, diagramContext.diagram(), null, diagramContext, Map.of());
+                .dropIntoDiagramFromExplorer(requirement, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(requirement), diagramServices.createdElements);
     }
@@ -64,7 +66,9 @@ public class OARepresentationDropServicesTests extends AbstractSemanticTests {
     private OARepresentationDropServices createDropServices(RecordingDiagramServices diagramServices) {
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new OARepresentationDropServices(identity, diagramServices.elementService, mock(DiagramRepresentationDropService.class));
+        when(diagramServices.elementService.getChildNodeDescriptionIdForRendering(any(), any(), any(), any(), any())).thenReturn(Optional.of("description"));
+        return new OARepresentationDropServices(identity, diagramServices.elementService, mock(DiagramRepresentationDropService.class),
+                new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)));
     }
 
     private DiagramContext createDiagramContext(Node... nodes) {

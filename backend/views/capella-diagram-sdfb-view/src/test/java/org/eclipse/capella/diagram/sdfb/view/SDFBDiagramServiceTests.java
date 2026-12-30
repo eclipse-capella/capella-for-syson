@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.eclipse.capella.diagram.sdfb.view.services.SDFBDiagramService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
-import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Package;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ import org.junit.jupiter.api.Test;
  */
 public class SDFBDiagramServiceTests extends AbstractSemanticTests implements IDiagramTests {
 
-    private final SDFBDiagramService sdfbDiagramService = new SDFBDiagramService(new IIdentityService.NoOp());
+    private final SDFBDiagramService sdfbDiagramService = new SDFBDiagramService();
 
     @Test
     public void canCreateSDFBDiagramShouldReturnTrueOnSAFunction() {
