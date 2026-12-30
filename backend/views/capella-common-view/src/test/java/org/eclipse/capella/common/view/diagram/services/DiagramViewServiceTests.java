@@ -24,6 +24,7 @@ import java.util.Set;
 
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
+import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -40,7 +41,8 @@ import org.junit.jupiter.api.Test;
  */
 public class DiagramViewServiceTests {
 
-    private final DiagramViewService diagramViewService = new DiagramViewService(mock(IIdentityService.class), mock(DiagramMutationElementService.class, CALLS_REAL_METHODS));
+    private final DiagramViewService diagramViewService = new DiagramViewService(mock(IIdentityService.class), mock(DiagramMutationElementService.class, CALLS_REAL_METHODS),
+            mock(IObjectSearchService.class));
 
     @Test
     @DisplayName("GIVEN a moved component node with nested descendants, WHEN recreating subtree view requests, THEN child and border descendants are recreated recursively")

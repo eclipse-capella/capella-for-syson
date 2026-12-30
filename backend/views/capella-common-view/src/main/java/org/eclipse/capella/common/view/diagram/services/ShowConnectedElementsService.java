@@ -19,12 +19,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.common.view.diagram.services.api.IShowConnectedElementsService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
-import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.core.api.variables.CoreVariables;
 import org.eclipse.sirius.components.diagrams.Node;
 import org.eclipse.sirius.components.diagrams.description.NodeDescription;
@@ -38,7 +38,6 @@ import org.eclipse.sirius.components.view.emf.IViewRepresentationDescriptionSear
 import org.eclipse.sirius.components.view.emf.api.IViewAQLInterpreterFactory;
 import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.sysml.Element;
-import org.eclipse.syson.util.NodeFinder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -59,18 +58,18 @@ public class ShowConnectedElementsService implements IShowConnectedElementsServi
 
     private final DiagramMutationElementService diagramMutationElementService;
 
-    private final IObjectSearchService objectSearchService;
+    private final IDiagramViewService diagramViewService;
 
     private final IIdentityService identityService;
 
     private final CommonQueryService commonQueryService;
 
     public ShowConnectedElementsService(IViewRepresentationDescriptionSearchService viewRepresentationDescriptionSearchService, IViewAQLInterpreterFactory interpreterFactory,
-            DiagramMutationElementService diagramMutationElementService, IObjectSearchService objectSearchService, IIdentityService identityService) {
+            DiagramMutationElementService diagramMutationElementService, IDiagramViewService diagramViewService, IIdentityService identityService) {
         this.viewRepresentationDescriptionSearchService = Objects.requireNonNull(viewRepresentationDescriptionSearchService);
         this.interpreterFactory = Objects.requireNonNull(interpreterFactory);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
-        this.objectSearchService = Objects.requireNonNull(objectSearchService);
+        this.diagramViewService = Objects.requireNonNull(diagramViewService);
         this.identityService = Objects.requireNonNull(identityService);
         this.commonQueryService = new CommonQueryService();
     }
@@ -81,9 +80,10 @@ public class ShowConnectedElementsService implements IShowConnectedElementsServi
             // We can't show the connected elements of the diagram itself.
             List<Element> connectedElements = this.getConnectedElements(self, selectedNode, editingContext, diagramContext, convertedNodes);
             for (Element connectedElement : connectedElements) {
-                Node parentNode = this.findParentNode(connectedElement, editingContext, diagramContext, convertedNodes).orElse(null);
-                // For now we do not support moving existing nodes in the created view.
-                this.diagramMutationElementService.createView(connectedElement, editingContext, diagramContext, parentNode, convertedNodes);
+                this.diagramViewService.resolveParentView(connectedElement, editingContext, diagramContext, convertedNodes).ifPresent(parentView -> {
+                    // For now we do not support moving existing nodes in the created view.
+                    this.diagramMutationElementService.createView(connectedElement, editingContext, diagramContext, parentView, convertedNodes);
+                });
             }
         } else {
             // The tool should never be called in the diagram itself.
@@ -149,35 +149,6 @@ public class ShowConnectedElementsService implements IShowConnectedElementsServi
                 .toList();
     }
 
-    /**
-     * Finds a parent node for {@code self}, preferring descendants to ancestors.
-     */
-    private Optional<Node> findParentNode(Element self, IEditingContext editingContext, DiagramContext diagramContext,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        return new NodeFinder(diagramContext.diagram()).getAllNodesMatching(node -> {
-            Optional<Element> optionalParentElement = this.objectSearchService.getObject(editingContext, node.getTargetObjectId())
-                    .filter(Element.class::isInstance)
-                    .map(Element.class::cast)
-                    .filter(parentElement -> parentElement != self);
-            Optional<NodeDescription> optionalNodeDescription = convertedNodes.values().stream()
-                    .filter(nodeDescription -> Objects.equals(nodeDescription.getId(), node.getDescriptionId()))
-                    .findFirst();
-            boolean result = false;
-            if (optionalParentElement.isPresent() && optionalNodeDescription.isPresent()) {
-                Element parentElement = optionalParentElement.get();
-                VariableManager variableManager = new VariableManager();
-                variableManager.put(RepresentationVariables.SELF.name(), parentElement);
-                variableManager.put(CoreVariables.EDITING_CONTEXT.name(), editingContext);
-                variableManager.put(DiagramContext.DIAGRAM_CONTEXT, diagramContext);
-
-                result = this.getAllChildNodeDescriptions(optionalNodeDescription.get(), convertedNodes).stream()
-                        .anyMatch(childNodeDescription -> childNodeDescription.getSemanticElementsProvider().apply(variableManager.createChild()).contains(self));
-            }
-            return result;
-            // NodeFinder collects parents before descendants: reverse the matches to prefer nested parents.
-        }).reversed().stream().findFirst();
-    }
-
     private List<Element> evaluateAsElements(AQLInterpreter interpreter, VariableManager variableManager, String aqlExpression) {
         return interpreter.evaluateExpression(variableManager.getVariables(), aqlExpression)
                 .asObjects()
@@ -188,12 +159,4 @@ public class ShowConnectedElementsService implements IShowConnectedElementsServi
                 .toList();
     }
 
-    private List<NodeDescription> getAllChildNodeDescriptions(NodeDescription nodeDescription, Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        List<NodeDescription> result = new ArrayList<>();
-        result.addAll(nodeDescription.getChildNodeDescriptions());
-        result.addAll(convertedNodes.values().stream()
-                .filter(convertedNode -> nodeDescription.getReusedChildNodeDescriptionIds().contains(convertedNode.getId()))
-                .toList());
-        return result;
-    }
 }

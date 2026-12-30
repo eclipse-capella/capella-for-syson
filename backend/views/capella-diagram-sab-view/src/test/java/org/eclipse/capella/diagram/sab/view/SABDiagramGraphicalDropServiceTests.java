@@ -31,6 +31,7 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
+import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.Node;
@@ -108,7 +109,7 @@ public class SABDiagramGraphicalDropServiceTests extends AbstractSemanticTests {
                 .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new SABDiagramGraphicalDropService(new DiagramViewService(identity, diagramServices.elementService), moveService);
+        return new SABDiagramGraphicalDropService(new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)), moveService);
     }
 
     private DiagramContext createDiagramContext(Node... nodes) {

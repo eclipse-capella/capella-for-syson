@@ -206,14 +206,14 @@ public class OABDiagramGraphicalDropServiceTests extends AbstractSemanticTests {
                 .thenAnswer(invocation -> new CommonMoveService().moveSemanticElement(invocation.getArgument(0), invocation.getArgument(1)));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new OABDiagramGraphicalDropService(new DiagramViewService(identity, diagramServices.elementService), moveService);
+        return new OABDiagramGraphicalDropService(new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)), moveService);
     }
 
     private DiagramRepresentationDropService createExplorerDropService(Map<String, Object> objectsById, RecordingDiagramServices diagramServices) {
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.ofNullable(objectsById.get(objectId));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService),
+        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)),
                 diagramServices.elementService, objectSearchService);
     }
 
