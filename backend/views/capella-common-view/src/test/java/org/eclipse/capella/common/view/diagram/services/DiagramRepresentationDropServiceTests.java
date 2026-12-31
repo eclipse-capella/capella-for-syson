@@ -16,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -29,6 +31,7 @@ import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.sirius.components.core.api.IObjectSearchService;
@@ -112,6 +115,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var parentNode = this.createNode(VIEW_PREFIX + parent.getElementId(), PARENT_NODE_ID);
         var diagramContext = this.createDiagramContext(parentNode);
         var diagramServices = new RecordingDiagramServices(VIEW_PREFIX);
+        when(diagramServices.elementService.getChildNodeDescriptionIdForRendering(any(), any(), any(), any(), any())).thenReturn(Optional.of("description"));
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> VIEW_PREFIX + ((Element) invocation.getArgument(0)).getElementId());
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.<Object>of(parent).filter(element -> DIAGRAM_TARGET_ID.equals(objectId));
@@ -147,7 +151,9 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext();
 
-        new OARepresentationDropServices(mock(IIdentityService.class), diagramServices.elementService, mock(DiagramRepresentationDropService.class))
+        when(diagramServices.elementService.getChildNodeDescriptionIdForRendering(any(), any(), any(), any(), any())).thenReturn(Optional.of("description"));
+        var viewService = new DiagramViewService(mock(IIdentityService.class), diagramServices.elementService, mock(IObjectSearchService.class));
+        new OARepresentationDropServices(mock(IIdentityService.class), diagramServices.elementService, mock(DiagramRepresentationDropService.class), viewService)
                 .dropIntoDiagramFromExplorer(requirement, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(requirement), diagramServices.createdElements);
@@ -455,7 +461,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(allocations, component.getOwnedRelationship());
         assertEquals(List.of(), context.viewCreationRequests());
         assertEquals(List.of(), context.viewDeletionRequests());
-        verifyNoInteractions(services.elementService);
+        verify(services.elementService, never()).createView(any(Element.class), any(), any(DiagramContext.class), any(), any());
     }
 
     @Test
@@ -471,7 +477,7 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
 
         assertEquals(Optional.empty(), this.commonQueryService.getAllocatingComponent(activity));
         assertEquals(List.of(), context.viewCreationRequests());
-        verifyNoInteractions(services.elementService);
+        verify(services.elementService, never()).createView(any(Element.class), any(), any(DiagramContext.class), any(), any());
     }
 
     @Test
@@ -533,36 +539,32 @@ public class DiagramRepresentationDropServiceTests extends AbstractSemanticTests
         assertEquals(parent, child.getOwner());
     }
 
-    @Test
-    public void createFunctionViewWhenBackgroundParentIsRevealedShouldReparentPendingChildWithoutDuplicateViews() {
-        var entity = this.createOperationalEntity();
-        var parent = this.oaMutationService.createOperationalActivityOA(entity);
-        var child = this.oaMutationService.createOperationalActivityOA(parent);
-        var entityNode = this.createNode(entity.getElementId(), TARGET_NODE_ID);
-        var context = this.createDiagramContext(entityNode);
-        var allocations = List.copyOf(entity.getOwnedRelationship());
-        var services = new RecordingDiagramServices();
-        var drops = this.createDropServices(Map.of(), services);
-
-        drops.dropFunctionFromExplorer(child, null, null, context, Map.of());
-        drops.dropFunctionFromExplorer(parent, null, null, context, Map.of());
-
-        var parentView = context.viewCreationRequests().stream().filter(request -> parent.getElementId().equals(request.getTargetObjectId())).findFirst().orElseThrow();
-        var childViews = context.viewCreationRequests().stream().filter(request -> child.getElementId().equals(request.getTargetObjectId())).toList();
-        assertEquals(2, context.viewCreationRequests().size());
-        assertEquals(1, childViews.size());
-        assertEquals(new NodeIdProvider().getNodeId(parentView.getParentElementId(), parentView.getDescriptionId(), parentView.getContainmentKind(), parentView.getTargetObjectId()),
-                childViews.getFirst().getParentElementId());
-        assertEquals(List.of(), context.viewDeletionRequests());
-        assertEquals(allocations, entity.getOwnedRelationship());
-        assertEquals(parent, child.getOwner());
-    }
-
     private DiagramRepresentationDropService createDropServices(Map<String, Object> objectsById, RecordingDiagramServices diagramServices) {
         IObjectSearchService objectSearchService = (editingContext, objectId) -> Optional.ofNullable(objectsById.get(objectId));
+        IObjectSearchService viewObjects = (editingContext, objectId) -> Optional.ofNullable(objectsById.get(objectId))
+                .or(() -> this.commonQueryService.getDescendants(this.capellaModel.getElement(), element -> element instanceof Element candidate && candidate.getElementId().equals(objectId)).stream()
+                        .findFirst()
+                        .map(Object.class::cast));
+        when(diagramServices.elementService.getChildNodeDescriptionIdForRendering(any(), any(), any(), any(), any())).thenAnswer(invocation -> {
+            Element element = invocation.getArgument(0);
+            DiagramContext context = invocation.getArgument(2);
+            Object parent = invocation.getArgument(3);
+            String parentTargetId = context.diagram().getTargetObjectId();
+            if (parent instanceof Node node) {
+                parentTargetId = node.getTargetObjectId();
+            } else if (parent instanceof ViewCreationRequest request) {
+                parentTargetId = request.getTargetObjectId();
+            }
+            return viewObjects.getObject(null, parentTargetId)
+                    .filter(Element.class::isInstance)
+                    .map(Element.class::cast)
+                    .filter(candidate -> EcoreUtil.isAncestor(candidate, element)
+                            || element instanceof ActionUsage function && this.commonQueryService.getAllocatingComponent(function).filter(candidate::equals).isPresent())
+                    .map(candidate -> "description");
+        });
         var identity = mock(IIdentityService.class);
         when(identity.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
-        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService, mock(IObjectSearchService.class)),
+        return new DiagramRepresentationDropService(new DiagramViewService(identity, diagramServices.elementService, viewObjects),
                 diagramServices.elementService, objectSearchService);
     }
 

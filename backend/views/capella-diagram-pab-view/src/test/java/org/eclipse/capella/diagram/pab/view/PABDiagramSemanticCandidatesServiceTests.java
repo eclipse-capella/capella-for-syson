@@ -14,6 +14,7 @@
 package org.eclipse.capella.diagram.pab.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.eclipse.sirius.components.diagrams.description.NodeDescription.ANCESTORS;
 
 import java.util.List;
 import java.util.Map;
@@ -26,16 +27,10 @@ import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.model.transverse.services.CommonUpdateService;
 import org.eclipse.capella.tests.diagrams.IDiagramTests;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
-import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IIdentityService;
-import org.eclipse.sirius.components.diagrams.Diagram;
-import org.eclipse.sirius.components.diagrams.DiagramStyle;
-import org.eclipse.sirius.components.diagrams.layoutdata.DiagramLayoutData;
 import org.eclipse.sirius.components.interpreter.AQLInterpreter;
 import org.eclipse.sirius.components.representations.RepresentationVariables;
 import org.eclipse.sirius.components.view.ViewFactory;
 import org.eclipse.sirius.components.view.diagram.DiagramDescription;
-import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.SysmlPackage;
 import org.junit.jupiter.api.Test;
 
@@ -46,12 +41,7 @@ import org.junit.jupiter.api.Test;
  */
 public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTests implements IDiagramTests {
 
-    private final PABDiagramSemanticCandidatesService candidatesService = new PABDiagramSemanticCandidatesService(new IIdentityService.NoOp() {
-        @Override
-        public String getId(Object object) {
-            return ((Element) object).getElementId();
-        }
-    });
+    private final PABDiagramSemanticCandidatesService candidatesService = new PABDiagramSemanticCandidatesService();
 
     @Test
     public void getPhysicalSystemCandidateShouldResolvePhysicalRootFromDiagramContexts() {
@@ -71,13 +61,13 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var component = mutations.createBehaviorPhysicalComponentPA(structure);
         var child = mutations.createBehaviorPhysicalComponentPA(component);
         var node = mutations.createNodePhysicalComponentPA(structure);
-        assertThat(this.candidatesService.getBehaviorComponentCandidates(structure, this.createDiagramContext(structure))).containsExactly(component, child);
-        assertThat(this.candidatesService.getBehaviorComponentCandidates(component, this.createDiagramContext(structure))).containsExactly(component, child);
-        assertThat(this.candidatesService.getBehaviorComponentCandidates(node, this.createDiagramContext(structure))).isEmpty();
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(structure, List.of(structure))).containsExactly(component, child);
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(component, List.of(component, structure))).containsExactly(component, child);
+        assertThat(this.candidatesService.getBehaviorComponentCandidates(node, List.of(node, structure))).isEmpty();
     }
 
     @Test
-    public void getBehaviorComponentCandidatesWhenDiagramContextIsNullShouldExcludeSiblingBranches() {
+    public void getBehaviorComponentCandidatesWhenAncestorsAreNullShouldExcludeSiblingBranches() {
         var structure = this.capellaModel.getPhysicalArchitecturePerspective().getStructurePackage().getElement();
         var mutations = new PAMutationService();
         var branch = mutations.createBehaviorPhysicalComponentPA(structure);
@@ -111,8 +101,8 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var siblingChild = mutations.createNodePhysicalComponentPA(sibling);
         var service = this.candidatesService;
 
-        assertThat(service.getPhysicalComponentCandidates(structure, this.createDiagramContext(structure))).containsExactly(branch, child, nested, actor, sibling, siblingChild);
-        assertThat(service.getPhysicalComponentCandidates(branch, this.createDiagramContext(structure))).containsExactly(branch, child, nested, actor);
+        assertThat(service.getPhysicalComponentCandidates(structure, List.of(structure))).containsExactly(branch, child, nested, actor, sibling, siblingChild);
+        assertThat(service.getPhysicalComponentCandidates(branch, List.of(branch, structure))).containsExactly(branch, child, nested, actor);
         assertThat(service.getPhysicalComponentCandidates(branch, null)).containsExactly(branch, child, nested, actor);
     }
 
@@ -127,8 +117,8 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         mutations.deployBehaviorComponents(host, List.of(child));
         var service = this.candidatesService;
 
-        assertThat(service.getBehaviorComponentCandidates(branch, this.createDiagramContext(structure))).containsExactly(branch);
-        assertThat(service.getBehaviorComponentCandidates(child, this.createDiagramContext(structure))).isEmpty();
+        assertThat(service.getBehaviorComponentCandidates(branch, List.of(branch, structure))).containsExactly(branch);
+        assertThat(service.getBehaviorComponentCandidates(child, List.of(child, structure))).isEmpty();
     }
 
     @Test
@@ -139,11 +129,10 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         var sibling = mutations.createNodePhysicalComponentPA(structure);
         var behavior = mutations.createBehaviorPhysicalComponentPA(structure);
         var deployed = mutations.createDeployedBehaviorPhysicalComponentPA(sibling);
-        var context = this.createDiagramContext(node);
         var provider = new PABViewDescriptionProvider();
         var diagram = (DiagramDescription) provider.getRepresentationDescriptionProvider().create(provider.getColorProvider(ViewFactory.eINSTANCE.createView()));
         var interpreter = new AQLInterpreter(List.of(), List.of(this.candidatesService), List.of(SysmlPackage.eINSTANCE));
-        var variables = Map.of(RepresentationVariables.SELF.name(), node, DiagramContext.DIAGRAM_CONTEXT, context);
+        var variables = Map.of(RepresentationVariables.SELF.name(), node, ANCESTORS, List.of(node));
 
         assertThat(interpreter.evaluateExpression(variables, diagram.getNodeDescriptions().getFirst().getSemanticCandidatesExpression())
                 .asObjects().orElseThrow()).containsExactly(node, sibling);
@@ -184,14 +173,4 @@ public class PABDiagramSemanticCandidatesServiceTests extends AbstractSemanticTe
         assertThat(this.candidatesService.getDeployedBehaviorComponentCandidates(host)).containsExactly(behavior);
     }
 
-    private DiagramContext createDiagramContext(Element target) {
-        return new DiagramContext(Diagram.newDiagram("diagram")
-                .targetObjectId(target.getElementId())
-                .descriptionId("pab-description")
-                .nodes(List.of())
-                .edges(List.of())
-                .style(DiagramStyle.newDiagramStyle().build())
-                .layoutData(new DiagramLayoutData(Map.of(), Map.of(), Map.of(), false))
-                .build());
-    }
 }

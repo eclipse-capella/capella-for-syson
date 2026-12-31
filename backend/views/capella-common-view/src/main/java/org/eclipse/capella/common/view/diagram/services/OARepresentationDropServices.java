@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
@@ -52,22 +53,28 @@ public class OARepresentationDropServices {
 
     private final IIdentityService identityService;
 
+    private final IDiagramViewService diagramViewService;
+
     public OARepresentationDropServices(IIdentityService identityService, DiagramMutationElementService diagramMutationElementService,
-            DiagramRepresentationDropService diagramRepresentationDropService) {
+            DiagramRepresentationDropService diagramRepresentationDropService, IDiagramViewService diagramViewService) {
         this.diagramRepresentationDropService = Objects.requireNonNull(diagramRepresentationDropService);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.commonQueryService = new CommonQueryService();
         this.identityService = Objects.requireNonNull(identityService);
+        this.diagramViewService = Objects.requireNonNull(diagramViewService);
     }
 
-    public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
+    public Element dropIntoDiagramFromExplorer(Element droppedElement, Node selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (this.commonQueryService.isFunction(droppedElement)) {
             this.diagramRepresentationDropService.dropFunctionFromExplorer(droppedElement, selectedNode, editingContext, diagramContext, convertedNodes);
         } else if (droppedElement instanceof RequirementUsage requirement && !this.commonQueryService.isInPerspective(requirement, ArcadiaEngineeringPerspective.OperationalAnalysis)) {
             LOGGER.atWarn().log("Ignoring drop of requirement {} outside Operational Analysis perspective", requirement.getElementId());
+        } else if (selectedNode == null) {
+            this.diagramViewService.resolveParentView(droppedElement, editingContext, diagramContext, convertedNodes)
+                    .ifPresent(parent -> this.diagramViewService.createView(droppedElement, parent, editingContext, diagramContext, convertedNodes));
         } else {
-            var parentView = this.getDisplayedParentView(droppedElement, diagramContext).<Object> map(node -> node).orElse(selectedNode);
+            var parentView = this.getDisplayedParentView(droppedElement, diagramContext).orElse(selectedNode);
             ViewCreationRequest droppedView = this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, parentView, convertedNodes);
             if (droppedElement instanceof PartUsage component && droppedView != null) {
                 this.moveDisplayedChildrenUnderParent(component, droppedView, editingContext, diagramContext, convertedNodes);

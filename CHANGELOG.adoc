@@ -30,6 +30,8 @@
 
 === Bug fixes
 
+- https://github.com/eclipse-capella/capella-for-syson/issues/552[#552] [oaib, sdfb, pab] Distinguish diagram-level candidates from candidates inside a displayed diagram-target node.
+Unrelated Activities, Functions, and Components remain eligible on the background without becoming children of that context node when dropped.
 
 
 === New Features
@@ -54,6 +56,12 @@ Architecture tests prevent graphical drop services from depending on shared drop
 - https://github.com/eclipse-capella/capella-for-syson/issues/552[#552] [diagrams] Provide a single unified API for creating graphical elements.
 `IDiagramViewService` now provides a method to find the best parent for an element to display (`resolveParentView`), as well as a method to create views and relocate its already displayed children (`createView`).
 Other services are expected to use these methods instead of SysON's implementations.
+- https://github.com/eclipse-capella/capella-for-syson/issues/552[#552] [diagrams] Use shared parent resolution and view creation for eligible Explorer drops on the diagram background.
+Placement and relocation now follow diagram descriptions and semantic candidates, while explicit node drops and Functional Exchange dependency reveal keep their existing behavior.
+Function-context diagrams and PAB Component reveals retain their existing handling until their root and nested candidate mappings can be distinguished.
+- https://github.com/eclipse-capella/capella-for-syson/issues/552[#552] [diagrams] Preserve graphical ancestry during node-description eligibility checks.
+A temporary SysON mutation-service override supplies rendering-compatible ancestors for diagram, rendered-node, and queued-parent lookups, including inherited view creation.
+- https://github.com/eclipse-capella/capella-for-syson/issues/552[#552] [diagrams] Use shared background placement and creation for Function-context diagrams and PAB Components.
 
 == 2026.12.0
 

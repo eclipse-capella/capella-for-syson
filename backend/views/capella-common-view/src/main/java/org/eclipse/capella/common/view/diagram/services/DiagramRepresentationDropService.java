@@ -69,45 +69,33 @@ public class DiagramRepresentationDropService {
         this.diagramViewService = Objects.requireNonNull(diagramViewService);
     }
 
-    public Element dropFunctionFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
+    public Element dropFunctionFromExplorer(Element droppedElement, Node selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (this.commonQueryService.isFunction(droppedElement)) {
             ActionUsage function = (ActionUsage) droppedElement;
-            if (this.objectSearchService.getObject(editingContext, diagramContext.diagram().getTargetObjectId())
-                    .filter(ActionUsage.class::isInstance)
-                    .filter(object -> this.commonQueryService.isFunction((ActionUsage) object))
-                    .isPresent()) {
-                // Handle diagrams on a function in a particular way (e.g. OAIB)
-                if (this.diagramViewService.findView(function, diagramContext).isEmpty()) {
-                    this.revealParentView(function, this.commonQueryService.getSubFunctions(function), selectedNode, editingContext, diagramContext, convertedNodes);
-                }
-            } else if (this.commonQueryService.getFunctionsPackage(droppedElement).flatMap(this.commonQueryService::getRootFunction).filter(droppedElement::equals).isPresent()) {
-                return droppedElement;
-            } else if (selectedNode == null) {
-                // We are dropping on the diagram, reveal the function in its parent function or allocating component if it exists.
-                if (this.diagramViewService.findView(function, diagramContext).isEmpty()) {
-                    this.commonQueryService.getParentFunction(function)
-                            .flatMap(parent -> this.diagramViewService.findView(parent, diagramContext))
-                            .or(() -> this.commonQueryService.getAllocatingComponent(function)
-                                    .flatMap(component -> this.diagramViewService.findView(component, diagramContext)))
-                            .ifPresent(parentView -> {
-                                if (this.revealOrMoveViewFromExplorer(function, parentView, editingContext, diagramContext, convertedNodes)) {
-                                    var displayedDescendants = this.commonQueryService.getDescendants(function, this.commonQueryService::isFunction).stream()
-                                            .map(ActionUsage.class::cast)
-                                            .filter(candidate -> this.diagramViewService.findView(candidate, diagramContext).isPresent()).toList();
-                                    this.commonQueryService.getAllocatingComponent(function)
-                                            .ifPresent(component -> this.moveFunctionViewsFromExplorer(displayedDescendants, component, parentView, editingContext, diagramContext, convertedNodes));
-                                }
-                            });
+            boolean rootFunction = this.commonQueryService.getFunctionsPackage(function).flatMap(this.commonQueryService::getRootFunction).filter(function::equals).isPresent();
+            if (selectedNode == null) {
+                // We are dropping on the diagram.
+                if (!rootFunction && this.diagramViewService.findView(function, diagramContext).isEmpty()) {
+                    this.diagramViewService.resolveParentView(function, editingContext, diagramContext, convertedNodes)
+                            .ifPresent(parentView -> this.diagramViewService.createView(function, parentView, editingContext, diagramContext, convertedNodes));
                 }
             } else {
-                // We are dropping on a component, and the function isn't allocated, we allocate it and display it.
-                this.getComponentNode(selectedNode, editingContext, diagramContext)
-                        .ifPresent(targetNode -> this.getComponent(targetNode, editingContext)
-                                .filter(component -> this.commonQueryService.getArcadiaPerspective(function).equals(this.commonQueryService.getArcadiaPerspective(component)))
-                                .filter(component -> this.commonQueryService.getAllocatingComponent(function).map(component::equals).orElse(true))
-                                .ifPresent(targetComponent -> this.allocateFunctionHierarchyAndRevealViews(function, targetComponent, targetNode,
-                                        editingContext, diagramContext, convertedNodes)));
+                if (this.objectSearchService.getObject(editingContext, diagramContext.diagram().getTargetObjectId())
+                        .filter(ActionUsage.class::isInstance)
+                        .filter(object -> this.commonQueryService.isFunction((ActionUsage) object))
+                        .isPresent()) {
+                    if (this.diagramViewService.findView(function, diagramContext).isEmpty()) {
+                        this.revealParentView(function, this.commonQueryService.getSubFunctions(function), selectedNode, editingContext, diagramContext, convertedNodes);
+                    }
+                } else if (!rootFunction) {
+                    this.getComponentNode(selectedNode, editingContext, diagramContext)
+                            .ifPresent(targetNode -> this.getComponent(targetNode, editingContext)
+                                    .filter(component -> this.commonQueryService.getArcadiaPerspective(function).equals(this.commonQueryService.getArcadiaPerspective(component)))
+                                    .filter(component -> this.commonQueryService.getAllocatingComponent(function).map(component::equals).orElse(true))
+                                    .ifPresent(targetComponent -> this.allocateFunctionHierarchyAndRevealViews(function, targetComponent, targetNode,
+                                            editingContext, diagramContext, convertedNodes)));
+                }
             }
         }
         return droppedElement;
@@ -247,7 +235,7 @@ public class DiagramRepresentationDropService {
         return component;
     }
 
-    private Optional<Node> getComponentNode(Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext) {
+    private Optional<Node> getComponentNode(Node selectedNode, IEditingContext editingContext, DiagramContext diagramContext) {
         var finder = new NodeFinder(diagramContext.diagram());
         Object current = selectedNode;
         while (current instanceof Node node) {

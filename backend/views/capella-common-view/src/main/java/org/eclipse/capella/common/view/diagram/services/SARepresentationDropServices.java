@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
@@ -30,7 +31,6 @@ import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 import org.eclipse.syson.sysml.FlowUsage;
 import org.eclipse.syson.sysml.PartUsage;
-import org.eclipse.syson.sysml.RequirementUsage;
 import org.eclipse.syson.util.NodeFinder;
 import org.springframework.stereotype.Service;
 
@@ -52,36 +52,42 @@ public class SARepresentationDropServices {
 
     private final CommonQueryService commonQueryService;
 
+    private final IDiagramViewService diagramViewService;
+
     public SARepresentationDropServices(DiagramMutationElementService diagramMutationElementService, DiagramMutationExposeService diagramMutationExposeService,
-            DiagramRepresentationDropService diagramRepresentationDropService) {
+            DiagramRepresentationDropService diagramRepresentationDropService, IDiagramViewService diagramViewService) {
         this.diagramRepresentationDropService = Objects.requireNonNull(diagramRepresentationDropService);
         this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
         this.diagramMutationExposeService = Objects.requireNonNull(diagramMutationExposeService);
         this.commonQueryService = new CommonQueryService();
+        this.diagramViewService = Objects.requireNonNull(diagramViewService);
     }
 
-    public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
+    public Element dropIntoDiagramFromExplorer(Element droppedElement, Node selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (this.commonQueryService.isFunction(droppedElement)) {
             this.diagramRepresentationDropService.dropFunctionFromExplorer(droppedElement, selectedNode, editingContext, diagramContext, convertedNodes);
-        } else if (droppedElement instanceof PartUsage partUsage && this.isDroppableComponent(partUsage)) {
-            this.revealNode(partUsage, selectedNode, editingContext, diagramContext, convertedNodes);
         } else if (droppedElement instanceof FlowUsage flowUsage) {
             this.dropFunctionalExchange(flowUsage, editingContext, diagramContext, selectedNode, convertedNodes);
-        } else if (droppedElement instanceof RequirementUsage) {
-            this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
-        } else if (droppedElement instanceof ActionUsage actionUsage && this.commonQueryService.isFunctionalChain(actionUsage)) {
-            this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
+        } else if (this.isDroppableComponent(droppedElement) || this.commonQueryService.isRequirement(droppedElement) || this.commonQueryService.isFunctionalChain(droppedElement)) {
+            if (selectedNode == null) {
+                this.diagramViewService.resolveParentView(droppedElement, editingContext, diagramContext, convertedNodes)
+                        .ifPresent(parent -> this.diagramViewService.createView(droppedElement, parent, editingContext, diagramContext, convertedNodes));
+            } else if (this.isDroppableComponent(droppedElement)) {
+                this.revealNode(droppedElement, selectedNode, editingContext, diagramContext, convertedNodes);
+            } else {
+                this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, selectedNode, convertedNodes);
+            }
         }
         return droppedElement;
     }
 
-    private boolean isDroppableComponent(PartUsage partUsage) {
-        return this.commonQueryService.isComponent(partUsage)
-                && (this.commonQueryService.isComponentActor(partUsage));
+    private boolean isDroppableComponent(Element element) {
+        return this.commonQueryService.isComponent(element)
+                && this.commonQueryService.isComponentActor(element);
     }
 
-    private void dropFunctionalExchange(FlowUsage flowUsage, IEditingContext editingContext, DiagramContext diagramContext, Object selectedNode,
+    private void dropFunctionalExchange(FlowUsage flowUsage, IEditingContext editingContext, DiagramContext diagramContext, Node selectedNode,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         var sourcePort = this.commonQueryService.getFunctionalExchangeSource(flowUsage);
         var targetPort = this.commonQueryService.getFunctionalExchangeTarget(flowUsage);
@@ -106,7 +112,7 @@ public class SARepresentationDropServices {
             var targetPortView = targetFunctionView.flatMap(parent -> this.revealBorderNode(targetPort, parent, editingContext, diagramContext, convertedNodes));
             int creationRequestCount = diagramContext.viewCreationRequests().size();
             if (sourcePortView.isPresent() && targetPortView.isPresent()) {
-                Object exposedEdge = this.expose(flowUsage, editingContext, diagramContext, selectedNode, convertedNodes);
+                Object exposedEdge = this.diagramMutationExposeService.expose(flowUsage, editingContext, diagramContext, selectedNode, convertedNodes);
                 if (exposedEdge == null) {
                     this.rollbackCreatedViews(diagramContext, creationRequestCount);
                 }
@@ -173,12 +179,4 @@ public class SARepresentationDropServices {
         return parentElementId;
     }
 
-    private Element expose(Element element, IEditingContext editingContext, DiagramContext diagramContext, Object selectedNode,
-            Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
-        Node targetNode = null;
-        if (selectedNode instanceof Node node) {
-            targetNode = node;
-        }
-        return this.diagramMutationExposeService.expose(element, editingContext, diagramContext, targetNode, convertedNodes);
-    }
 }

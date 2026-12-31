@@ -63,10 +63,13 @@ public class LARepresentationDropServices {
         this.commonQueryService = new CommonQueryService();
     }
 
-    public Element dropIntoDiagramFromExplorer(Element droppedElement, Object selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
+    public Element dropIntoDiagramFromExplorer(Element droppedElement, Node selectedNode, IEditingContext editingContext, DiagramContext diagramContext,
             Map<org.eclipse.sirius.components.view.diagram.NodeDescription, NodeDescription> convertedNodes) {
         if (this.commonQueryService.isFunction(droppedElement)) {
             this.diagramRepresentationDropService.dropFunctionFromExplorer(droppedElement, selectedNode, editingContext, diagramContext, convertedNodes);
+        } else if (selectedNode == null) {
+            this.diagramViewService.resolveParentView(droppedElement, editingContext, diagramContext, convertedNodes)
+                    .ifPresent(parent -> this.diagramViewService.createView(droppedElement, parent, editingContext, diagramContext, convertedNodes));
         } else {
             boolean droppedInsideContainer = this.isDroppedInsideContainer(droppedElement, selectedNode);
             boolean preventedCreation = this.commonQueryService.isComponent(droppedElement)
@@ -184,21 +187,10 @@ public class LARepresentationDropServices {
         return containerComponent;
     }
 
-    private boolean isDroppedInsideContainer(Element droppedElement, Object selectedNode) {
-        String selectedTargetId = null;
-        if (selectedNode instanceof Node node) {
-            selectedTargetId = node.getTargetObjectId();
-        } else if (selectedNode instanceof PartUsage partUsage) {
-            selectedTargetId = this.identityService.getId(partUsage);
-        } else if (selectedNode instanceof ViewCreationRequest viewCreationRequest) {
-            selectedTargetId = viewCreationRequest.getTargetObjectId();
-        } else if (selectedNode instanceof String targetId) {
-            selectedTargetId = targetId;
-        }
-        String finalSelectedTargetId = selectedTargetId;
+    private boolean isDroppedInsideContainer(Element droppedElement, Node selectedNode) {
         return this.getContainerComponent(droppedElement)
                 .map(this.identityService::getId)
-                .filter(containerId -> Objects.equals(containerId, finalSelectedTargetId))
+                .filter(containerId -> Objects.equals(containerId, selectedNode.getTargetObjectId()))
                 .isPresent();
     }
 

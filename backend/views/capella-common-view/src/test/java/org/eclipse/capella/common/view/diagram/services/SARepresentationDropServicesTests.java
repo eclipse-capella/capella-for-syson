@@ -23,11 +23,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.model.transverse.services.CommonCreationService;
 import org.eclipse.capella.model.transverse.services.CommonDeletionService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.capella.tests.semantic.AbstractSemanticTests;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
+import org.eclipse.sirius.components.core.api.IIdentityService;
+import org.eclipse.sirius.components.core.api.IObjectSearchService;
 import org.eclipse.sirius.components.diagrams.Diagram;
 import org.eclipse.sirius.components.diagrams.DiagramStyle;
 import org.eclipse.sirius.components.diagrams.ViewCreationRequest;
@@ -67,7 +70,8 @@ public class SARepresentationDropServicesTests extends AbstractSemanticTests {
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext(structurePackage);
 
-        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class))
+        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class),
+                diagramServices.viewService)
                 .dropIntoDiagramFromExplorer(functionalExchange, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(system, sourceFunction, targetFunction, sourcePort, targetPort, functionalExchange), diagramServices.createdElements);
@@ -87,7 +91,8 @@ public class SARepresentationDropServicesTests extends AbstractSemanticTests {
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext(structurePackage);
 
-        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class))
+        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class),
+                diagramServices.viewService)
                 .dropIntoDiagramFromExplorer(functionalExchange, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(), diagramServices.createdElements);
@@ -104,12 +109,14 @@ public class SARepresentationDropServicesTests extends AbstractSemanticTests {
         FlowUsage functionalExchange = this.commonCreationService.createFunctionalExchange(sourceFunction, targetFunction);
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext(structurePackage);
-        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class))
+        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class),
+                diagramServices.viewService)
                 .dropIntoDiagramFromExplorer(functionalExchange, null, null, diagramContext, Map.of());
         diagramServices.createdElements.clear();
         diagramServices.containmentKinds.clear();
 
-        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class))
+        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class),
+                diagramServices.viewService)
                 .dropIntoDiagramFromExplorer(functionalExchange, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(functionalExchange), diagramServices.createdElements);
@@ -122,7 +129,8 @@ public class SARepresentationDropServicesTests extends AbstractSemanticTests {
         var diagramServices = new RecordingDiagramServices();
         var diagramContext = this.createDiagramContext(structurePackage);
 
-        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class))
+        new SARepresentationDropServices(diagramServices.elementService, diagramServices.exposeService, mock(DiagramRepresentationDropService.class),
+                diagramServices.viewService)
                 .dropIntoDiagramFromExplorer(requirement, null, null, diagramContext, Map.of());
 
         assertEquals(List.of(requirement), diagramServices.createdElements);
@@ -164,7 +172,13 @@ public class SARepresentationDropServicesTests extends AbstractSemanticTests {
 
         private final DiagramMutationExposeService exposeService = mock(DiagramMutationExposeService.class);
 
+        private final IIdentityService identityService = mock(IIdentityService.class);
+
+        private final IDiagramViewService viewService = new DiagramViewService(this.identityService, this.elementService, mock(IObjectSearchService.class));
+
         private RecordingDiagramServices() {
+            when(this.identityService.getId(any(Element.class))).thenAnswer(invocation -> ((Element) invocation.getArgument(0)).getElementId());
+            when(this.elementService.getChildNodeDescriptionIdForRendering(any(), any(), any(), any(), any())).thenReturn(Optional.of("description"));
             doAnswer(invocation -> this.recordView(invocation.getArgument(0), invocation.getArgument(2), NodeContainmentKind.CHILD_NODE))
                     .when(this.elementService).createView(any(Element.class), any(), any(DiagramContext.class), any(), any());
             doAnswer(invocation -> this.recordView(invocation.getArgument(0), invocation.getArgument(4), invocation.getArgument(5)))

@@ -12,6 +12,8 @@
  *******************************************************************************/
 package org.eclipse.capella.diagram.oaib.view.nodes.activity;
 
+import static org.eclipse.sirius.components.diagrams.description.NodeDescription.ANCESTORS;
+
 import java.util.List;
 
 import org.eclipse.capella.common.view.diagram.AllConnectedElementsToolProvider;
@@ -61,7 +63,7 @@ public class OperationalActivityNodeDescriptionProvider extends AbstractNodeDesc
         return this.diagramBuilderHelper.newNodeDescription()
                 .name(NODE_DESCRIPTION_NAME)
                 .domainType(SysMLMetamodelHelper.buildQualifiedName(SysmlPackage.eINSTANCE.getActionUsage()))
-                .semanticCandidatesExpression(ServiceMethod.of1(OAIBDiagramSemanticCandidatesService::getOperationalActivityCandidates).aqlSelf(DiagramContext.DIAGRAM_CONTEXT))
+                .semanticCandidatesExpression(ServiceMethod.of1(OAIBDiagramSemanticCandidatesService::getOperationalActivityCandidates).aqlSelf(ANCESTORS))
                 .synchronizationPolicy(SynchronizationPolicy.UNSYNCHRONIZED)
                 .collapsible(true)
                 .userResizable(UserResizableDirection.BOTH)

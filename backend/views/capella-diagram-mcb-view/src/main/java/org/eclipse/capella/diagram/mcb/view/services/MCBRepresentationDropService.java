@@ -15,12 +15,12 @@ package org.eclipse.capella.diagram.mcb.view.services;
 import java.util.Map;
 import java.util.Objects;
 
+import org.eclipse.capella.common.view.diagram.services.api.IDiagramViewService;
 import org.eclipse.capella.model.transverse.services.ArcadiaEngineeringPerspective;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
 import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
 import org.eclipse.sirius.components.core.api.IEditingContext;
 import org.eclipse.sirius.components.diagrams.description.NodeDescription;
-import org.eclipse.syson.diagram.services.DiagramMutationElementService;
 import org.eclipse.syson.sysml.Element;
 
 /**
@@ -32,10 +32,10 @@ public class MCBRepresentationDropService {
 
     private final CommonQueryService commonQueryService = new CommonQueryService();
 
-    private final DiagramMutationElementService diagramMutationElementService;
+    private final IDiagramViewService diagramViewService;
 
-    public MCBRepresentationDropService(DiagramMutationElementService diagramMutationElementService) {
-        this.diagramMutationElementService = Objects.requireNonNull(diagramMutationElementService);
+    public MCBRepresentationDropService(IDiagramViewService diagramViewService) {
+        this.diagramViewService = Objects.requireNonNull(diagramViewService);
     }
 
     /**
@@ -60,7 +60,8 @@ public class MCBRepresentationDropService {
 
         if (this.commonQueryService.isMission(droppedElement) || this.commonQueryService.isCapability(droppedElement)
                 || this.commonQueryService.isRequirement(droppedElement) || this.commonQueryService.isComponentActor(droppedElement)) {
-            this.diagramMutationElementService.createView(droppedElement, editingContext, diagramContext, diagramContext.diagram(), convertedNodes);
+            this.diagramViewService.resolveParentView(droppedElement, editingContext, diagramContext, convertedNodes)
+                    .ifPresent(parent -> this.diagramViewService.createView(droppedElement, parent, editingContext, diagramContext, convertedNodes));
         }
 
         return droppedElement;

@@ -144,8 +144,11 @@ public class ShowContainedElementsService implements IShowContainedElementsServi
         variableManager.put(RepresentationVariables.SELF.name(), self);
         variableManager.put(CoreVariables.EDITING_CONTEXT.name(), editingContext);
         variableManager.put(DiagramContext.DIAGRAM_CONTEXT, diagramContext);
+        // Current candidates only need to distinguish diagram-level evaluation from evaluation inside a node.
+        variableManager.put(NodeDescription.ANCESTORS, List.of());
 
         if (graphicalParent instanceof Diagram) {
+            variableManager.put(NodeDescription.ANCESTORS, List.of(self));
             // There is no graphical parent: we are looking for the contained element on the diagram.
             // We retrieve them by iterating the semantic candidates of the top-level node descriptions.
             Optional<DiagramDescription> optionalDiagramDescription = this.representationDescriptionSearchService.findById(editingContext, diagramContext.diagram().getDescriptionId())

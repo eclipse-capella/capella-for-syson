@@ -14,12 +14,9 @@
 package org.eclipse.capella.diagram.sdfb.view.services;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.eclipse.capella.model.services.system.analysis.SAQueryService;
 import org.eclipse.capella.model.transverse.services.CommonQueryService;
-import org.eclipse.sirius.components.collaborative.diagrams.DiagramContext;
-import org.eclipse.sirius.components.core.api.IIdentityService;
 import org.eclipse.syson.sysml.ActionUsage;
 import org.eclipse.syson.sysml.Element;
 
@@ -30,25 +27,17 @@ import org.eclipse.syson.sysml.Element;
  */
 public class SDFBDiagramService {
 
-    private final SAQueryService saQueryService;
+    private final SAQueryService saQueryService = new SAQueryService();
 
-    private final CommonQueryService commonQueryService;
-
-    private final IIdentityService identityService;
-
-    public SDFBDiagramService(IIdentityService identityService) {
-        this.identityService = Objects.requireNonNull(identityService);
-        this.saQueryService = new SAQueryService();
-        this.commonQueryService = new CommonQueryService();
-    }
+    private final CommonQueryService commonQueryService = new CommonQueryService();
 
     public boolean canCreateSDFBDiagram(Element self) {
         return this.saQueryService.isSystemFunction(self);
     }
 
-    public List<ActionUsage> getSDFBFunctionCandidates(Element parent, DiagramContext diagramContext) {
+    public List<ActionUsage> getSDFBFunctionCandidates(Element parent, List<?> ancestors) {
         List<ActionUsage> candidates;
-        if (diagramContext != null && Objects.equals(this.identityService.getId(parent), diagramContext.diagram().getTargetObjectId())) {
+        if (ancestors != null && ancestors.size() == 1) {
             candidates = this.commonQueryService.getFunctions(parent).stream()
                     .filter(this.saQueryService::isSystemFunction)
                     .toList();
